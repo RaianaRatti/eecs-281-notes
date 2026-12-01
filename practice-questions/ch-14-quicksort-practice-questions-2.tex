@@ -1,0 +1,455 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+
+\definecolor{pastc}{HTML}{1F5FA8}
+\definecolor{newc}{HTML}{B5521B}
+\definecolor{codebg}{HTML}{F6F6F6}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, showstringspaces=false, backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em}
+
+\setlength{\emergencystretch}{3em}
+\newcounter{qnum}
+\newcounter{anum}
+\newcommand{\pasttag}{\colorbox{pastc}{\textcolor{white}{\footnotesize\textbf{PAST EXAM}}}}
+\newcommand{\newtag}{\colorbox{newc}{\textcolor{white}{\footnotesize\textbf{NEW}}}}
+% \question{title}{tag}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\stepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \answer{title}{letter}
+\newcommand{\answer}[2]{\par\needspace{5\baselineskip}\medskip\stepcounter{anum}%
+  \noindent\textbf{\theanum.\ #1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Quicksort Practice Midterm (Set 2)}}\\[3pt]
+Chapter 14: Sorting Algorithms (Quicksort only)
+\end{center}
+
+\noindent Select only ONE answer per multiple-choice question. When asked about memory complexity, consider all
+possible sources (stack and heap). ``Partitioning as described in lecture'' means the chapter's \texttt{partition()}:
+the last element of the range is the pivot, \texttt{L} scans right while \texttt{vec[L] < pivot}, \texttt{R} scans
+left while \texttt{vec[R-1] >= pivot}, out-of-place pairs are swapped, and finally \texttt{vec[L]} is swapped with the pivot.
+Questions tagged \pasttag\ are copied word for word from the Fall 2026 Exam 2 practice exam; questions tagged \newtag\
+follow the same patterns. Answers begin on the page after the last question.
+
+\section*{Part I --- Past Midterm Questions}
+
+\question{Quicksort}{\pasttag}
+Suppose we run quicksort on the following list $[\,4, 12, 9, 1, 2, 5, 3, 8, 7\,]$. We choose the last element, 7,
+as the pivot. After partitioning as described in lecture (but BEFORE we run the recursive function calls)
+what is the resulting list?
+\begin{choices}
+  \item $[\,4, 3, 5, 1, 2, 7, 12, 9, 8\,]$
+  \item $[\,4, 3, 5, 1, 2, 9, 12, 8, 7\,]$
+  \item $[\,4, 3, 1, 5, 2, 7, 12, 8, 9\,]$
+  \item $[\,4, 3, 5, 1, 2, 7, 12, 8, 9\,]$
+\end{choices}
+
+\question{Sorting Linked Lists}{\pasttag}
+If you modified a sorting algorithm to sort a linked list, which one of the following sorts would have its
+average-case complexity get worse?
+\begin{choices}
+  \item Insertion sort
+  \item Mergesort
+  \item Quicksort
+  \item Bubble sort
+  \item All of them would keep their same average-case complexity
+\end{choices}
+
+\section*{Part II --- New Questions}
+
+% ---------------------------------------------------------------
+\question{Partitioning a Subrange}{\newtag}
+Using the lecture \texttt{partition()} (the pivot is the last element of the half-open range \texttt{[left, right)}), suppose \texttt{vec} is
+\[
+  [\,13, 4, 10, 15, 2, 11, 6, 14, 9, 3, 12\,]
+\]
+and we call \texttt{partition(vec, 3, 9)}. What are the contents of \texttt{vec} afterward, and what value does the call return?
+\begin{choices}
+  \item $[\,13, 4, 10, 6, 2, 9, 15, 14, 11, 3, 12\,]$, returns 2
+  \item $[\,13, 4, 10, 2, 3, 11, 6, 14, 9, 15, 12\,]$, returns 4
+  \item $[\,3, 4, 10, 9, 2, 11, 6, 12, 15, 13, 14\,]$, returns 7
+  \item $[\,13, 4, 10, 6, 2, 11, 15, 14, 9, 3, 12\,]$, returns 5
+  \item $[\,13, 4, 10, 6, 2, 9, 15, 14, 11, 3, 12\,]$, returns 5
+\end{choices}
+
+% ---------------------------------------------------------------
+\question{Order of Pivots}{\newtag}
+We call \texttt{quicksort(vec, 0, 8)} (lecture code, last-element pivot) on
+\[
+  [\,11, 3, 14, 8, 2, 13, 5, 10\,]
+\]
+In what order are the pivot \emph{values} chosen, i.e., what is the value of the pivot for each call to \texttt{partition()}, in the order those calls happen?
+\begin{choices}
+  \item $[\,10, 8, 14, 2, 11, 5\,]$
+  \item $[\,10, 8, 2, 5, 14, 11\,]$
+  \item $[\,10, 14, 11, 8, 2, 5\,]$
+  \item $[\,2, 5, 8, 10, 11, 14\,]$
+  \item $[\,5, 2, 8, 11, 14, 10\,]$
+\end{choices}
+
+% ---------------------------------------------------------------
+\question{Counting Partitions}{\newtag}
+We call \texttt{quicksort(vec, 0, 8)} (lecture code, last-element pivot) on
+\[
+  [\,4, 9, 1, 7, 3, 8, 2, 6\,]
+\]
+How many times is \texttt{partition()} called during the entire sort? (Recall that \texttt{quicksort()} returns immediately, without calling \texttt{partition()}, on any range with fewer than two elements.)
+\begin{choices}
+  \item 5
+  \item 6
+  \item 7
+  \item 8
+  \item 11
+\end{choices}
+
+% ---------------------------------------------------------------
+\question{Recursion Depth}{\newtag}
+We call \texttt{quicksort(vec, 0, 8)} (lecture code, last-element pivot) on
+\[
+  [\,5, 2, 8, 1, 7, 3, 9, 6\,]
+\]
+What is the maximum number of \texttt{quicksort()} stack frames that are active at the same time? Count the top-level call as 1, and \emph{do} count base-case calls (calls on ranges with fewer than two elements, which return immediately).
+\begin{choices}
+  \item 3
+  \item 4
+  \item 5
+  \item 7
+  \item 8
+\end{choices}
+
+% ---------------------------------------------------------------
+\question{Working Backward from a Partition}{\newtag}
+A single call to \texttt{partition(vec, 0, 8)} (lecture code, last-element pivot) left the array as
+\[
+  [\,3, 2, 1, 4, 6, 8, 7, 9\,]
+\]
+and returned 4. Which of the following was the array \emph{before} the call?
+\begin{choices}
+  \item $[\,7, 9, 2, 4, 8, 1, 3, 6\,]$
+  \item $[\,2, 7, 9, 4, 1, 8, 3, 6\,]$
+  \item $[\,9, 2, 7, 4, 1, 8, 3, 6\,]$
+  \item $[\,7, 2, 9, 4, 1, 8, 3, 6\,]$
+  \item $[\,7, 2, 9, 4, 8, 1, 3, 6\,]$
+\end{choices}
+
+% ---------------------------------------------------------------------------
+\question{Quicksort Running Time}{\newtag}
+
+A program uses the quicksort from lecture (pivot = last element of the range). It takes about
+3 seconds to sort an array of 50{,}000 distinct integers that are \emph{already in ascending order}.
+Approximately how long will it take to sort an array of 100{,}000 distinct integers that are also already
+in ascending order? (Assume the program does not run out of stack space.)
+
+\begin{choices}
+  \item 3 seconds
+  \item 6 seconds
+  \item 6.4 seconds
+  \item 12 seconds
+  \item 24 seconds
+\end{choices}
+
+% ---------------------------------------------------------------------------
+\needspace{30\baselineskip}
+\question{Quicksort Partition Bug}{\newtag}
+
+The following \texttt{partition()} function is identical to the one from lecture except for a single change on line 7: the comparison \texttt{>=} has been replaced with \texttt{>}. The \texttt{quicksort()} function is unchanged.
+
+\begin{lstlisting}
+int partition(std::vector<int> &vec, int left, int right) {
+  int pivot = --right;
+  while (true) {
+    while (vec[left] < vec[pivot])
+      ++left;
+    // CHANGED: was vec[right - 1] >= vec[pivot]
+    while (left < right && vec[right - 1] > vec[pivot])
+      --right;
+    if (left >= right)
+      break;
+    std::swap(vec[left], vec[right - 1]);
+  } // while
+  std::swap(vec[left], vec[pivot]);
+  return left;
+} // partition()
+
+void quicksort(std::vector<int> &vec, int left, int right) {
+  if (left + 1 >= right)
+    return;
+  int pivot = partition(vec, left, right);
+  quicksort(vec, left, pivot);
+  quicksort(vec, pivot + 1, right);
+} // quicksort()
+\end{lstlisting}
+
+The call \texttt{quicksort(vec, 0, 4)} is made separately on each of the following vectors:
+\begin{itemize}
+  \item \texttt{X = [ 4, 1, 3, 2 ]}
+  \item \texttt{Y = [ 3, 1, 3, 2 ]}
+\end{itemize}
+Which of the following best describes what happens?
+
+\begin{choices}
+  \item Both \texttt{X} and \texttt{Y} are sorted correctly.
+  \item \texttt{X} is sorted correctly; on \texttt{Y}, the program never terminates.
+  \item \texttt{X} is sorted correctly; on \texttt{Y}, the program terminates, but \texttt{Y} is not sorted.
+  \item \texttt{X} is sorted correctly; on \texttt{Y}, the program reads outside the bounds of the vector.
+  \item The program never terminates on either \texttt{X} or \texttt{Y}.
+\end{choices}
+
+% ---------------------------------------------------------------------------
+\question{Quicksort Best-Case Input}{\newtag}
+
+Consider the quicksort algorithm from lecture, which always uses the last element of the subarray as the pivot. Which of the following arrays makes quicksort choose the median of the current subarray as the pivot in \textbf{every} call to \texttt{partition()}?
+
+\begin{choices}
+  \item \texttt{[ 1, 2, 3, 4, 5, 6, 7 ]}
+  \item \texttt{[ 1, 3, 2, 5, 7, 6, 4 ]}
+  \item \texttt{[ 6, 2, 7, 1, 3, 5, 4 ]}
+  \item \texttt{[ 7, 3, 6, 2, 1, 5, 4 ]}
+  \item \texttt{[ 2, 6, 1, 7, 3, 5, 4 ]}
+\end{choices}
+
+% ---------------------------------------------------------------------------
+\question{Total Partitioning Work}{\newtag}
+
+Say that a call \texttt{partition(vec, left, right)} \emph{processes} $\texttt{right} - \texttt{left}$ elements.
+The quicksort from lecture is called as \texttt{quicksort(vec, 0, n)} on an array that already holds the
+values $1, 2, 3, \ldots, n$ in ascending order (with $n \ge 3$). Summed over \emph{all} calls to
+\texttt{partition()} made during the sort, how many elements are processed in total?
+
+\begin{choices}
+  \item $\dfrac{n(n-1)}{2}$
+  \item $\dfrac{n(n+1)}{2} - 1$
+  \item $\dfrac{n(n+1)}{2}$
+  \item $n^2$
+  \item $n \log_2 n$
+\end{choices}
+
+% ---------------------------------------------------------------------------
+\needspace{20\baselineskip}
+\question{Programming: Partitioning Around a Value [8 Points]}{\newtag}
+
+The partitioning step of quicksort can be used on its own. Implement \texttt{partitionAround()}, which
+rearranges the elements of \texttt{vec} \emph{in place} so that every element strictly less than \texttt{k}
+comes before every element greater than or equal to \texttt{k}, and returns the number of elements
+less than \texttt{k}. Unlike quicksort's \texttt{partition()}, the value \texttt{k} does \emph{not}
+have to appear in \texttt{vec}, and \texttt{vec} may be empty. The order of the elements within each
+group does not matter.
+
+For example, if \texttt{vec = [ 7, -2, 5, 0, 9, -4, 3 ]} and \texttt{k = 4}, one valid result is
+\texttt{[ 3, -2, -4, 0, 9, 5, 7 ]}, and the function returns 4.
+
+\textbf{Requirements:} Your solution must run in $O(n)$ time and use $O(1)$ auxiliary space.
+
+\textbf{Implementation:} Use the back of this page as a working area, then rewrite neatly on the front.
+Limit: 12 lines of code (points deducted if longer). You may use any C, C++, or STL function/algorithm
+that you wish, except for \texttt{std::partition()}, \texttt{std::stable\_partition()}, and any STL sorting
+algorithm.
+
+\begin{lstlisting}[numbers=none]
+int partitionAround(std::vector<int> &vec, int k) {
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key}
+
+\answer{Quicksort (past)}{D}
+Pivot $=7$. \texttt{L} moves right while $v[L] < 7$; \texttt{R} moves left while $v[R-1] \ge 7$; swap; repeat.
+\begin{itemize}[nosep]
+  \item \texttt{L} stops at 12 (index 1), \texttt{R} skips 8 and stops at 3 $\Rightarrow$ $[\,4,3,9,1,2,5,12,8,7\,]$
+  \item \texttt{L} stops at 9 (index 2), \texttt{R} skips 12 and stops at 5 $\Rightarrow$ $[\,4,3,5,1,2,9,12,8,7\,]$
+  \item \texttt{L} skips 5, 1, 2 and stops at 9 (index 5); \texttt{R} meets \texttt{L}, so swap 9 with the pivot $\Rightarrow$ $[\,4,3,5,1,2,7,12,8,9\,]$
+\end{itemize}
+B forgets the final swap with the pivot. A and C get the right-hand side or the swap order wrong.
+
+\answer{Sorting Linked Lists (past)}{E}
+Insertion sort and bubble sort stay $\Theta(n^2)$ on average, and mergesort stays $\Theta(n\log n)$ (splitting a list
+takes $\Theta(n)$, the same as the merge it already pays for). Partitioning only needs a linear pass over the elements,
+and a linked list supports that just as well as an array (for example, take the first node as the pivot and move every
+node into a ``less'' list or a ``greater-or-equal'' list). Each partition is still $\Theta(n)$, so quicksort stays
+$\Theta(n\log n)$ on average. None of the four algorithms needs random access in a way that changes its average case.
+
+% ---------------------------------------------------------------
+\answer{Partitioning a Subrange}{E}
+Only indices 3 through 8 are touched: the subarray is $[\,15, 2, 11, 6, 14, 9\,]$, and the pivot is \texttt{vec[8]} $= 9$ (\texttt{right} is exclusive, so the pivot index is $9 - 1 = 8$).
+\begin{itemize}[nosep]
+  \item L stops at 15 (index 3). R skips 14 (index 7) and stops at 6 (index 6). Swap: $[\,6, 2, 11, 15, 14, 9\,]$.
+  \item L moves past 6 and 2 and stops at 11 (index 5). R skips 15 and 11, reaching L at index 5. L and R have met.
+  \item Swap 11 with the pivot: $[\,6, 2, 9, 15, 14, 11\,]$. The pivot is at index 5, and \texttt{partition()} returns the \emph{absolute} index 5.
+\end{itemize}
+Full array: $[\,13, 4, 10, 6, 2, 9, 15, 14, 11, 3, 12\,]$, returns 5.
+Distractors: (A) gives the index relative to \texttt{left} ($5 - 3 = 2$). (B) treats \texttt{right} as inclusive and uses \texttt{vec[9]} $= 3$ as the pivot. (C) partitions the whole array around 12. (D) forgets the final swap of the pivot into place.
+
+% ---------------------------------------------------------------
+\answer{Order of Pivots}{B}
+Quicksort is depth-first: the entire left recursive call finishes before the right one starts.
+\begin{itemize}[nosep]
+  \item Pivot 10 on $[0,8)$: result $[\,5, 3, 2, 8, 10, 13, 11, 14\,]$, and 10 lands at index 4.
+  \item Left side $[0,4)$: pivot 8 stays at index 3. Then $[0,3)$: pivot 2 moves to index 0, giving $[\,2, 3, 5, \ldots\,]$. Then $[1,3)$: pivot 5 stays at index 2.
+  \item Right side $[5,8)$: pivot 14 stays at index 7. Then $[5,7)$: pivot 11 swaps with 13.
+\end{itemize}
+Order: $10, 8, 2, 5, 14, 11$.
+Distractors: (A) is level-by-level (breadth-first) order. (C) recurses on the right side first. (D) is just the pivots in sorted order. (E) records each pivot after its recursive calls return (post-order).
+
+% ---------------------------------------------------------------
+\answer{Counting Partitions}{A}
+\texttt{partition()} runs once for every \texttt{quicksort()} call on a range with at least two elements.
+\begin{itemize}[nosep]
+  \item $[0,8)$: pivot 6, giving $[\,4, 2, 1, 3, 6, 8, 9, 7\,]$. This leaves $[0,4)$ and $[5,8)$.
+  \item $[0,4)$: pivot 3, giving $[\,1, 2, 3, 4, \ldots\,]$. Then $[0,2)$: pivot 2. Everything else on this side has size $\le 1$.
+  \item $[5,8)$: pivot 7 at index 5. Then $[6,8)$: pivot 8 at index 6.
+\end{itemize}
+Pivots 6, 3, 2, 7, 8 make 5 calls. Elements 1, 4, and 9 are never pivots; they end up alone in size-1 ranges.
+Distractors: 6 is the number of base-case calls, 7 ($n-1$) and 8 ($n$) assume every element (or all but one) becomes a pivot, and 11 is the total number of \texttt{quicksort()} calls.
+
+% ---------------------------------------------------------------
+\answer{Recursion Depth}{C}
+The deepest chain of nested calls follows the left side:
+\begin{itemize}[nosep]
+  \item Depth 1: \texttt{quicksort(0,8)}, pivot 6, giving $[\,5, 2, 3, 1, 6, 8, 9, 7\,]$.
+  \item Depth 2: \texttt{quicksort(0,4)}, pivot 1, which moves to index 0.
+  \item Depth 3: \texttt{quicksort(1,4)}, pivot 5, which stays at index 3.
+  \item Depth 4: \texttt{quicksort(1,3)}, pivot 3, which stays at index 2.
+  \item Depth 5: \texttt{quicksort(1,2)}, a base case.
+\end{itemize}
+The right side, \texttt{quicksort(5,8)}, only reaches depth 4. The maximum is 5.
+Distractors: 4 leaves out the base-case frame. 3 is $\lceil \log_2 8 \rceil$ (best-case reasoning). 7 and 8 are worst-case ($n-1$ or $n$) depths for sorted input.
+
+% ---------------------------------------------------------------
+\answer{Working Backward from a Partition}{D}
+Trace on $[\,7, 2, 9, 4, 1, 8, 3, 6\,]$ (pivot 6):
+\begin{itemize}[nosep]
+  \item L stops at 7 (index 0), and R stops at 3 (index 6). Swap: $[\,3, 2, 9, 4, 1, 8, 7, 6\,]$.
+  \item L stops at 9 (index 2). R skips 7 and 8 and stops at 1 (index 4). Swap: $[\,3, 2, 1, 4, 9, 8, 7, 6\,]$.
+  \item L stops at 9 (index 4), and R moves down to meet it. The final swap gives $[\,3, 2, 1, 4, 6, 8, 7, 9\,]$, and the call returns 4.
+\end{itemize}
+Distractors: every option has the same pivot and the same elements on each side, so checking ``smaller on the left, larger on the right'' is not enough; the order matters. (A) produces $[\,3, 1, 2, 4, 6, 9, 7, 8\,]$, (B) produces $[\,2, 3, 1, 4, 6, 8, 7, 9\,]$, (C) produces $[\,3, 2, 1, 4, 6, 8, 9, 7\,]$, and (E) produces $[\,3, 2, 1, 4, 6, 9, 7, 8\,]$.
+
+% ---------------------------------------------------------------------------
+\answer{Quicksort Running Time}{D}
+
+Already-sorted input is a worst case for the lecture quicksort: the pivot is always the maximum, so a
+partition of a range of $m$ elements leaves $m - 1$ elements on one side and none on the other. The recurrence is
+$T(n) = T(n - 1) + n$, which is $\Theta(n^2)$. Doubling $n$ multiplies the time by about $2^2 = 4$,
+so $3 \times 4 = 12$ seconds.
+\begin{itemize}[nosep]
+  \item (A) assumes the running time does not depend on $n$.
+  \item (B) assumes linear time (the cost of a single partition, not the whole sort).
+  \item (C) assumes the average case, $\Theta(n \log n)$: $2 \cdot \frac{\log 100000}{\log 50000} \approx 2.13$, so about 6.4 seconds.
+        That would be right for \emph{random} input, but sorted input is not the average case.
+  \item (E) assumes $\Theta(n^3)$: $2^3 = 8$, so $3 \times 8 = 24$ seconds.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\answer{Quicksort Partition Bug}{B}
+
+\texttt{X} contains distinct values. R never looks at the pivot's own index, so \texttt{vec[right - 1] == vec[pivot]} is never true, and \texttt{>} behaves exactly like \texttt{>=}. \texttt{X} is sorted correctly.
+
+\texttt{Y}: the first partition uses pivot 2. L stops at the first 3. R skips the second 3 (since $3 > 2$) and stops at 1. These two are swapped, then L stops at index 1 and R moves down to meet it. The pivot is swapped into index 1, which gives \texttt{[1, 2, 3, 3]}. Next, \texttt{quicksort(vec, 2, 4)} partitions \texttt{[3, 3]} with pivot index 3. L stops at index 2 immediately ($3 < 3$ is false). R also does not move, because \texttt{vec[2] > vec[3]} ($3 > 3$) is false. Since \texttt{left} (2) $<$ \texttt{right} (3), the code swaps \texttt{vec[2]} with itself and repeats. Nothing ever changes, so the \texttt{while (true)} loop runs forever.
+
+\begin{itemize}
+  \item (A) is wrong because of the hang described above. It happens whenever L and R both stop on values equal to the pivot.
+  \item (C) is wrong because the program never finishes, so there is no wrong final output.
+  \item (D) is wrong because L is always stopped by the pivot itself, and R is guarded by \texttt{left < right}, so every index stays inside \texttt{[left, right)}.
+  \item (E) is wrong because \texttt{X} sorts correctly. The loop is inside \texttt{partition()} and is not infinite recursion.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\answer{Quicksort Best-Case Input}{D}
+
+Trace the partitioning instead of only looking at the last element. Partitioning moves elements around, and the element that L stops on at the end is swapped into the old pivot slot, so it becomes the last element of the right subarray.
+
+For (D), \texttt{[7, 3, 6, 2, 1, 5, 4]}, the pivot is 4 (the median):
+\begin{itemize}
+  \item L stops at 7 and R stops at 1. Swapping gives \texttt{[1, 3, 6, 2, 7, 5, 4]}.
+  \item L stops at 6 and R stops at 2. Swapping gives \texttt{[1, 3, 2, 6, 7, 5, 4]}.
+  \item L stops at 6, and R moves down to meet it. Swapping 6 with the pivot gives \texttt{[1, 3, 2, 4, 7, 5, 6]}.
+\end{itemize}
+The left subarray \texttt{[1, 3, 2]} has pivot 2, and the right subarray \texttt{[7, 5, 6]} has pivot 6. Both are medians, and each of those calls leaves two subarrays of size 1. Every partition call uses the median.
+
+\begin{itemize}
+  \item (A): the pivot is 7, the maximum. This is the worst case, not the best case.
+  \item (B): the first pivot is 4, but L stops at 5, and 5 is swapped to the end, giving \texttt{[1, 3, 2, 4, 7, 6, 5]}. The right subarray's pivot is 5, its minimum.
+  \item (C): partitioning gives \texttt{[3, 2, 1, 4, 6, 5, 7]}. The left pivot is 1 and the right pivot is 7.
+  \item (E): partitioning gives \texttt{[2, 3, 1, 4, 6, 5, 7]}. The left pivot is 1 and the right pivot is 7.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\answer{Total Partitioning Work}{B}
+
+On sorted input the pivot (the last element) is always the maximum of its range. \texttt{L} runs all the way
+to the pivot, the pivot stays where it is, and a range of $m$ elements splits into $m - 1$ on the left and 0 on the right.
+So the calls to \texttt{partition()} process
+\[
+  n + (n - 1) + (n - 2) + \cdots + 3 + 2 \;=\; \frac{n(n+1)}{2} - 1
+\]
+elements. The sum stops at 2, because a range of size 1 (or 0) hits the base case and never calls
+\texttt{partition()}. That is $n - 1$ calls in total, and this sum is exactly the $\Theta(n^2)$ from
+$T(n) = T(n-1) + n$.
+\begin{itemize}[nosep]
+  \item (A) sums $1 + 2 + \cdots + (n - 1)$, which is off by one at both ends.
+  \item (C) also counts a partition of size 1, which the base case prevents.
+  \item (D) assumes $n$ calls that each process $n$ elements.
+  \item (E) is the best/average-case growth rate, not the sorted-input worst case.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\answer{Programming: Partitioning Around a Value [8 Points]}{reference solution}
+
+The same two-pointer idea as the lecture's \texttt{partition()}:
+\begin{lstlisting}
+int partitionAround(std::vector<int> &vec, int k) {
+  int left = 0, right = static_cast<int>(vec.size());
+  while (true) {
+    while (left < right && vec[left] < k) ++left;         // L: skip elements < k
+    while (left < right && vec[right - 1] >= k) --right;  // R: skip elements >= k
+    if (left >= right) break;
+    std::swap(vec[left], vec[right - 1]);
+  } // while
+  return left;
+} // partitionAround()
+\end{lstlisting}
+When the loop ends, every index before \texttt{left} holds a value $< k$ and every index from \texttt{left}
+on holds a value $\ge k$, so \texttt{left} is the count. Each pointer only moves in one direction, so the
+total work is $O(n)$, and only two integers are used, so the space is $O(1)$.
+
+\textbf{The key difference from lecture:} the left scan now needs \texttt{left < right}. In lecture,
+the pivot sits at the end of the range and \texttt{vec[pivot] < vec[pivot]} is false, so \texttt{L} always stops at
+the pivot. Here \texttt{k} might be larger than every element, so without the check \texttt{L} runs past the
+end of the vector (for example, \texttt{vec = [ 3, 8, 1 ]}, \texttt{k = 100}).
+
+Also accepted (full credit), a single forward pass:
+\begin{lstlisting}
+int partitionAround(std::vector<int> &vec, int k) {
+  int count = 0;
+  for (size_t i = 0; i < vec.size(); ++i)
+    if (vec[i] < k) std::swap(vec[i], vec[count++]);
+  return count;
+} // partitionAround()
+\end{lstlisting}
+Here \texttt{count} marks the end of the ``less than \texttt{k}'' group, and each smaller element is swapped into
+it.
+
+\textbf{Rubric (8 points):}
+\begin{itemize}[nosep]
+  \item 2 pts: Every element $< k$ ends up before every element $\ge k$ (elements equal to \texttt{k} go in the second group).
+  \item 2 pts: No reads outside the vector: both scans are bounded, and an empty vector works.
+  \item 1 pt: Elements are swapped, never overwritten, so no value is lost or duplicated.
+  \item 1 pt: Returns the number of elements less than \texttt{k}.
+  \item 2 pts: $O(n)$ time and $O(1)$ space. Copying into a second vector loses these points; so does an
+        $O(n^2)$ approach such as erasing and re-inserting elements.
+  \item $-1$ per line over the 12-line limit.
+\end{itemize}
+
+\end{document}

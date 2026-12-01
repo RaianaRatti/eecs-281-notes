@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+
+\definecolor{pastc}{HTML}{1F4E9A}
+\definecolor{newc}{HTML}{1E7A3C}
+\newcommand{\pasttag}[1]{\colorbox{pastc}{\textcolor{white}{\scriptsize\textbf{\,PAST MIDTERM (EXACT): #1\,}}}}
+\newcommand{\newtag}{\colorbox{newc}{\textcolor{white}{\scriptsize\textbf{\,NEW (PAST-EXAM PATTERN)\,}}}}
+\newcommand{\X}{\texttt{X}}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, numbers=left, numberstyle=\tiny\color{gray},
+  xleftmargin=2em, frame=single, framerule=0.3pt, rulecolor=\color{gray}}
+
+\setlist[enumerate]{label=\Alph*), itemsep=1pt, topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\newcounter{q}
+\newcommand{\question}[2]{\vspace{8pt}\refstepcounter{q}\textbf{\arabic{q}. #1}\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill #2\par}
+\setlength{\emergencystretch}{2em}
+\newcommand{\answer}[1]{\par\vspace{6pt}\textbf{#1.}~}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries EECS 281 Practice Midterm 2: Chapter 17}\\[3pt]
+{\large Hash Tables and Collision Resolution}\\[3pt]
+{\small Modeled on the Fall 2026 Exam 2 Practice (Darden, Paoletti)}
+\end{center}
+
+\textbf{Instructions.} Select only ONE answer per multiple-choice question. For written questions, follow the
+line limits and complexity requirements. When asked about memory complexity, consider all possible sources (stack and heap).
+Questions marked \pasttag{Q\#}\ are copied word-for-word from the practice exam. Questions marked \newtag\ are new and follow the same patterns.
+An \X\ denotes an empty slot and \texttt{DEL} a deleted flag. Answers start on the page after the questions.
+
+%==========================================================
+\section*{Part I: Multiple Choice}
+
+\question{Collision Resolution}{\pasttag{Exam 2 Practice Q4}}
+You are given a hash table with size $M = 10$ and hash function $H(n) = (2n + 3) \bmod M$. Collisions
+are resolved using quadratic probing. What would the table look like (with an \X\ denoting an empty
+location) after inserting the following elements in the order given? Use $c_1 = 0$ and $c_2 = 1$.
+
+\centerline{\texttt{4, 10, 12, 7, 2}}
+\begin{enumerate}
+  \item \texttt{[X, 4, X, 10, X, X, X, 12, 7, 2]}
+  \item \texttt{[X, 4, 2, 10, X, X, X, 12, 7, X]}
+  \item \texttt{[X, 4, X, 10, X, X, 2, 12, 7, X]}
+  \item \texttt{[X, 4, X, 10, X, X, 2, 12, X, 7]}
+\end{enumerate}
+
+\question{Hash Table Applications}{\pasttag{Exam 2 Practice Q5}}
+In which one of the following situations would you want to use a hash table?
+\begin{enumerate}
+  \item You have a classroom full of students each with a 10-digit ID number, and you want to find them by their ID number.
+  \item You want to find the highest priority thread to execute, each with its own assigned priority.
+  \item You have a rectangular floor composed of square tiles, and you want to know the color of a tile given a set of coordinates.
+  \item You are given a set of names, and want to print them out in alphabetical order.
+\end{enumerate}
+
+\question{Quadratic Probing with Deletion}{\newtag}
+You are given a hash table with size $M = 11$ and hash function $H(n) = (2n + 1) \bmod M$. Collisions are
+resolved using quadratic probing, where the $j$-th probe ($j = 0, 1, 2, \ldots$) checks index
+$(H(n) + c_1 j + c_2 j^2) \bmod M$, with $c_1 = 2$ and $c_2 = 1$. Duplicate keys are not allowed, and erased slots
+are marked with a deleted flag (DEL). What would the table look like (with an X denoting an empty location) after
+performing the following operations in the order given?
+
+\centerline{\texttt{insert 34, insert 12, insert 23, insert 5, erase 12, insert 23, insert 1}}
+
+\begin{enumerate}
+  \item \texttt{[23, X, X, 34, X, X, 23, 1, 5, X, X]}
+  \item \texttt{[23, X, X, 34, X, X, 1, X, 5, X, X]}
+  \item \texttt{[5, X, 23, 34, X, X, 1, X, X, X, X]}
+  \item \texttt{[23, X, X, 34, X, X, DEL, 1, 5, X, X]}
+\end{enumerate}
+
+\question{Counting Probes with Double Hashing}{\newtag}
+A hash table of size $M = 13$ uses double hashing with $t(k) = k \bmod 13$ and $t'(k) = 7 - (k \bmod 7)$, so the
+$j$-th probe ($j = 0, 1, 2, \ldots$) checks index $(t(k) + j \cdot t'(k)) \bmod 13$. Duplicates are not allowed. After some
+inserts and erases, the table (indices 0 to 12, X = empty, DEL = deleted flag) looks like this:
+
+\centerline{\texttt{[13, X, X, DEL, X, 71, 19, X, X, X, 75, X, DEL]}}
+
+Key 88 is now inserted. Counting every slot that is checked (including the slot where probing stops), how many
+probes does the insert make, and at which index is 88 stored?
+\begin{enumerate}
+  \item 3 probes, index 3
+  \item 2 probes, index 11
+  \item 5 probes, index 9
+  \item 5 probes, index 3
+\end{enumerate}
+
+\question{When Quadratic Probing Fails}{\newtag}
+A hash table of size $M = 11$ uses $h(k) = k \bmod 11$ and quadratic probing (probe $h(k)$, $h(k) + 1^2$, $h(k) + 2^2$,
+$h(k) + 3^2, \ldots$, all mod 11). Starting from an empty table, the following keys are inserted in order:
+
+\centerline{\texttt{13, 5, 24, 35, 28, 22}}
+
+The table now has 5 empty slots. Inserting which one of the following keys \textbf{next} would probe forever without
+ever finding an empty slot?
+\begin{enumerate}
+  \item 68
+  \item 27
+  \item 39
+  \item 44
+  \item None of these: as long as the table has an empty slot, quadratic probing will eventually reach it.
+\end{enumerate}
+
+\question{Separate Chaining}{\newtag}
+A hash table of size $M = 7$ resolves collisions with separate chaining and uses $h(k) = k \bmod 7$. The table does not
+allow duplicate keys (inserting a key that is already present does nothing); otherwise a new key is appended to the
+\textbf{end} of its chain. The following keys are inserted in order into an empty table:
+
+\centerline{\texttt{18, 25, 9, 32, 16, 25, 11, 46}}
+
+What is the load factor $\alpha$ afterwards, and how many key comparisons does a search for 11 make? (One comparison
+means comparing 11 against one key stored in a chain.)
+\begin{enumerate}
+  \item $\alpha = 8/7$, 5 comparisons
+  \item $\alpha = 1$, 4 comparisons
+  \item $\alpha = 1$, 2 comparisons
+  \item $\alpha = 3.5$, 4 comparisons
+  \item $\alpha = 8/7$, 4 comparisons
+\end{enumerate}
+
+\question{Dynamic Hashing with Deletion}{\newtag}
+A hash table starts with size $M = 5$, uses $h(k) = k \bmod M$ and linear probing, does not allow duplicates, and marks
+erased slots with a deleted flag. Immediately after any insert, if the load factor $\alpha > 0.5$, the table doubles
+its size and rehashes the elements into the new table by scanning the old table from index 0 to index $M - 1$
+(the new table uses $h(k) = k \bmod$ the new size). What would the final table look like (X = empty) after performing
+the following operations in order?
+
+\centerline{\texttt{insert 14, insert 18, erase 18, insert 24, insert 35, insert 31, insert 5}}
+
+\begin{enumerate}
+  \item \texttt{[X, 31, X, X, 24, 14, 35, 5, X, X]}
+  \item \texttt{[X, 31, X, X, 14, 24, 35, 5, X, X]}
+  \item \texttt{[X, 31, X, X, 24, 35, 14, 5, 18, X]}
+  \item \texttt{[24, 35, 31, DEL, 14, 5, X, X, X, X]}
+  \item \texttt{[X, 31, X, X, 24, 35, 14, 5, X, X]}
+\end{enumerate}
+
+\question{MAD Compression}{\newtag}
+A hash table of size $M = 12$ uses $h(k) = k$ and MAD compression $c(k) = |a \cdot h(k) + b| \bmod M$
+with $a = 3$ and $b = 7$. The following non-negative keys are hashed:
+
+\centerline{\texttt{4, 9, 13, 20, 25, 31}}
+
+Which of the following statements is TRUE?
+\begin{enumerate}
+  \item No two of these keys collide, since $a$ and $b$ are both prime.
+  \item Keys 9, 13, and 25 all compress to index 10; in fact, for any non-negative key this compression can only ever produce indices 1, 4, 7, or 10.
+  \item Keys 4 and 20 collide at index 0.
+  \item Replacing $b = 7$ with the prime $b = 11$ would let these keys spread across all 12 slots.
+  \item This MAD function is not allowed, because it violates the condition $a \bmod M \neq 0$.
+\end{enumerate}
+
+\question{Separate Chaining Complexity}{\newtag}
+A hash table resolves collisions with separate chaining. It has $M$ buckets, currently stores $N$ keys
+spread evenly across the buckets, and never resizes. Its \texttt{insert()} does not allow duplicates:
+it first checks whether the key is already in the bucket's list, and only if it is absent does it add the
+key to the front of that list. In terms of $N$ and/or $M$, what is the average-case time complexity of
+one call to \texttt{insert()}?
+\begin{enumerate}
+  \item $\Theta(1)$
+  \item $\Theta(\log N)$
+  \item $\Theta(N)$
+  \item $\Theta(M/N)$
+  \item $\Theta(N/M)$
+\end{enumerate}
+
+\question{Unordered Map Return Values}{\newtag}
+What is the exact output of the following program?
+\begin{lstlisting}
+unordered_map<string, int> stock;
+auto [it1, ok1] = stock.insert({"kiwi", 4});
+auto [it2, ok2] = stock.insert({"kiwi", 9});
+cout << ok1 << ok2 << it2->second << ' ';
+stock.try_emplace("lime", 2);
+stock.try_emplace("lime", 7);
+stock["kiwi"] += 3;
+if (stock["plum"] > 0) stock["fig"] = 1;
+cout << stock.size() << ' ';
+size_t e1 = stock.erase("plum");
+size_t e2 = stock.erase("plum");
+cout << e1 << e2 << stock.count("fig") << ' ';
+cout << stock["kiwi"] + stock["lime"] << '\n';
+\end{lstlisting}
+\begin{enumerate}
+  \item \texttt{119 3 100 19}
+  \item \texttt{109 3 100 9}
+  \item \texttt{104 3 100 9}
+  \item \texttt{104 2 000 9}
+  \item \texttt{104 3 100 14}
+\end{enumerate}
+
+\question{Hash Set Mystery Function}{\newtag}
+What does the following function return?
+\begin{lstlisting}
+int mystery(const vector<int>& vec) {
+  unordered_set<int> seen, repeated;
+  for (int v : vec) {
+    if (!seen.insert(v).second)
+      repeated.insert(v);
+  }
+  return static_cast<int>(seen.size() - repeated.size());
+} // mystery()
+\end{lstlisting}
+\begin{enumerate}
+  \item The number of distinct values in \texttt{vec}
+  \item The number of distinct values that appear more than once in \texttt{vec}
+  \item The number of elements of \texttt{vec} that are repeats of an earlier element
+  \item The number of distinct values that appear exactly once in \texttt{vec}
+  \item Always 0, for every input
+\end{enumerate}
+
+%==========================================================
+\section*{Part II: Written}
+
+\question{Programming: Searching in a Hash Table [12 Points]}{\pasttag{Exam 2 Practice Q14}}
+A set is a data structure that can efficiently (less than $O(n)$ time) see if it contains a given element. Given
+the following definition of a hash table structure:
+\begin{lstlisting}[numbers=none]
+enum class Status { Empty, Occupied, Deleted };
+struct HashTable {
+  std::vector<int> buckets;
+  std::vector<Status> status;
+};
+\end{lstlisting}
+Suppose this hash table implements the quadratic probing mechanism for collision resolution. When
+hashing an integer value \texttt{val}, the hash function is simply \texttt{val \% M}, where \texttt{M} represents the size of the
+hash table. Implement the \texttt{exists()} function for a set based on a hash table. Use $c_1 = 1$ and $c_2 = 2$.
+
+\textit{Requirements:} Your solution must implement quadratic probing. Your solution must be $O(n)$ time. You
+may use $O(1)$ auxiliary space.
+
+\textit{Implementation:} Use the back of this page as a working area, then rewrite neatly on the front. \textit{Limit:}
+16 lines of code (points deducted if longer). You may use any C, C++, or STL function/algorithm that you wish.
+\begin{lstlisting}[numbers=none]
+bool exists(const HashTable &tbl, int val) {
+\end{lstlisting}
+
+\question{Programming: Erasing from a Hash Table [12 Points]}{\newtag}
+A set is a data structure that can efficiently (less than $O(n)$ time) see if it contains a given element. Given the following definition of a hash table structure:
+\begin{lstlisting}[numbers=none]
+enum class Status { Empty, Occupied, Deleted };
+struct HashTable {
+  std::vector<int> buckets;
+  std::vector<Status> status;
+};
+\end{lstlisting}
+Suppose this hash table implements the linear probing mechanism for collision resolution, and does not store duplicates. When hashing an integer value \texttt{val}, the hash function is simply \texttt{val \% M}, where \texttt{M} represents the size of the hash table (you may assume \texttt{val >= 0} and \texttt{M > 0}). A slot whose status is not \texttt{Occupied} may still hold a leftover value in \texttt{buckets}. Implement the \texttt{erase()} function for a set based on a hash table: if \texttt{val} is in the table, mark its slot as \texttt{Deleted} and return \texttt{true}; otherwise, leave the table unchanged and return \texttt{false}.
+
+\textit{Requirements:} Your solution must implement linear probing and follow the deletion rules from lecture. Your solution must be $O(M)$ time, and it must terminate even if the table contains no \texttt{Empty} slots. You may use $O(1)$ auxiliary space.
+
+\textit{Implementation:} Use the back of this page as a working area, then rewrite neatly on the front. \textit{Limit:} 14 lines of code (points deducted if longer). You may use any C, C++, or STL function/algorithm that you wish.
+\begin{lstlisting}[numbers=none]
+bool erase(HashTable &tbl, int val) {
+\end{lstlisting}
+
+\question{Programming: Nearby Duplicates [8 Points]}{\newtag}
+Given a vector of integers \texttt{nums} and an integer \texttt{k >= 0}, return \texttt{true} if and only if there exist two indices \texttt{i < j} such that \texttt{nums[i] == nums[j]} and \texttt{j - i <= k}. Otherwise, return \texttt{false}.
+
+For example, if \texttt{nums = [4, 1, 7, 1, 4]}, then \texttt{k = 2} returns \texttt{true} (the two 1s are at indices 1 and 3, a distance of 2 apart), but \texttt{k = 1} returns \texttt{false} (the closest pair of equal values is 2 apart).
+
+\textit{Requirements:} In the average case, your solution must be $O(n)$ time, where n is the size of \texttt{nums}. You may use up to $O(n)$ auxiliary space.
+
+\textit{Implementation:} Use the back of this page as a working area, then rewrite neatly on the front. \textit{Limit:} 10 lines of code (points deducted if longer). You may use any C, C++, or STL function/algorithm that you wish.
+\begin{lstlisting}[numbers=none]
+bool nearby_duplicates(const std::vector<int> &nums, int k) {
+\end{lstlisting}
+
+\newpage
+%==========================================================
+\section*{Answer Key}
+
+\answer{1}\textbf{C} \texttt{[X, 4, X, 10, X, X, 2, 12, 7, X]}.
+$H$: $4\to1$, $10\to3$, $12\to7$, $7\to7$, $2\to7$. 7 collides at 7, so it probes $7+1^2 = 8$. Then 2 hashes to 7: it probes 8 (taken),
+$7+4 = 11 \to 1$ (taken), and $7+9 = 16 \to 6$ (empty).
+(A is what linear probing gives for 2.)
+
+\answer{2}\textbf{A}. Looking up students by a sparse 10-digit key is the textbook hash table use: the key space is huge, so direct addressing is impossible.
+B is a priority queue, C is direct addressing (a 2-D array indexed by the coordinates), and D needs sorted order (sort it or use a BST).
+
+\answer{3}\textbf{B}. $H(34) = H(12) = H(23) = H(1) = 3$ (probe order 3, 6, 0, 7) and $H(5) = 0$ (probe order 0, 3, 8).
+So 34$\to$3, 12$\to$6, 23$\to$0, 5$\to$8. Erase 12 marks 6 as DEL. Insert 23 probes 3, 6 (DEL, keep going), 0 (found): no insert.
+Insert 1 probes 3, 6 (DEL, remember it), 0, 7 (empty, so 1 is absent) and goes in the first DEL seen, index 6.
+A stops at the DEL and inserts a duplicate 23; C swaps $c_1$ and $c_2$; D puts 1 in the first empty slot instead of the DEL.
+
+\answer{4}\textbf{D}. $t(88) = 10$, $t'(88) = 7 - 4 = 3$, so the probes are 10 (75), 0 (13), 3 (DEL, remember it), 6 (19),
+9 (empty). That is 5 probes; 88 is not present, so it goes in the first DEL seen, index 3.
+A stops at the DEL without confirming 88 is absent; B uses linear probing (10, 11); C places 88 at the empty slot instead of the DEL.
+
+\answer{5}\textbf{A}. Inserting gives 13$\to$2, 5$\to$5, 24$\to$2, 3, 35$\to$2, 3, 6, 28$\to$6, 7, 22$\to$0, so slots 0, 2, 3, 5, 6, 7 are full.
+$j^2 \bmod 11$ only takes the values $\{0, 1, 4, 9, 5, 3\}$, so $68 \bmod 11 = 2$ can only reach $\{2, 3, 6, 0, 7, 5\}$: all full.
+27 ($h = 5$) lands at 9, 39 ($h = 6$) lands at 10, and 44 ($h = 0$) lands at 1. E is false, which is why $\alpha$ should stay at or below $\frac{1}{2}$ with quadratic probing.
+
+\answer{6}\textbf{B}. Chains: index 2 holds 9, 16 and index 4 holds 18, 25, 32, 11, 46 (the second 25 is rejected).
+$N = 7$, so $\alpha = 7/7 = 1$; searching for 11 compares against 18, 25, 32, 11 = 4 comparisons.
+A also inserts the duplicate 25; C inserts at the head of the chain; D averages over the 2 non-empty chains only; E counts the rejected 25 in $N$.
+
+\answer{7}\textbf{E}. $M = 5$: 14$\to$4, 18$\to$3, erase 18 (slot 3 = DEL, $N = 1$), 24$\to$4, 0 ($N = 2$, $\alpha = 0.4$), 35$\to$0, 1 ($N = 3$, $\alpha = 0.6$): resize.
+Scan \texttt{[24, 35, X, DEL, 14]} into $M = 10$: 24$\to$4, 35$\to$5, 14$\to$4, 5, 6 (DEL is dropped). Then 31$\to$1 and 5$\to$5, 6, 7.
+A counts DEL in $N$ (resizes right after 24); B rehashes in insertion order; C still contains 18, which was erased (DEL slots are dropped, not rehashed); D copies slot-for-slot instead of rehashing.
+
+\answer{8}\textbf{B}. $3k + 7$: 4$\to$19$\to$7, 9$\to$34$\to$10, 13$\to$46$\to$10, 20$\to$67$\to$7, 25$\to$82$\to$10, 31$\to$100$\to$4.
+Since $\gcd(a, M) = 3$, $3k + 7 \equiv 1 \pmod 3$ and $M$ is a multiple of 3, so only indices 1, 4, 7, 10 are reachable (why $M$ should be prime).
+A: prime $a, b$ do not help when $a$ shares a factor with $M$. C: forgets $+b$ ($3k \bmod 12$); 4 and 20 do collide, but at 7.
+D: $b = 11$ just shifts to indices 2, 5, 8, 11. E: $3 \bmod 12 = 3 \neq 0$, so the condition holds.
+
+\answer{9}\textbf{E}. The average list length is the load factor $N/M$, and rejecting duplicates forces a scan of that list before
+adding, so insert is $\Theta(N/M)$ (as are search and erase). A: $\Theta(1)$ only holds when duplicates are allowed (just push to the front).
+C: $\Theta(N)$ is the worst case (all keys in one list). D inverts the load factor; B has no basis in chaining.
+
+\answer{10}\textbf{C}. The first \texttt{insert} succeeds (1); the second finds \texttt{"kiwi"} and does not overwrite, returning 0 and an
+iterator to the existing value 4. \texttt{try\_emplace("lime", 7)} also does nothing, so lime stays 2; kiwi becomes 7.
+\texttt{stock["plum"]} inserts \texttt{\{"plum", 0\}}, so fig is never added and the size is 3. \texttt{erase} returns the number removed: 1, then 0;
+\texttt{count("fig")} is 0. Finally $7 + 2 = 9$. A: insert/try\_emplace overwrite. B: the iterator points to the existing element, not the rejected 9.
+D: \texttt{operator[]} does not insert on a read. E: \texttt{try\_emplace} overwrites.
+
+\answer{11}\textbf{D}. \texttt{insert(v).second} is false only when \texttt{v} was already in \texttt{seen}, so \texttt{repeated} holds
+every value seen at least twice. \texttt{seen} has all distinct values, so the difference counts values seen exactly once.
+E.g. \texttt{[1, 2, 2, 3, 3, 3]} returns 1 (only 1 is unique). A ignores \texttt{repeated}; B is \texttt{repeated.size()};
+C is \texttt{vec.size() - seen.size()} (3 here); E comes from reading \texttt{.second} backwards.
+
+\answer{12}Probe $i$ ($i = 0, 1, 2, \dots$) checks \texttt{(val \% M + 1*i + 2*i*i) \% M}. Return \texttt{false} at an \texttt{Empty} slot,
+skip \texttt{Deleted} slots, and return \texttt{true} on an \texttt{Occupied} slot holding \texttt{val}. Capping the loop at $M$ probes keeps it $O(n)$
+even when the table has no \texttt{Empty} slot.
+\begin{lstlisting}
+bool exists(const HashTable &tbl, int val) {
+  size_t M = tbl.buckets.size();
+  size_t h = static_cast<size_t>(val) % M;   // assumes val >= 0
+  for (size_t i = 0; i < M; ++i) {
+    size_t idx = (h + i + 2 * i * i) % M;
+    if (tbl.status[idx] == Status::Empty) return false;
+    if (tbl.status[idx] == Status::Occupied && tbl.buckets[idx] == val)
+      return true;
+  }
+  return false;
+}
+\end{lstlisting}
+Common mistakes: stopping at a \texttt{Deleted} slot, matching \texttt{val} in a \texttt{Deleted} slot (its old value is still in \texttt{buckets}),
+or looping forever when the table has no \texttt{Empty} slot.
+
+\answer{13}Probe \texttt{val \% M}, then the next slot, wrapping mod \texttt{M}, for at most \texttt{M} probes. Stop with \texttt{false} at an \texttt{Empty} slot. Keep probing past \texttt{Deleted} slots and past \texttt{Occupied} slots that hold other keys. When you find an \texttt{Occupied} slot holding \texttt{val}, turn it into a tombstone (\texttt{Deleted}) and return \texttt{true}. Capping the loop at \texttt{M} probes gives $O(M)$ time even when no slot is \texttt{Empty}.
+\begin{lstlisting}
+bool erase(HashTable &tbl, int val) {
+  size_t M = tbl.buckets.size();
+  size_t start = static_cast<size_t>(val) % M;
+  for (size_t j = 0; j < M; ++j) {             // at most M probes
+    size_t i = (start + j) % M;                 // linear probing
+    if (tbl.status[i] == Status::Empty) return false;
+    if (tbl.status[i] == Status::Occupied && tbl.buckets[i] == val) {
+      tbl.status[i] = Status::Deleted;          // tombstone, never Empty
+      return true;
+    }
+  }
+  return false;
+}
+\end{lstlisting}
+\textbf{Common mistakes:} stopping at a \texttt{Deleted} slot (keys placed after it become unreachable); setting the slot to \texttt{Empty} instead of \texttt{Deleted} (this breaks later searches for keys that probed past it); comparing \texttt{buckets[i] == val} without checking \texttt{Occupied} (this ``erases'' a stale value in a \texttt{Deleted} slot and wrongly returns \texttt{true}); looping \texttt{while (status[i] != Empty)} with no probe cap (an infinite loop on a table with no \texttt{Empty} slots); forgetting to wrap with \texttt{\% M}.
+
+\answer{14}Scan left to right with an \texttt{unordered\_map} from each value to the most recent index where it appeared. At index \texttt{j}, look up \texttt{nums[j]}. If it was seen at index \texttt{p} and \texttt{j - p <= k}, return \texttt{true}. Then overwrite the stored index with \texttt{j}, because the newest index gives the smallest distance to any later match. Each step is an average $\Theta(1)$ lookup, so the scan is average $\Theta(n)$ time with $\Theta(n)$ space. The naive approach is a nested loop over all pairs, which is $\Theta(n^2)$.
+\begin{lstlisting}
+bool nearby_duplicates(const std::vector<int> &nums, int k) {
+  std::unordered_map<int, int> last;            // value -> most recent index
+  for (int j = 0; j < static_cast<int>(nums.size()); ++j) {
+    auto it = last.find(nums[j]);
+    if (it != last.end() && j - it->second <= k) return true;
+    last[nums[j]] = j;                          // overwrite with newest index
+  }
+  return false;
+}
+\end{lstlisting}
+\textbf{Common mistakes:} nested loops over all pairs ($\Theta(n^2)$, or $\Theta(nk)$ when only checking the next k elements, which does not meet the requirement); updating with \texttt{last.insert(\{nums[j], j\})}, which never overwrites, so the map keeps the \emph{first} index and misses a later close pair (e.g. \texttt{[1, 2, 3, 1, 1]}, \texttt{k = 1}); looking up with \texttt{last[nums[j]]}, which inserts the value with index 0 when it is missing and can give a false \texttt{true}; using an \texttt{unordered\_set} of values with no indices, which cannot check the distance.
+
+\end{document}

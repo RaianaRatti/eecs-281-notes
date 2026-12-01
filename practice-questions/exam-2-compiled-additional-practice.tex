@@ -1,0 +1,3249 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{booktabs}
+
+\definecolor{codebg}{HTML}{F6F6F6}
+\definecolor{srcc}{HTML}{1F5FA8}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, backgroundcolor=\color{codebg}, frame=single,
+  rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em, breaklines=true}
+
+\tikzset{bst/.style={level distance=1.1cm, every node/.style={circle,draw,minimum size=7mm,inner sep=0pt}}}
+
+\newcounter{qnum}
+% \question{title}{right-side tag (may be empty)}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\refstepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \src{where it came from}  -- small blue source tag
+\newcommand{\src}[1]{{\footnotesize\textcolor{srcc}{(#1)}}}
+% \answer{label}{short answer}  -- used in answer keys
+\newcommand{\answer}[2]{\par\medskip\noindent\textbf{#1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Exam 2 Questions from the Additional Practice Files}}\\[3pt]
+Compiled from \emph{Additional\_MCProblems}, \emph{additional\_final\_exam\_practice\_answers}
+and \emph{additional\_midterm\_written\_practice\_answers}
+\end{center}
+
+\noindent Every question relevant to Exam 2 (sorting, hashing, trees, strings and sequences) from the three files,
+grouped by topic. The blue tag on each question gives its source and original number.
+Answers start on the page after the last question.
+
+\section*{Sorting: Quicksort, Mergesort and Friends}
+% Additional MC Problems (EECS 281 F19 Additional Midterm Practice) -- Sorting Algorithms
+\question{Sorting: which algorithm ran faster?}{\src{Additional MC p.11 \#109}}\label{q:amc1}
+You decided to run a sorting algorithm on two different arrays:
+\begin{center}\ttfamily
+arr1[] = \{4, 16, 8, 19, 11, 25, 1, 3\};\\
+arr2[] = \{5, 7, 9, 12, 16, 14, 15, 18\};
+\end{center}
+After running these sorts, you notice that sorting \texttt{arr2[]} took less time than sorting \texttt{arr1[]}. Which of the following could be the sorting algorithm that you used?
+\begin{choices}
+  \item insertion sort
+  \item selection sort
+  \item heapsort
+  \item mergesort
+  \item quicksort
+\end{choices}
+
+\question{Sorting: waitlist by credits}{\src{Additional MC p.12 \#111}}\label{q:amc2}
+The university registrar has developed a new method for selecting people off the waitlist. Students with more credits are given priority over students with fewer credits. Ties in credit hours are settled with arrival order --- that is, students who signed up for the waitlist earlier are selected over students who signed up later. If you could only look at the number of credits, which of the following sorts would not allow the registrar to accomplish these goals?
+\begin{choices}
+  \item bubble sort
+  \item selection sort
+  \item insertion sort
+  \item mergesort
+  \item all of the above sorts would satisfy the registrar's requirements
+\end{choices}
+
+\question{Sorting: elementary sort properties}{\src{Additional MC p.12 \#112}}\label{q:amc3}
+Which of the following statements is true?
+\begin{choices}
+  \item bubble sort can be implemented to be either adaptive or stable, but not both
+  \item insertion sort is fast on nearly sorted arrays but requires $\Theta(n)$ auxiliary space
+  \item using binary search within an insertion sort will increase the speed, but the sort will no longer be stable
+  \item selection sort performs only $\Theta(n)$ comparisons on an already sorted array
+  \item the best-case time complexity of selection sort is $\Theta(n^2)$
+\end{choices}
+
+\question{Sorting: non-adaptive algorithms}{\src{Additional MC p.12 \#116}}\label{q:amc4}
+One way to classify sorting algorithms is by their adaptability. What is an advantage of a non-adaptive sorting algorithm?
+\begin{choices}
+  \item non-adaptive sorting algorithms may perform less work depending on the order of the data
+  \item non-adaptive sorting algorithms are always faster than adaptive algorithms
+  \item non-adaptive sorting algorithms may change its sequence of operations based on the input
+  \item non-adaptive sorting algorithms may be simpler to implement than adaptive algorithms
+  \item non-adaptive sorting algorithms are always guaranteed to be stable
+\end{choices}
+
+\question{Sorting: bucket sort applicability}{\src{Additional MC p.12 \#117}}\label{q:amc5}
+For which of the following tasks would bucket sort not be useful?
+\begin{choices}
+  \item sorting students at the university by their birthday
+  \item sorting students at the university by the number of credits they are currently taking
+  \item sorting students at the university by their city or town of birth
+  \item sorting students at the university by the number of siblings they have
+  \item none of the above
+\end{choices}
+
+\question{Sorting: identify \texttt{mysterySort}}{\src{Additional MC p.13 \#119}}\label{q:amc6}
+Consider the following snippet of code, which adds the names of Winter 2018 EECS 281 instructors into a vector and sorts them by first name:
+\begin{lstlisting}[showstringspaces=false]
+struct CompareFirstOnly {
+   template<typename T1, typename T2>
+   bool operator()(const pair<T1, T2>& p1, const pair<T1, T2>& p2) {
+      return p1.first < p2.first;
+   }
+};
+
+int main() {
+   std::vector<pair<std::string, std::string>> instructors;
+   instructors.push_back(make_pair("nathan", "moos"));
+   instructors.push_back(make_pair("will", "wendorf"));
+   instructors.push_back(make_pair("jake", "hage"));
+   instructors.push_back(make_pair("nathan", "fenner"));
+   instructors.push_back(make_pair("fee", "christoph"));
+   instructors.push_back(make_pair("bing", "schaefer"));
+
+   mysterySort(instructors.begin(), instructors.end(), CompareFirstOnly());
+
+   for (auto i : instructors) {
+      std::cout << i.first << " " << i.second << std::endl;
+   }
+}
+\end{lstlisting}
+After running this code, you notice that the output is:
+\begin{lstlisting}[numbers=none,language={},frame=none,backgroundcolor={}]
+bing schaefer
+fee christoph
+jake hage
+nathan fenner
+nathan moos
+will wendorf
+\end{lstlisting}
+Which of the following could be the sorting algorithm used to implement \texttt{mysterySort}?
+\begin{choices}
+  \item bubble sort
+  \item insertion sort
+  \item selection sort
+  \item mergesort
+  \item any of the above
+\end{choices}
+
+\question{Quicksort: best pivot}{\src{Additional MC p.14 \#120}}\label{q:amc7}
+You are using quicksort to sort the following 9 elements in increasing order:
+\begin{center}\ttfamily int arr[] = \{43, 82, 50, 65, 24, 19, 78, 16, 37\}\end{center}
+Which of the following elements would be the best choice for the pivot?
+\begin{choices}
+  \item 43
+  \item 50
+  \item 24
+  \item 37
+  \item none of the above
+\end{choices}
+
+\question{Sorting: identify from snapshot (I)}{\src{Additional MC p.14 \#123}}\label{q:amc8}
+Suppose you had the following unsorted array:
+\begin{center}\ttfamily \{22, 9, 13, 52, 66, 74, 28, 59, 71, 35, 11, 47\}\end{center}
+A snapshot is taken during execution of a sorting algorithm. If the snapshot of the array is
+\begin{center}\ttfamily \{9, 13, 22, 52, 66, 74, 28, 59, 71, 11, 35, 47\}\end{center}
+which of the following sorts is currently being run on this array?
+\begin{choices}
+  \item bubble sort
+  \item insertion sort
+  \item selection sort
+  \item quicksort
+  \item mergesort
+\end{choices}
+
+\question{Sorting: identify from snapshot (II)}{\src{Additional MC p.14 \#124}}\label{q:amc9}
+Suppose you had the following unsorted array:
+\begin{center}\ttfamily \{22, 9, 13, 52, 66, 74, 28, 59, 71, 35, 11, 47\}\end{center}
+A snapshot is taken during execution of a sorting algorithm. If the snapshot of the array is
+\begin{center}\ttfamily \{9, 11, 13, 22, 28, 74, 66, 59, 71, 35, 52, 47\}\end{center}
+which of the following sorts is currently being run on this array?
+\begin{choices}
+  \item bubble sort
+  \item insertion sort
+  \item selection sort
+  \item quicksort
+  \item mergesort
+\end{choices}
+
+\question{Sorting: identify from snapshot (III)}{\src{Additional MC p.14 \#125}}\label{q:amc10}
+Suppose you had the following unsorted array:
+\begin{center}\ttfamily \{22, 9, 13, 52, 66, 74, 28, 59, 71, 35, 11, 47\}\end{center}
+A snapshot is taken during execution of a sorting algorithm. If the snapshot of the array is
+\begin{center}\ttfamily \{22, 9, 13, 11, 35, 28, 47, 59, 71, 66, 52, 74\}\end{center}
+which of the following sorts is currently being run on this array?
+\begin{choices}
+  \item bubble sort
+  \item insertion sort
+  \item selection sort
+  \item quicksort
+  \item mergesort
+\end{choices}
+
+\question{Sorting: identify from snapshot (IV)}{\src{Additional MC p.15 \#126}}\label{q:amc11}
+Suppose you had the following unsorted array:
+\begin{center}\ttfamily \{22, 9, 13, 52, 66, 74, 28, 59, 71, 35, 11, 47\}\end{center}
+A snapshot is taken during execution of a sorting algorithm. If the snapshot of the array is
+\begin{center}\ttfamily \{9, 13, 22, 28, 52, 59, 35, 66, 11, 47, 71, 74\}\end{center}
+which of the following sorts is currently being run on this array?
+\begin{choices}
+  \item bubble sort
+  \item insertion sort
+  \item selection sort
+  \item quicksort
+  \item mergesort
+\end{choices}
+
+\question{Sorting: identify from snapshot (V)}{\src{Additional MC p.15 \#127}}\label{q:amc12}
+Suppose you had the following unsorted array:
+\begin{center}\ttfamily \{22, 9, 13, 52, 66, 74, 28, 59, 71, 35, 11, 47\}\end{center}
+A snapshot is taken during execution of a sorting algorithm. If the snapshot of the array is
+\begin{center}\ttfamily \{9, 13, 22, 28, 52, 59, 66, 74, 71, 35, 11, 47\}\end{center}
+which of the following sorts is currently being run on this array?
+\begin{choices}
+  \item bubble sort
+  \item insertion sort
+  \item selection sort
+  \item quicksort
+  \item mergesort
+\end{choices}
+% Final Exam Additional Practice -- Multiple Choice, Sorting (from Algorithm Families section)
+
+\question{Greedy Sorts}{\src{Final Practice MC Q83}}\label{q:fmc83}
+Which of the following sorts does \textbf{NOT} use the greedy algorithm?
+\begin{choices}
+  \item Bubble Sort
+  \item Selection Sort
+  \item Quicksort
+  \item Insertion Sort
+  \item None of the above
+\end{choices}
+% Midterm Written Practice -- sorting, merging, intervals (questions only)
+
+\question{Merging Intervals}{\src{Midterm Written Practice Q4}}\label{q:mwr4}
+You are given a collection of intervals. Write a function that merges all of the overlapping intervals.
+
+\noindent\textbf{Example 1:} Given \texttt{vec = [[1, 3], [2, 6], [8, 10], [15, 18]]}, you would return
+\texttt{[[1, 6], [8, 10], [15, 18]]}.
+
+\noindent\textbf{Example 2:} Given \texttt{vec = [[4, 5], [1, 4]]}, you would return \texttt{[[1, 5]]}.
+
+\noindent\textbf{Complexity:} $O(n\log n)$ time and $O(n)$ auxiliary memory, where $n$ is the length of the vector of intervals.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 20 lines of code.
+\begin{lstlisting}
+struct Interval {
+  int start;
+  int end;
+};
+
+vector<Interval> merge_intervals(vector<Interval> &vec);
+\end{lstlisting}
+
+\question{Merging Lists}{\src{Midterm Written Practice Q7}}\label{q:mwr7}
+You are given $k$ sorted linked lists. Write a program that merges all $k$ lists into a single sorted list. The structure of a \texttt{Node} is provided below:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *next;
+  Node() : val{0}, next{nullptr} {}
+  Node(int x) : val{x}, next{nullptr} {}
+  Node(int x, Node *next_in) : val{x}, next{next_in} {}
+};
+\end{lstlisting}
+\noindent\textbf{Example:} Given the following four lists:
+
+\quad\texttt{1->5->7->nullptr}\\
+\quad\texttt{4->9->nullptr}\\
+\quad\texttt{3->6->8->10->nullptr}\\
+\quad\texttt{2->nullptr}
+
+\noindent you would return the list \texttt{1->2->3->4->5->6->7->8->9->10->nullptr}.
+
+\noindent\textbf{Complexity:} $O(nk\log k)$ time and $O(n)$ auxiliary space, where $n$ is the length of the longest list.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 25 lines of code.
+\begin{lstlisting}
+Node * merge_lists(vector<Node *> &lists);
+\end{lstlisting}
+
+\question{std::set\_difference()}{\src{Midterm Written Practice STL Q2}}\label{q:mwrS2}
+Implement STL's \texttt{set\_difference()} function according to its official interface and description.
+\begin{lstlisting}
+template <class ForwardIterator1, class ForwardIterator2,
+          class OutputIterator, class Compare>
+OutputIterator set_difference(ForwardIterator1 first1, ForwardIterator1 last1,
+                              ForwardIterator2 first2, ForwardIterator2 last2,
+                              OutputIterator result, Compare comp);
+\end{lstlisting}
+The \texttt{set\_difference()} function constructs a sorted range beginning in the location pointed to by \texttt{result} with the set difference of the sorted range \texttt{[first1,last1)} with respect to the sorted range \texttt{[first2,last2)}. The difference of two sets is formed by the elements that are present in the first set, but not in the second one. The elements copied by the function always come from the first range, in the same order. For containers supporting multiple occurrences of a value, the difference includes as many occurrences of a given value as in the first range, minus the number of matching elements in the second, preserving order. The elements are compared using the comparator \texttt{comp}. Two elements, \texttt{a} and \texttt{b}, are considered equivalent if \texttt{!comp(a,b) \&\& !comp(b,a)}. For example, given the vectors
+
+\quad\texttt{first\ \ = [5, 10, 15, 20, 25]}\\
+\quad\texttt{second = [10, 20, 30, 40, 50]}
+
+\noindent the set difference constructed at \texttt{result} is \texttt{[5, 15, 25]} (elements in the first range not in second).
+
+Implement the function. You may NOT use any STL algorithms/functions. The function returns an iterator to the end of the constructed range. The program must run in linear time, and you are limited to 15 lines of code.
+
+\question{Median Finding}{\src{Midterm Written Practice, S18 Exam Q26}}\label{q:mwrS18}
+Suppose that you are given an array of \texttt{double} values. You want to find the median element quickly, and you decide that you can make use of quicksort's \texttt{partition()} function. However, you don't need to fully sort the array, and want to do less work than that. The prototype for partitioning the array is:
+\begin{lstlisting}
+// Partition the array a from the left index to right.
+// The left index is inclusive, right is exclusive.
+// Returns the index of the pivot element.
+int partition(double a[], int left, int right);
+\end{lstlisting}
+When there are an odd number of elements, this will be sufficient. However, when there are an even number of elements, you might find this function useful (but it is not necessary):
+\begin{lstlisting}
+// Find the smallest element of array a from the left index to right.
+// The left index is inclusive, right is exclusive.
+// Assumes the range [left, right) contains at least one element.
+// Returns the minimum value in that range.
+double find_min(const double a[], int left, int right);
+\end{lstlisting}
+\noindent\textbf{Note:} DO NOT write the \texttt{partition()} or \texttt{find\_min()} functions, only use them as needed.
+
+\noindent\textbf{Implementation:} Make your solution as efficient as possible; points will be deducted for unnecessary complexity. Limit: 20 lines of code. You may NOT use any STL algorithms/functions.
+\begin{lstlisting}
+double find_median(double a[], int left, int right);
+\end{lstlisting}
+\noindent\textbf{Hint:} Think recursion! If you need a helper function, just write it below the given function.
+
+\question{You're Uniquely Different}{\src{Midterm Written Practice, W19 Exam Q26}}\label{q:mwrW19}
+Given two vectors, \texttt{a} and \texttt{b}, return a vector of all unique elements that are NOT members of both \texttt{a} and \texttt{b}. If there are duplicate elements within one vector that do not appear in the other, you may select an arbitrary element from the duplicates to include (i.e., you may pick the element to include; see the example with 8 in vector \texttt{b} below). Elements in the vectors may be compared using the \texttt{<} and \texttt{==} operators. You may return the output in any order.
+
+\noindent\textbf{Example:} Given
+\begin{lstlisting}
+vector<int> a = {2, 1, 0, 5, 3, 7};
+vector<int> b = {0, 5, 8, 0, 8};
+\end{lstlisting}
+calling \texttt{unique\_difference(a, b)} will return a vector containing \texttt{\{1, 2, 3, 7, 8\}} (in any order).
+
+\noindent\textbf{Complexity:} $O(n\log n)$ time and $O(\log n)$ space (in addition to memory for the returned vector), where $n$ = \texttt{a.size() + b.size()}.
+
+\noindent\textbf{Implementation:} Limit: 30 lines of code. You MAY use any STL algorithms/functions.
+\begin{lstlisting}
+template <class T>
+vector<T> unique_difference(vector<T> a, vector<T> b);
+\end{lstlisting}
+
+\question{Sorting Student IDs}{\src{Midterm Written Practice, W20 Exam Q27}}\label{q:mwrW20}
+You work at the university registrar, and you have a vector of $n$ student ID numbers that are currently in use at the university. To make assigning new student IDs easier, you always keep your vector of IDs in sorted order. However, a mischievous EECS 281 student hacked into the system last night and shuffled the order of student IDs in your vector!
+
+Fortunately, the hacker was nice enough to tell you that every ID number in the shuffled vector is at most $d$ positions away from its correct sorted position, where $d$ is an integer in the range $[1, n)$. Your goal is to implement a function that can restore the sorted vector of student IDs, given the value of $d$.
+
+\noindent\textbf{Complexity:} $O(n\log d)$ time and $O(d)$ auxiliary space.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Limit: 20 lines of code.
+
+\noindent\textbf{Example:} Given $d = 2$ and the following altered vector:
+\[\texttt{ids = [2, 1, 3, 5, 7, 4, 6]}\]
+the \texttt{restore\_sorted\_IDs()} function should restore \texttt{ids} so that its elements are in sorted order:
+\[\texttt{ids = [1, 2, 3, 4, 5, 6, 7]}\]
+\begin{lstlisting}
+void restore_sorted_IDs(vector<int> &ids, size_t d);
+\end{lstlisting}
+% Final Exam Additional Practice -- Written Questions (sorting)
+\question{Two City Scheduling}{\src{Final Practice Written Q126}}\label{q:fwr126}
+A company is planning to interview $2N$ people, and they want to fly these interviewees to an on-site
+location. The company has two locations, one in city A and one in city B. You are given a vector \texttt{costs},
+where the cost of flying the $i$th person to city A is \texttt{costs[i][0]}, and the cost of flying the $i$th person
+to city B is \texttt{costs[i][1]}.
+
+Return the minimum cost to fly every person to a city such that exactly $N$ people arrive in each city.
+
+\textbf{Example:} Given the following vector:
+\texttt{costs = [ [10, 20], [30, 200], [400, 50], [30, 20] ]},
+you would return 110, since that is the minimum cost required to have half of the people interviewing in
+each city (interviewees 0 and 1 go to city A, and interviewees 2 and 3 go to city B: the total cost of this
+process is $10 + 30 + 50 + 20 = 110$).
+
+\textbf{Complexity:} $O(N \log N)$ time and $O(\log N)$ auxiliary space.
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 20 lines of code.
+\begin{lstlisting}
+int min_travel_cost(vector<vector<int>> &costs);
+\end{lstlisting}
+
+\section*{Hashing}
+% Final Exam Additional Practice -- Multiple Choice, Hash Tables (Q1--32)
+
+\question{Properties of Maps}{\src{Final Practice MC Q1}}\label{q:fmc1}
+Which of the following statements is \textbf{FALSE}?
+\begin{choices}
+  \item The \texttt{std::map} data structure is implemented using a binary search tree under the hood
+  \item The worst-case time complexity of searching a binary search tree occurs when the nodes are in a stick formation
+  \item Hash tables are extremely useful because searching for an element always takes $\Theta(1)$ time
+  \item The dictionary ADT can be implemented using a hash table
+  \item None of the above
+\end{choices}
+
+\question{Setting Things Up}{\src{Final Practice MC Q2}}\label{q:fmc2}
+Which of the following statements is \textbf{FALSE}?
+\begin{choices}
+  \item Unlike an \texttt{std::unordered\_set}, an \texttt{std::unordered\_map} has a value associated with each key
+  \item An \texttt{std::unordered\_map} does not allow for duplicate keys
+  \item If you want to sort the keys of an \texttt{std::unordered\_map}, you can pass its iterators into the \texttt{std::sort()} function
+  \item Using \texttt{operator[]} on a nonexistent key in an \texttt{std::unordered\_map} causes the key to exist
+  \item None of the above
+\end{choices}
+
+\question{Random Hashing}{\src{Final Practice MC Q3}}\label{q:fmc3}
+True or false? The \texttt{rand()} function, which generates random numbers, is great for hashing since it greatly reduces the chances of collision.
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\question{Hashing Complexities}{\src{Final Practice MC Q4}}\label{q:fmc4}
+True or false? Both unordered and ordered maps have $\Theta(1)$ average search and insert time complexities.
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\question{To Hash or Not to Hash}{\src{Final Practice MC Q5}}\label{q:fmc5}
+True or false? A hash table is the best data structure to use if you want to keep track of the number of students who have birthdays on each of the 31 days in January.
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\question{Horrible Hashing}{\src{Final Practice MC Q6}}\label{q:fmc6}
+Which of the following is not a characteristic of a good hash function?
+\begin{choices}
+  \item The capability to distribute keys evenly in a hash table
+  \item The capability to keep similar keys close together in a hash table
+  \item The capability to compute a hash for every possible key
+  \item The capability to compute the same hash for the same key
+  \item All of the above are characteristics of a good hash function
+\end{choices}
+
+\question{Compression by Modulo}{\src{Final Practice MC Q7}}\label{q:fmc7}
+An easy way to compress an integer key into a hash table of size $M$ is to mod it by $M$ (i.e., $\mathit{key} \bmod M$). For which of the following collection of keys is this compression method the most ideal?
+\begin{choices}
+  \item A list of all scores on a 20-question multiple choice exam, where each question is worth 5 points
+  \item A collection of ``unluckiest numbers'' collected in a survey of 500 Ann Arbor adults
+  \item The total number of minutes Dr.\ P spends with each student during office hours the day a project is due (rounded to the nearest minute)
+  \item The number of credits each full-time student at the university is taking this semester
+  \item The collection of student IDs of all students currently enrolled in EECS 281
+\end{choices}
+
+\question{Finding Sums}{\src{Final Practice MC Q8}}\label{q:fmc8}
+Given two unsorted arrays of distinct numbers, you want to find all pairs of numbers, one from array 1 and one from array 2, that sum to a given value. For instance, if you are given
+\begin{center}
+\texttt{arr1[] = \{1, 2, 3, 4, 5, 7, 11\}}\\
+\texttt{arr2[] = \{2, 3, 4, 5, 6, 8, 12\}}
+\end{center}
+you would return \texttt{(1, 8)}, \texttt{(3, 6)}, \texttt{(4, 5)}, \texttt{(5, 4)}, and \texttt{(7, 2)}. What is the average time complexity of doing this if you use the most efficient algorithm?
+\begin{choices}
+  \item $\Theta(1)$
+  \item $\Theta(\log(n))$
+  \item $\Theta(n)$
+  \item $\Theta(n\log(n))$
+  \item $\Theta(n^2)$
+\end{choices}
+
+\question{Symmetric Pairs}{\src{Final Practice MC Q9}}\label{q:fmc9}
+Two pairs (a, b) and (c, d) are symmetric if b = c and a = d. Suppose you are given an array of pairs, and you want to find all symmetric pairs in the array. The first element of all pairs is distinct. For instance, if you are given the following array
+\begin{center}
+\texttt{arr1[] = \{(14, 23), (11, 2), (52, 83), (49, 38), (38, 49), (2, 11)\}}
+\end{center}
+you would return \texttt{\{(11, 2), (2, 11)\}} and \texttt{\{(49, 38), (38, 49)\}}. What is the average time complexity of doing this if you use the most efficient algorithm?
+\begin{choices}
+  \item $\Theta(1)$
+  \item $\Theta(\log(n))$
+  \item $\Theta(n)$
+  \item $\Theta(n\log(n))$
+  \item $\Theta(n^2)$
+\end{choices}
+
+\question{Minimum Deletions}{\src{Final Practice MC Q10}}\label{q:fmc10}
+You are given an array of $n$ elements where elements may be repeated, and you want to find the minimum number of elements that need to be deleted from the array so that all elements in the array are equal. For instance, if you are given the following array
+\begin{center}
+\texttt{arr1[] = \{3, 6, 8, 6, 2, 7, 6, 3, 1, 3, 6\}}
+\end{center}
+you would return 7, as this is the minimum number of deletions required to obtain an array where all elements are the same (in this case, you would get an array with all 6's). What is the average time complexity of doing this if you use the most efficient algorithm?
+\begin{choices}
+  \item $\Theta(1)$
+  \item $\Theta(\log(n))$
+  \item $\Theta(n)$
+  \item $\Theta(n\log(n))$
+  \item $\Theta(n^2)$
+\end{choices}
+
+\par\medskip\noindent Use the code below to answer questions \ref{q:fmc11}--\ref{q:fmc13}.
+\begin{lstlisting}
+#include <iostream>
+#include <string>
+#include <utility>
+#include <unordered_map>
+using namespace std;
+
+int main() {
+   unordered_map<string, string> myMap;
+   myMap.insert(make_pair("Paoletti","Darden"));
+   myMap.insert(make_pair("Angstadt","Darden"));
+   myMap.insert(make_pair("Paoletti","Angstadt"));
+   myMap["Angstadt"] = "Paoletti";
+   myMap.insert(make_pair("Paoletti", "Garcia"));
+   cout << myMap["Paoletti"] << endl;
+   cout << myMap["Darden"] << endl;
+   myMap.erase("Paoletti");
+   cout << myMap["Angstadt"] << endl;
+   cout << myMap.size() << endl;
+} // main()
+\end{lstlisting}
+
+\question{Keeping Track of Professors, Part I}{\src{Final Practice MC Q11}}\label{q:fmc11}
+What does line 14 print?
+\begin{choices}
+  \item \texttt{Paoletti}
+  \item \texttt{Darden}
+  \item \texttt{Angstadt}
+  \item \texttt{Garcia}
+  \item An empty string
+\end{choices}
+
+\question{Keeping Track of Professors, Part II}{\src{Final Practice MC Q12}}\label{q:fmc12}
+What does line 17 print?
+\begin{choices}
+  \item \texttt{Paoletti}
+  \item \texttt{Darden}
+  \item \texttt{Angstadt}
+  \item \texttt{Garcia}
+  \item An empty string
+\end{choices}
+
+\question{Keeping Track of Professors, Part III}{\src{Final Practice MC Q13}}\label{q:fmc13}
+What does line 18 print?
+\begin{choices}
+  \item \texttt{1}
+  \item \texttt{2}
+  \item \texttt{3}
+  \item \texttt{4}
+  \item \texttt{7}
+\end{choices}
+
+\question{High Score, Part I}{\src{Final Practice MC Q14}}\label{q:fmc14}
+The Project 4 autograder just got released! On the first day, eight students submitted. The scores that each of these students received on their first submission are shown in the table below.
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Student ID} & 522 & 883 & 768 & 417 & 130 & 614 & 349 & 265 \\ \hline
+\textbf{Score} & 34.9 & 56.7 & 21.4 & 75.4 & 61.1 & 35.7 & 23.1 & 45.7 \\ \hline
+\end{tabular}
+\end{center}
+Suppose these students are inserted into a \texttt{std::map<int, double>} named \texttt{P4Scores}, where \emph{Student ID} represents the key and \emph{Score} represents the value. If \texttt{it = P4Scores.end()}, what is the value of \texttt{(-{}-it)->first}?
+\begin{choices}
+  \item 130
+  \item 265
+  \item 417
+  \item 768
+  \item None of the above
+\end{choices}
+
+\question{High Score, Part II}{\src{Final Practice MC Q15}}\label{q:fmc15}
+Suppose you wanted to print out the student ID with the highest score, 417. Which of the following would successfully accomplish this? Select all that apply.
+\begin{choices}
+  \item Inserting student 417 \textbf{first} into a \texttt{std::unordered\_map<double, int>} named \texttt{P4Scores} with \emph{Score} as the key and \emph{Student ID} as the value, setting an iterator \texttt{it} to \texttt{P4Scores.begin()}, and printing \texttt{it->second}
+  \item Inserting student 417 \textbf{last} into a \texttt{std::unordered\_map<double, int>} named \texttt{P4Scores} with \emph{Score} as the key and \emph{Student ID} as the value, setting an iterator \texttt{it} to \texttt{P4Scores.end()}, and printing \texttt{(-{}-it)->second}
+  \item Inserting student 417 \textbf{last} into a \texttt{std::map<double, int>} named \texttt{P4Scores} with \emph{Score} as the key and \emph{Student ID} as the value, setting an iterator \texttt{it} to \texttt{P4Scores.begin()}, and printing \texttt{it->second}
+  \item Inserting student 417 \textbf{first} into a \texttt{std::map<double, int>} named \texttt{P4Scores} with \emph{Score} as the key and \emph{Student ID} as the value, setting an iterator \texttt{it} to \texttt{P4Scores.end()}, and printing \texttt{(-{}-it)->second}
+  \item Inserting student 417 \textbf{last} into a \texttt{std::map<double, int>} named \texttt{P4Scores} with \emph{Score} as the key and \emph{Student ID} as the value, setting an iterator \texttt{it} to \texttt{P4Scores.end()}, and printing \texttt{it->second}
+\end{choices}
+
+\par\medskip\noindent On the Winter 2018 EECS 281 Piazza page, posts can be categorized into three unique groups: questions, notes, and memes. A representation of this is shown below:
+\begin{center}
+\begin{tikzpicture}[box/.style={draw, rectangle, minimum width=1.9cm, minimum height=0.6cm, font=\small},
+                    cell/.style={draw, rectangle, minimum width=1.5cm, minimum height=0.5cm, font=\small}]
+  \node[box, minimum width=3.6cm] (root) at (0,0) {EECS 281 W18 Piazza};
+  \foreach \x/\name/\a/\b/\c/\i in {-2.6/Questions/2621/3266/4396/1, 0/Notes/3450/3983/4343/2, 2.6/Memes/3139/3869/4108/3} {
+    \node[box] (h\i) at (\x,-1.3) {\name};
+    \draw[->] (root.south) -- ++(0,-0.3) -| (h\i.north);
+    \node[cell] at (\x,-2.2) {@\a};
+    \node[cell] at (\x,-2.7) {@\b};
+    \node[cell] at (\x,-3.2) {@\c};
+    \draw[->] (h\i.south) -- (\x,-1.95);
+  }
+\end{tikzpicture}
+\end{center}
+
+\question{Mapping Piazza, Part I}{\src{Final Practice MC Q16}}\label{q:fmc16}
+True or false? An \texttt{enum} class can be used to track whether a Piazza post is a question, a note, or a meme.
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\question{Mapping Piazza, Part II}{\src{Final Practice MC Q17}}\label{q:fmc17}
+Suppose you implemented the following unordered map that maps the type of each post to the post IDs that correspond to each of these types (for instance, the key \texttt{notes} maps to \texttt{[3450,3983,4343]}):
+\begin{center}
+\texttt{std::unordered\_map<std::string, std::vector<int>> posts;}
+\end{center}
+While searching through Piazza, you discover that post @4753 is a meme. Which of the following successfully appends 4753 to the vector associated with the key \texttt{memes}?
+\begin{choices}
+  \item \texttt{posts["memes"] = 4753;}
+  \item \texttt{posts["memes"] = memes.push\_back(4753);}
+  \item \texttt{posts["memes"] = posts.push\_back(4753);}
+  \item \texttt{posts["memes"].push\_back(4753);}
+  \item \texttt{posts["memes"].second.push\_back(4753);}
+\end{choices}
+
+\question{Mapping Piazza, Part III}{\src{Final Practice MC Q18}}\label{q:fmc18}
+True or false? Running the following lines of code would give you an error.
+\begin{lstlisting}
+posts.insert("polls");
+std::cout << posts["polls"] << std::endl;
+\end{lstlisting}
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\par\medskip\noindent For questions \ref{q:fmc19}--\ref{q:fmc22}, consider the following code:
+\begin{lstlisting}
+#include <iostream>
+#include <string>
+#include <vector>
+#include <utility>
+#include <map>
+#include <unordered_map>
+using namespace std;
+
+int main() {
+   unordered_map<string, pair<string, int>> foods;
+   foods["cabbage"] = make_pair("vegetable", 1);
+   foods["banana"] = make_pair("fruit", 2);
+   foods["donut"] = make_pair("dessert", 3);
+   foods["apple"] = make_pair("fruit", 4);
+   foods["eggplant"] = make_pair("vegetable", 5);
+   vector<string> vec;
+   for (auto x : foods)
+      vec.push_back(x.first);
+   cout << vec.front() << endl;
+   return 0;
+}
+\end{lstlisting}
+
+\question{Categorizing Food, Part I}{\src{Final Practice MC Q19}}\label{q:fmc19}
+What is the type of \texttt{x} on line 17?
+\begin{choices}
+  \item \texttt{string}
+  \item \texttt{pair<string, int>}
+  \item \texttt{pair<string, string>}
+  \item \texttt{pair<string, pair<string, int>>}
+  \item \texttt{pair<pair<string, int>, string>}
+\end{choices}
+
+\question{Categorizing Food, Part II}{\src{Final Practice MC Q20}}\label{q:fmc20}
+What does line 19 print?
+\begin{choices}
+  \item \texttt{apple}
+  \item \texttt{fruit}
+  \item \texttt{cabbage}
+  \item \texttt{vegetable}
+  \item Impossible to determine
+\end{choices}
+
+\question{Categorizing Food, Part III}{\src{Final Practice MC Q21}}\label{q:fmc21}
+Suppose line 10 were replaced with the following line:
+\begin{center}
+\texttt{map<string, pair<string, int>> foods;}
+\end{center}
+What does line 19 print now?
+\begin{choices}
+  \item \texttt{apple}
+  \item \texttt{fruit}
+  \item \texttt{cabbage}
+  \item \texttt{vegetable}
+  \item Impossible to determine
+\end{choices}
+
+\question{Categorizing Food, Part IV}{\src{Final Practice MC Q22}}\label{q:fmc22}
+Which of the following lines of code prints out \texttt{1}? Use the original code \emph{without} the replacement made in question~\ref{q:fmc21}.
+\begin{choices}
+  \item \texttt{cout << foods[0] << endl;}
+  \item \texttt{cout << foods["cabbage"] << endl;}
+  \item \texttt{cout << foods["cabbage"].second << endl;}
+  \item \texttt{cout << foods["cabbage"].second.second << endl;}
+  \item None of the above
+\end{choices}
+
+\question{Open Addressing}{\src{Final Practice MC Q23}}\label{q:fmc23}
+Which of the following collision resolution methods is not a form of open addressing?
+\begin{choices}
+  \item Separate Chaining
+  \item Linear Probing
+  \item Quadratic Probing
+  \item Double Hashing
+  \item All of the above use open addressing
+\end{choices}
+
+\question{Maintaining the Load}{\src{Final Practice MC Q24}}\label{q:fmc24}
+Which of the following statements is \textbf{FALSE}?
+\begin{choices}
+  \item The load factor $\alpha$ of a hash table can exceed 1
+  \item As $\alpha$ increases, the performance of separate chaining does not deteriorate as quickly as the performances of open addressing methods
+  \item The time complexities of searching and removing are both $\Theta(\alpha)$ for a hash table that uses separate chaining to resolve collisions
+  \item If $\alpha$ is less than 0.5, linear probing is better than double hashing at preventing keys in a hash table from clustering together
+  \item More than one of the above
+\end{choices}
+
+\question{Problematic Quadratics}{\src{Final Practice MC Q25}}\label{q:fmc25}
+Which of the following is \textbf{NOT} a disadvantage of using quadratic probing to resolve collisions?
+\begin{choices}
+  \item Two elements that hash to the same position will still have the same probe sequence, regardless of how far they land from their hashed location
+  \item Quadratic probing may insert keys into positions of a hash table that are far from the index that they normally hash to
+  \item Depending on the size of the hash table involved, it is possible for quadratic probing to never consider specific indices while searching for an open position
+  \item The performance of quadratic probing can deteriorate dramatically as the load factor increases
+  \item None of the above
+\end{choices}
+
+\question{Load Factor}{\src{Final Practice MC Q26}}\label{q:fmc26}
+A hash table of size 100 has 40 empty elements and 25 deleted elements. What is its load factor?
+\begin{choices}
+  \item 0.25
+  \item 0.35
+  \item 0.60
+  \item 0.65
+  \item 0.75
+\end{choices}
+
+\question{Linear Probing}{\src{Final Practice MC Q27}}\label{q:fmc27}
+Suppose you have a hash table of size $M = 10$ that uses the hash function $H(n) = 3n + 7$ and the compression function $C(n) = n \bmod M$. \textbf{Linear probing} is used to resolve collisions. You enter the following nine elements into this hash table in the following order: \texttt{\{10, 8, 18, 17, 4, 20, 6, 3, 16\}}. No resizing is done. After all collisions are resolved, which index of the hash table remains empty?
+\begin{choices}
+  \item 3
+  \item 4
+  \item 5
+  \item 6
+  \item None of the above
+\end{choices}
+
+\question{Quadratic Probing}{\src{Final Practice MC Q28}}\label{q:fmc28}
+Suppose you have a hash table of size $M = 7$ that uses the hash function $H(n) = n$ and the compression function $C(n) = n \bmod M$. \textbf{Quadratic probing} is used to resolve collisions. You enter the following six elements into this hash table in the following order: \texttt{\{24, 11, 17, 21, 10, 4\}}. No resizing is done. After all collisions are resolved, which index of the hash table remains empty?
+\begin{choices}
+  \item 1
+  \item 2
+  \item 5
+  \item 6
+  \item None of the above
+\end{choices}
+
+\question{Tracking the Hash}{\src{Final Practice MC Q29}}\label{q:fmc29}
+A hash table of size 10 uses open addressing with a hash function $H(k) = k$, compression function $C(k) = k \bmod 10$, and linear probing. After entering six values into an empty hash table, the state of the table is as shown below. Which of the following insertion orders is possible?
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9} \\ \hline
+ & & 62 & 43 & 24 & 82 & 76 & 53 & & \\ \hline
+\end{tabular}
+\end{center}
+\begin{choices}
+  \item 76, 62, 24, 82, 43, 53
+  \item 24, 62, 43, 82, 53, 76
+  \item 76, 24, 62, 43, 82, 53
+  \item 62, 76, 53, 43, 24, 82
+  \item None of the above
+\end{choices}
+
+\question{Who's Teaching Class?}{\src{Final Practice MC Q30}}\label{q:fmc30}
+Suppose you are using a hash function where each string is hashed to an integer representing its first letter. The integer each letter hashes to is shown in the table below:
+\begin{center}
+\small
+\begin{tabular}{|*{13}{c|}}
+\hline
+\textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} & \textbf{i} & \textbf{j} & \textbf{k} & \textbf{l} & \textbf{m} \\ \hline
+0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
+\end{tabular}\\[4pt]
+\begin{tabular}{|*{13}{c|}}
+\hline
+\textbf{n} & \textbf{o} & \textbf{p} & \textbf{q} & \textbf{r} & \textbf{s} & \textbf{t} & \textbf{u} & \textbf{v} & \textbf{w} & \textbf{x} & \textbf{y} & \textbf{z} \\ \hline
+13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 \\ \hline
+\end{tabular}
+\end{center}
+The compression function $C(x) = x \bmod M$ is used, where $M$ represents the size of the hash table.
+
+You are using a hash table of size $M$. If the strings \texttt{"paoletti"} and \texttt{"darden"} collide in this hash table, which of the following is not a possible value of $M$?
+\begin{choices}
+  \item 3
+  \item 6
+  \item 9
+  \item 12
+  \item None of the above
+\end{choices}
+
+\question{When Planets Collide}{\src{Final Practice MC Q31}}\label{q:fmc31}
+Suppose you are using a hash function where each string is hashed to an integer representing its first letter. The integer each letter hashes to is shown in the table below:
+\begin{center}
+\small
+\begin{tabular}{|*{13}{c|}}
+\hline
+\textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} & \textbf{i} & \textbf{j} & \textbf{k} & \textbf{l} & \textbf{m} \\ \hline
+0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
+\end{tabular}\\[4pt]
+\begin{tabular}{|*{13}{c|}}
+\hline
+\textbf{n} & \textbf{o} & \textbf{p} & \textbf{q} & \textbf{r} & \textbf{s} & \textbf{t} & \textbf{u} & \textbf{v} & \textbf{w} & \textbf{x} & \textbf{y} & \textbf{z} \\ \hline
+13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 \\ \hline
+\end{tabular}
+\end{center}
+You have a hash table of size 10, and you insert the planets of the solar system (with the sun) into this hash table in the following order:
+\begin{enumerate}[label=\textbf{\arabic*.}, nosep]
+  \item \texttt{"sun"}
+  \item \texttt{"mercury"}
+  \item \texttt{"venus"}
+  \item \texttt{"earth"}
+  \item \texttt{"mars"}
+  \item \texttt{"jupiter"}
+  \item \texttt{"saturn"}
+  \item \texttt{"uranus"}
+  \item \texttt{"neptune"}
+\end{enumerate}
+Collisions are resolved using the \textbf{double hashing} formula
+\[ t(\mathit{key}) + i \times \bigl(q - (t(\mathit{key}) \bmod q)\bigr) \]
+where $t(\mathit{key})$ is the integer that a key hashes to, $i$ is the number of collisions that have occurred so far with that key, and $q$ is 7. Compression is done using the formula $C(n) = n \bmod M$, where $M$ is 10 (the size of the hash table). No resizing is done. After all collisions are resolved, which index of the hash table remains empty?
+\begin{choices}
+  \item 2
+  \item 5
+  \item 6
+  \item 7
+  \item None of the above
+\end{choices}
+
+\question{Grocery Shopping}{\src{Final Practice MC Q32}}\label{q:fmc32}
+Suppose you have a hash table of size $M = 13$ that uses the same hash function as mentioned previously [the first-letter hash of question~\ref{q:fmc31}]. You enter the following foods as keys into this hash table in the following order:
+\begin{enumerate}[label=\textbf{\arabic*.}, nosep]
+  \item \texttt{"apples"}
+  \item \texttt{"almonds"}
+  \item \texttt{"avocados"}
+  \item \texttt{"asparagus"}
+\end{enumerate}
+Collisions are resolved using the \textbf{double hashing} formula:
+\[ t(\mathit{key}) + i \times \bigl(q - (t(\mathit{key}) \bmod q)\bigr) \]
+After all collisions are resolved, you notice that the key \texttt{"asparagus"} ended up at index 7. Knowing this, what is a possible value of $q$?
+\begin{choices}
+  \item 3
+  \item 5
+  \item 7
+  \item 9
+  \item 11
+\end{choices}
+% Midterm Written Practice -- hashing: no questions from this source qualify (none of the source solutions primarily use hashing).
+% Final Exam Additional Practice -- Written Questions (hashing)
+\question{Largest Distance Between Repeated Elements}{\src{Final Practice Written Q122}}\label{q:fwr122}
+You are given an array with repeated elements. Implement a function that identifies the maximum
+distance between any two occurrences of a repeated element.
+
+\textbf{Example:} Given the input \texttt{[1, 2, 3, 2, 2, 1, 3, 3, 2]},
+your function should return 7, since the maximum distance between any two repeated elements is the
+distance between the 2 at index 1 and the 2 at index 8, or $8 - 1 = 7$.
+
+\textbf{Complexity:} Average $O(n)$ time, $O(n)$ auxiliary memory, where $n$ is the length of the array.
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 15 lines of code.
+\begin{lstlisting}
+int max_repeated_distance(const vector<int> &vec);
+\end{lstlisting}
+
+\question{Clone List with Random Pointers}{\src{Final Practice Written Q129}}\label{q:fwr129}
+You are given a singly-linked list where each node contains an additional random pointer that could point
+to any node in the list or \texttt{nullptr}. Each node is represented as follows:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *next;
+  Node *random;
+  Node(int val_in) : val{ val_in }, next{ nullptr }, random{ nullptr } {}
+};
+\end{lstlisting}
+Write a function that returns a deep copy of the list.
+
+\textbf{Complexity:} $O(n)$ time and $O(n)$ auxiliary space. However, it is possible to solve this problem with
+$\Theta(1)$ auxiliary space!
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 25 lines of code.
+\begin{lstlisting}
+Node * copy_random_list(Node *head);
+\end{lstlisting}
+
+\question{Counting Rectangles}{\src{Final Practice Written Q140}}\label{q:fwr140}
+You are given a vector of points on a Cartesian (x-coordinate, y-coordinate) plane. Each point's \texttt{.x}
+member variable is its x-coordinate, and its \texttt{.y} member variable is its y-coordinate. Write a function that
+counts the number of \textbf{unique} rectangles that can be formed by these points. Do not count a rectangle
+more than once (e.g., a rectangle with points $(A, B, C, D)$ is equivalent to a rectangle with points $(D,
+A, C, B)$). \textbf{Only consider rectangles whose sides are parallel to the x-axis and y-axis in your count.}
+All points in the \texttt{points} vector are unique, but they may be given in any order.
+\begin{lstlisting}
+struct Point { int x; int y; };
+\end{lstlisting}
+\textbf{Example:} Given the following points: $A = (1, 1)$, $B = (2, 1)$, $C = (3, 1)$, $D = (3, 2)$, $E = (2, 3)$,
+$F = (1, 3)$, and $G = (1, 2)$, you would return 2, since there are two unique rectangles that can be formed
+using these points ($ABEF$ and $ACDG$).
+
+\textbf{Hints:} A rectangle is defined as a quadruple of points $(x_1, y_1), (x_1, y_2), (x_2, y_1), (x_2, y_2)$ where $x_1 \ne x_2$
+and $y_1 \ne y_2$. Rectangles can be described using either two vertical lines or two horizontal lines. When
+counting rectangles, any pair of vertical lines with the same pair of $y$-coordinates, or any pair of horizontal
+lines with the same pair of $x$-coordinates, forms a rectangle.
+
+\textbf{Complexity:} $O(n^2 \log n)$ time and $O(n^2)$ auxiliary space, where $n$ is the number of coordinate points
+in the \texttt{points} vector.
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 20 lines of code.
+\begin{lstlisting}
+int count_rectangles(vector<Point> &points);
+\end{lstlisting}
+
+\question{Searching in a Hash Table}{\src{Final Practice Written, F16 Final Q27}}\label{q:fwrF16Q27}
+A set is a data structure that can efficiently (less than $O(n)$ time) see if it contains a given element. Given
+the following definition of a hash table structure:
+\begin{lstlisting}
+enum class Status { Empty, Occupied, Deleted };
+struct HashTable {
+  std::vector<int> buckets;
+  std::vector<Status> status;
+};
+\end{lstlisting}
+Suppose this hash table implements the quadratic probing mechanism for collision resolution. When
+hashing an integer value \texttt{val}, the hash function is simply \texttt{val \% M}, where \texttt{M} represents the size of the
+hash table. Implement the \texttt{exists()} function for a set based on a hash table.
+
+\textbf{Requirements:} Your solution must be $O(n)$ time. You may use $O(1)$ auxiliary space.
+
+\textbf{Implementation:} Limit: 16 lines of code. You may use any C, C++, or STL
+function/algorithm that you wish.
+\begin{lstlisting}
+bool exists(const HashTable &tbl, int val);
+\end{lstlisting}
+
+\question{Zero-Sum Game}{\src{Final Practice Written, W19 Final Q25}}\label{q:fwrW19Q25}
+Write a function that, given a vector of integers, returns \texttt{true} if the vector contains a contiguous
+subsequence that sums to 0 and \texttt{false} otherwise. Note that your function should return \texttt{false} for
+an empty vector.
+
+For example, if
+\begin{lstlisting}[numbers=none]
+vector<int> a = {7, 3, 5, -9, 1};
+\end{lstlisting}
+calling \texttt{zero\_contiguous\_sum(a)}
+would return \texttt{true} because the contiguous subsequence \texttt{\{3, 5, -9, 1\}} sums to zero.
+Similarly, if
+\begin{lstlisting}[numbers=none]
+vector<int> b = {3, -2, 4, 2, -3};
+\end{lstlisting}
+calling \texttt{zero\_contiguous\_sum(b)}
+would return \texttt{false} because no contiguous subsequence in \texttt{b} sums to zero.
+
+\textbf{Complexity:} $O(n)$ average-case time and $O(n)$ space, where $n$ is the number of elements in the vector.
+
+\textbf{Implementation:} Limit: 15 lines of code. You MAY use anything in the STL.
+\begin{lstlisting}
+bool zero_contiguous_sum(vector<int> &nums);
+\end{lstlisting}
+
+\question{Range Queries}{\src{Final Practice Written, W19 Final Q26}}\label{q:fwrW19Q26}
+You are given two vectors of input, \texttt{data} and \texttt{queries}. The \texttt{data} vector contains $N$ unsigned integers,
+and the \texttt{queries} vector contains $Q$ query structs. Query structs are defined as follows:
+\begin{lstlisting}
+struct Query { unsigned int id, start, end; };
+\end{lstlisting}
+Write a function that prints the answers to all queries on a single line. An answer to a query is the number
+of times in the \texttt{data} vector that \texttt{id} appears in the range \texttt{[start, end]}, inclusive.
+
+For example, given these \texttt{data} and \texttt{queries} vectors, your code should produce the output shown:
+\begin{lstlisting}[numbers=none]
+data:    {5, 4, 3, 5, 3, 3, 2, 1, 3}
+queries: { {4, 7, 8}, {3, 0, 3}, {3, 0, 8}, {7, 0, 8}, {5, 0, 4} }
+Output:  0 1 4 0 2
+\end{lstlisting}
+\textbf{Explanation:} The first element of the result is 0 because 4 never occurs between indices 7 and 8
+(inclusive) in \texttt{data}. Similarly, the second element of the result is 1 because 3 occurs once between
+indices 0 and 3 (inclusive). Notice that queried items may not appear in the data at all.
+
+\textbf{Complexity:} $O(N^2 + Q)$ average-case time and $O(N^2)$ space.
+
+\textbf{Implementation:} Limit: 25 lines of code. You MAY use anything in the STL.
+
+\emph{Hint: You may want to preprocess the data before answering queries.}
+\begin{lstlisting}
+void range_queries(const vector<unsigned int> &data, const vector<Query> &queries);
+\end{lstlisting}
+
+\section*{Trees: Binary Trees, BSTs and AVL}
+% Final Exam Additional Practice -- Multiple Choice, Trees (Q33--66)
+
+\question{Binary Tree Arrays}{\src{Final Practice MC Q33}}\label{q:fmc33}
+What is the worst-case \emph{memory} complexity of implementing a binary tree using an array?
+\begin{choices}
+  \item $\Theta(\log(n))$
+  \item $\Theta(n)$
+  \item $\Theta(n\log(n))$
+  \item $\Theta(n^2)$
+  \item $\Theta(2^n)$
+\end{choices}
+
+\question{Tree Terminology}{\src{Final Practice MC Q34}}\label{q:fmc34}
+Consider the following tree below:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3cm}, level 2/.style={sibling distance=1.6cm}, level 3/.style={sibling distance=0.9cm}]
+  \node {F}
+    child {node {B}
+      child {node {A}}
+      child {node {D} child {node {C}} child {node {E}}}}
+    child {node {G}
+      child[missing]
+      child {node {I} child {node {H}} child[missing]}};
+\end{tikzpicture}
+\end{center}
+Which of the following nodes is \textbf{NOT} an internal node?
+\begin{choices}
+  \item Node B
+  \item Node D
+  \item Node F
+  \item Node I
+  \item All of the above are internal nodes
+\end{choices}
+
+\question{Wasted Space}{\src{Final Practice MC Q35}}\label{q:fmc35}
+If you used an array to represent a binary tree, where the root is at index 1 and the left and right children of the node at index $n$ are $2n$ and $2n + 1$ respectively, which of the following indices would be filled in the case of a rightward-facing stick (i.e., a stick where nodes only have right children)?
+\begin{choices}
+  \item 2
+  \item 17
+  \item 31
+  \item 49
+  \item 64
+\end{choices}
+
+\question{Binary Search Sticks}{\src{Final Practice MC Q36}}\label{q:fmc36}
+Suppose that you want to insert 12 distinct elements into a binary search tree. How many worst-case trees are possible for these 12 elements?
+\begin{choices}
+  \item 2
+  \item 2,047 \qquad $(2^{11} - 1)$
+  \item 2,048 \qquad $(2^{11})$
+  \item 4,095 \qquad $(2^{12} - 1)$
+  \item 4,096 \qquad $(2^{12})$
+\end{choices}
+
+\question{Worst-Case Trees}{\src{Final Practice MC Q37}}\label{q:fmc37}
+For which of the following element insertion orders is the resulting binary search tree a worst-case tree?
+\begin{choices}
+  \item 51, 13, 38, 41, 49, 46, 47, 22, 53, 8
+  \item 53, 8, 51, 13, 22, 49, 47, 38, 41, 46
+  \item 51, 53, 8, 46, 49, 38, 41, 13, 47, 22
+  \item 8, 13, 46, 41, 47, 53, 51, 38, 22, 49
+  \item None of the above
+\end{choices}
+
+\question{Barking Up the Wrong Tree}{\src{Final Practice MC Q38}}\label{q:fmc38}
+Which of the following statements is \textbf{TRUE}?
+\begin{choices}
+  \item The inorder successor of the root node can have two children
+  \item The array-based binary tree implementation is most efficient for trees that have fewer nodes
+  \item The worst-case time complexity of inserting an element into a pointer-based binary tree is better than the worst-case time complexity of inserting an element into an array-based one
+  \item For a pointer-based implementation of a binary tree with $n$ nodes, the best-case auxiliary space complexity is equal to the worst-case auxiliary space complexity
+  \item More than one of the above
+\end{choices}
+
+\par\medskip\noindent For questions \ref{q:fmc39}--\ref{q:fmc42}, consider the tree below:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3cm}, level 2/.style={sibling distance=1.6cm}, level 3/.style={sibling distance=1cm}, level 4/.style={sibling distance=0.8cm}]
+  \node {G}
+    child {node {E}
+      child {node {B}
+        child {node {A}}
+        child {node {C} child[missing] child {node {D}}}}
+      child {node {F}}}
+    child {node {H}
+      child[missing]
+      child {node {I}
+        child[missing]
+        child {node {J} child {node {K}} child {node {L}}}}};
+\end{tikzpicture}
+\end{center}
+
+\question{The Tree Family, Part I}{\src{Final Practice MC Q39}}\label{q:fmc39}
+Node \underline{\hspace{1.2cm}} is the inorder predecessor of node G, and node \underline{\hspace{1.2cm}} is the inorder successor of node G.
+\begin{choices}
+  \item D; K
+  \item E; H
+  \item F; K
+  \item A; L
+  \item F; H
+\end{choices}
+
+\question{The Tree Family, Part II}{\src{Final Practice MC Q40}}\label{q:fmc40}
+Which of the following statements about the tree is \textbf{FALSE}?
+\begin{choices}
+  \item Node B is a sibling of node I
+  \item Node K is a descendant of node H
+  \item Node L is a child of node J
+  \item Node E is an ancestor of node C
+  \item None of the above
+\end{choices}
+
+\question{The Tree Family, Part III}{\src{Final Practice MC Q41}}\label{q:fmc41}
+Which of the following statements about the tree is \textbf{TRUE}?
+\begin{choices}
+  \item The height of node F is one greater than the height of node C
+  \item The height of node B is one greater than the height of node A
+  \item The height of node F is equal to the height of node B
+  \item The height of node I is equal to the height of node B
+  \item More than one of the above
+\end{choices}
+
+\question{The Tree Family, Part IV}{\src{Final Practice MC Q42}}\label{q:fmc42}
+Which of the following is the correct postorder traversal of this tree?
+\begin{choices}
+  \item G, E, B, A, C, D, F, H, I, J, K, L
+  \item D, A, C, B, F, E, K, L, J, I, H, G
+  \item A, D, C, B, F, E, G, K, L, J, I, H
+  \item A, D, C, B, F, E, K, L, J, I, H, G
+  \item None of the above
+\end{choices}
+
+\question{Tree Recursion}{\src{Final Practice MC Q43}}\label{q:fmc43}
+You are given the following snippet of code:
+\begin{lstlisting}
+int question_43(Node *root) {
+   if (!root)
+      return 0;
+   else if (!root->left && !root->right)
+      return 0;
+   else
+      return 1 + question_43(root->left) + question_43(root->right);
+}
+\end{lstlisting}
+What does this function do if \texttt{root} is the root of a binary tree?
+\begin{choices}
+  \item It returns the number of leaf nodes
+  \item It returns the number of internal nodes
+  \item It returns the number of nodes in the tree
+  \item It returns the height of the tree
+  \item It returns the depth of the tree
+\end{choices}
+
+\question{Tree Treeversal, Part I}{\src{Final Practice MC Q44}}\label{q:fmc44}
+Suppose you are given the preorder and inorder traversals of a binary tree:
+\begin{quote}
+\textbf{Preorder:} 12, 6, 9, 18, 15, 13, 11\\
+\textbf{Inorder:} 6, 18, 9, 12, 13, 15, 11
+\end{quote}
+What is the postorder traversal of this tree?
+\begin{choices}
+  \item 9, 18, 6, 11, 13, 15, 12
+  \item 9, 18, 6, 13, 11, 15, 12
+  \item 18, 9, 6, 12, 13, 11, 15
+  \item 18, 9, 6, 13, 11, 15, 12
+  \item None of the above
+\end{choices}
+
+\question{Tree Treeversal, Part II}{\src{Final Practice MC Q45}}\label{q:fmc45}
+Suppose you are given the postorder and inorder traversals of a binary tree:
+\begin{quote}
+\textbf{Postorder:} 14, 22, 43, 18, 23, 35, 12, 27, 16\\
+\textbf{Inorder:} 22, 14, 23, 43, 18, 16, 12, 35, 27
+\end{quote}
+What is the preorder traversal of this tree?
+\begin{choices}
+  \item 14, 43, 22, 18, 23, 16, 27, 35, 12
+  \item 14, 43, 22, 18, 35, 23, 12, 27, 16
+  \item 16, 23, 22, 14, 18, 43, 27, 12, 35
+  \item 16, 23, 22, 18, 14, 43, 27, 12, 35
+  \item None of the above
+\end{choices}
+
+\question{Not Enough Information?}{\src{Final Practice MC Q46}}\label{q:fmc46}
+True or false? Only knowing the preorder and postorder traversals of a binary tree is \textbf{NOT} enough to uniquely identify that binary tree.
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\par\medskip\noindent For questions \ref{q:fmc47}--\ref{q:fmc49}, consider the following tree:
+\begin{center}
+\begin{tikzpicture}[bst, level distance=1cm, level 1/.style={sibling distance=6cm}, level 2/.style={sibling distance=3cm}, level 3/.style={sibling distance=1.8cm}, level 4/.style={sibling distance=1.6cm}, level 5/.style={sibling distance=1.2cm}, level 6/.style={sibling distance=0.8cm}]
+  \node {63}
+    child {node {24}
+      child {node {97}
+        child[missing]
+        child {node {45}
+          child {node {19}
+            child {node {77}}
+            child[missing]}
+          child {node {80}
+            child {node {27} child {node {85}} child {node {20}}}
+            child {node {42}}}}}
+      child[missing]}
+    child {node {11}
+      child {node {38}
+        child[missing]
+        child {node {46}}}
+      child {node {72}
+        child[missing]
+        child {node {35}
+          child {node {14}
+            child[missing]
+            child {node {73} child {node {31}} child[missing]}}
+          child[missing]}}};
+\end{tikzpicture}
+\end{center}
+
+\question{Insanitree, Part I}{\src{Final Practice MC Q47}}\label{q:fmc47}
+True or false? This tree is a dense graph.
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\question{Insanitree, Part II}{\src{Final Practice MC Q48}}\label{q:fmc48}
+The inorder predecessor of the root node has a value of $a$, and the inorder successor of the root node has a value of $b$. What is the value of $a + b$?
+\begin{choices}
+  \item 35
+  \item 62
+  \item 70
+  \item 80
+  \item None of the above
+\end{choices}
+
+\question{Insanitree, Part III}{\src{Final Practice MC Q49}}\label{q:fmc49}
+Suppose the following statements are true about this tree:
+\begin{enumerate}[label=\textbf{\arabic*.}, nosep]
+  \item The 17\textsuperscript{th} element of a preorder traversal has a value of $v$.
+  \item The 17\textsuperscript{th} element of an inorder traversal has a value of $w$.
+  \item The 3\textsuperscript{rd} element of an postorder traversal has a value of $x$.
+  \item The 13\textsuperscript{th} element of an postorder traversal has a value of $y$.
+  \item The 15\textsuperscript{th} element of a level-order traversal has a value of $z$.
+\end{enumerate}
+What is the value of $v + w + x + y + z$? \emph{Note: this is just for practice --- we will never ask you a question this involved on the actual exam.}
+\begin{choices}
+  \item 203
+  \item 280
+  \item 287
+  \item 364
+  \item None of the above
+\end{choices}
+
+\question{Take a Breadth}{\src{Final Practice MC Q50}}\label{q:fmc50}
+Which of the following traversal methods conducts a breadth-first search?
+\begin{choices}
+  \item Preorder traversal
+  \item Postorder traversal
+  \item Inorder traversal
+  \item Level-order traversal
+  \item None of the above
+\end{choices}
+
+\question{Mystery Sum}{\src{Final Practice MC Q51}}\label{q:fmc51}
+Consider a tree that satisfies the following conditions:
+\begin{enumerate}[label=\textbf{\arabic*.}, nosep]
+  \item The tree is a binary search tree of integers.
+  \item The number of elements in the root node's left and right subtrees are the same.
+  \item There are no duplicate values in the tree.
+  \item The first element of an inorder traversal of the tree is 11.
+  \item The last element of an inorder traversal of the tree is 24.
+  \item The last element of a postorder traversal of the tree is 16.
+\end{enumerate}
+What is the largest possible integer you can attain by summing up all the values in a tree that satisfies the above constraints?
+\begin{choices}
+  \item 171
+  \item 176
+  \item 191
+  \item 210
+  \item None of the above
+\end{choices}
+
+\question{Post Your Order}{\src{Final Practice MC Q52}}\label{q:fmc52}
+True or false? If you are given a binary search tree of integers, the first number in a postorder traversal of the tree must also be the smallest element in the tree.
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\question{A Reverse Traversal}{\src{Final Practice MC Q53}}\label{q:fmc53}
+For a certain binary tree, its inorder traversal is the exact reverse of its postorder traversal. What can you infer about this binary tree?
+\begin{choices}
+  \item It is a leftward-facing stick (i.e., a stick where nodes only have left children)
+  \item It is a rightward-facing stick (i.e., a stick where nodes only have right children)
+  \item Its preorder traversal is the exact reverse of its inorder traversal
+  \item Its preorder traversal is the same as its postorder traversal
+  \item More than one of the above
+\end{choices}
+
+\question{I'm Balanced or Imbalanced?}{\src{Final Practice MC Q54}}\label{q:fmc54}
+True or false? The following tree is balanced.
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.4cm}, level 2/.style={sibling distance=1.4cm}, level 3/.style={sibling distance=1cm}]
+  \node {4}
+    child {node {3}
+      child {node {2} child {node {1}} child[missing]}
+      child[missing]}
+    child {node {5}
+      child[missing]
+      child {node {6} child[missing] child {node {7}}}};
+\end{tikzpicture}
+\end{center}
+\begin{choices}
+  \item True
+  \item False
+\end{choices}
+
+\question{Tricky Rotations}{\src{Final Practice MC Q55}}\label{q:fmc55}
+Which of the following statements about AVL trees is \textbf{TRUE}?
+\begin{choices}
+  \item To balance any tree with a node that has a negative balance factor, one should conduct a single rightward rotation about this node
+  \item To balance any tree with a node that has a negative balance factor, one should conduct a single leftward rotation about this node
+  \item A tree with more elements on its right side than its left side will have a positive balance factor
+  \item Both A and B
+  \item None of the above
+\end{choices}
+
+\question{AVL Sort}{\src{Final Practice MC Q56}}\label{q:fmc56}
+You are given an array of unsorted elements, and you want to sort these elements and print them out in sorted order. What is the worst-case time complexity of doing this if you use an AVL tree?
+\begin{choices}
+  \item $\Theta(\log(n))$
+  \item $\Theta(n)$
+  \item $\Theta(n\log(n))$
+  \item $\Theta(n^2)$
+  \item $\Theta(n^2\log(n))$
+\end{choices}
+
+\question{AVL Search}{\src{Final Practice MC Q57}}\label{q:fmc57}
+What is the worst-case time complexity of searching for an element in an AVL tree with $n^4 3^n$ elements?
+\begin{choices}
+  \item $\Theta(\log(n))$
+  \item $\Theta(n)$
+  \item $\Theta(n\log(n))$
+  \item $\Theta(n^4)$
+  \item $\Theta(3^n)$
+\end{choices}
+
+\question{Triple Rotations}{\src{Final Practice MC Q58}}\label{q:fmc58}
+For which of the following operations is a triple rotation possible?
+\begin{choices}
+  \item Inserting an element into an AVL tree containing 31 nodes
+  \item Inserting an element into an AVL tree containing 32 nodes
+  \item Inserting an element into an AVL tree containing 33 nodes
+  \item Both A and B
+  \item None of the above
+\end{choices}
+
+\question{Next Level Rotation}{\src{Final Practice MC Q59}}\label{q:fmc59}
+Consider the following AVL tree:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3.2cm}, level 2/.style={sibling distance=1.6cm}, level 3/.style={sibling distance=0.9cm}]
+  \node {29}
+    child {node {24} child {node {22}} child {node {28}}}
+    child {node {34}
+      child {node {31} child {node {30}} child {node {32}}}
+      child {node {40} child[missing] child {node {45}}}};
+\end{tikzpicture}
+\end{center}
+What does the AVL tree look like after 33 is inserted and all rotations are completed?
+
+\smallskip
+\tikzset{avlopt/.style={bst, level distance=0.8cm, every node/.append style={minimum size=5.5mm, font=\scriptsize},
+  level 1/.style={sibling distance=2.4cm}, level 2/.style={sibling distance=1.2cm}, level 3/.style={sibling distance=0.65cm}, level 4/.style={sibling distance=0.6cm}}}
+\noindent
+\begin{minipage}[t]{0.33\textwidth}
+\textbf{A)}\\[-2pt]\centering
+\begin{tikzpicture}[avlopt]
+  \node {31}
+    child {node {29} child {node {24} child {node {22}} child {node {28}}} child {node {30}}}
+    child {node {34}
+      child {node {32} child[missing] child {node {33}}}
+      child {node {40} child[missing] child {node {45}}}};
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}[t]{0.33\textwidth}
+\textbf{B)}\\[-2pt]\centering
+\begin{tikzpicture}[avlopt]
+  \node {29}
+    child {node {24} child {node {22}} child {node {28}}}
+    child {node {34}
+      child {node {31} child {node {30}} child {node {32} child[missing] child {node {33}}}}
+      child {node {40} child[missing] child {node {45}}}};
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}[t]{0.33\textwidth}
+\textbf{C)}\\[-2pt]\centering
+\begin{tikzpicture}[avlopt]
+  \node {31}
+    child {node {29} child {node {24} child {node {22}} child {node {28}}} child {node {30}}}
+    child {node {33}
+      child {node {32}}
+      child {node {40} child {node {34}} child {node {45}}}};
+\end{tikzpicture}
+\end{minipage}
+
+\medskip
+\noindent
+\begin{minipage}[t]{0.33\textwidth}
+\textbf{D)}\\[-2pt]\centering
+\begin{tikzpicture}[avlopt]
+  \node {34}
+    child {node {29}
+      child {node {24} child {node {22}} child {node {28}}}
+      child {node {31} child {node {30}} child {node {32} child[missing] child {node {33}}}}}
+    child {node {40} child[missing] child {node {45}}};
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}[t]{0.33\textwidth}
+\textbf{E)}\\[-2pt]\centering
+\begin{tikzpicture}[avlopt]
+  \node {33}
+    child {node {29}
+      child {node {24} child {node {22}} child {node {28}}}
+      child {node {31} child {node {30}} child {node {32}}}}
+    child {node {40} child {node {34}} child {node {45}}};
+\end{tikzpicture}
+\end{minipage}
+\par\medskip
+
+\question{AVL Insertion}{\src{Final Practice MC Q60}}\label{q:fmc60}
+Insert the following elements into an empty AVL tree, rebalancing when necessary.
+\begin{center}
+23, 26, 24, 25, 29, 11, 13, 9, 8, 16, 17
+\end{center}
+After all the elements are inserted, what is the level-order traversal of this tree?
+\begin{choices}
+  \item 23, 11, 24, 8, 16, 26, 9, 13, 17, 25, 29
+  \item 23, 11, 25, 8, 16, 24, 29, 9, 13, 17, 26
+  \item 24, 13, 26, 9, 17, 25, 29, 8, 11, 16, 23
+  \item 24, 13, 26, 17, 9, 25, 29, 16, 23, 8, 11
+  \item None of the above
+\end{choices}
+
+\question{AVL Deletion, Part I}{\src{Final Practice MC Q61}}\label{q:fmc61}
+Consider the following AVL tree:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3cm}, level 2/.style={sibling distance=1.6cm}, level 3/.style={sibling distance=0.9cm}]
+  \node {57}
+    child {node {32}
+      child {node {19} child {node {10}} child[missing]}
+      child {node {47} child {node {45}} child {node {54}}}}
+    child {node {83} child {node {61}} child[missing]};
+\end{tikzpicture}
+\end{center}
+Suppose you deleted 57 from the AVL tree above and rebalanced the tree by replacing the root with the \textbf{inorder successor}. What is the \emph{level-order} traversal of the resulting tree?
+\begin{choices}
+  \item 32, 19, 61, 10, 47, 83, 45, 54
+  \item 47, 32, 61, 19, 45, 54, 83, 10
+  \item 54, 32, 83, 19, 47, 61, 10, 45
+  \item 61, 32, 83, 19, 47, 10, 45, 54
+  \item None of the above
+\end{choices}
+
+\question{AVL Deletion, Part II}{\src{Final Practice MC Q62}}\label{q:fmc62}
+Consider the following AVL tree:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3cm}, level 2/.style={sibling distance=1.6cm}, level 3/.style={sibling distance=0.9cm}]
+  \node {57}
+    child {node {32}
+      child {node {19} child {node {10}} child[missing]}
+      child {node {47} child {node {45}} child {node {54}}}}
+    child {node {83} child {node {61}} child[missing]};
+\end{tikzpicture}
+\end{center}
+Suppose you deleted 57 from the AVL tree above and rebalanced the tree by replacing the root with the \textbf{inorder predecessor}. What is the \emph{postorder} traversal of the resulting tree?
+\begin{choices}
+  \item 10, 19, 32, 45, 47, 54, 61, 83
+  \item 10, 19, 45, 47, 32, 61, 83, 54
+  \item 10, 45, 19, 47, 61, 32, 83, 54
+  \item 45, 54, 10, 47, 83, 19, 61, 32
+  \item None of the above
+\end{choices}
+
+\question{Min and Max}{\src{Final Practice MC Q63}}\label{q:fmc63}
+Suppose you have a tree with a height of 5, where the leaf nodes have height 1. Let $a$ represent the maximum number of nodes in a balanced AVL tree of height 5, and let $b$ represent the minimum number of nodes in a balanced AVL tree of height 5. What is the value of $a - b$?
+\begin{choices}
+  \item 12
+  \item 19
+  \item 20
+  \item 31
+  \item 43
+\end{choices}
+
+\par\medskip\noindent For questions \ref{q:fmc64}--\ref{q:fmc65}, consider the following stick:
+\begin{center}
+\begin{tikzpicture}[bst, sibling distance=1.2cm]
+  \node {A}
+    child {node {B}
+      child[missing]
+      child {node {C} child {node {D}} child[missing]}}
+    child[missing];
+\end{tikzpicture}
+\end{center}
+You are told to balance this stick. To do this, start from the bottom node and move upwards toward the root, calculate the balance factor, and rotate whenever necessary.
+
+\question{Balancing a Stick, Part I}{\src{Final Practice MC Q64}}\label{q:fmc64}
+After the stick is balanced, which node becomes the root node?
+\begin{choices}
+  \item A
+  \item B
+  \item C
+  \item D
+  \item Impossible to tell
+\end{choices}
+
+\question{Balancing a Stick, Part II}{\src{Final Practice MC Q65}}\label{q:fmc65}
+After the stick is balanced, what is the balance factor of the root node?
+\begin{choices}
+  \item $-2$
+  \item $-1$
+  \item 0
+  \item 1
+  \item 2
+\end{choices}
+
+\question{Build and Balance}{\src{Final Practice MC Q66}}\label{q:fmc66}
+You are told that a certain AVL tree has the following postorder traversal:
+\begin{center}
+8, 11, 21, 14, 30, 28, 35, 37, 34, 26
+\end{center}
+Suppose you add the values of 9 and 29 to this AVL tree, in this order, and balance the tree accordingly. What is the \emph{preorder} traversal of the resulting tree?
+\begin{choices}
+  \item 26, 14, 8, 9, 11, 21, 34, 28, 30, 29, 37, 35
+  \item 26, 14, 9, 8, 11, 21, 34, 29, 28, 30, 37, 35
+  \item 26, 14, 34, 8, 21, 28, 37, 11, 30, 35, 9, 29
+  \item 26, 14, 34, 9, 21, 29, 34, 8, 11, 28, 30, 35
+  \item Not enough information is provided to answer this question
+\end{choices}
+% Midterm Written Practice -- trees (questions only)
+
+\question{Heap Flattening}{\src{Midterm Written Practice, W18 Exam Q27}}\label{q:mwrW18}
+Given a pointer-based binary heap, flatten it into a \textbf{singly}-linked list. The binary heap passed in (as a \texttt{Node *}) must be modified directly. DO NOT create or destroy any \texttt{Node}s. The left child should appear in the linked list before the right child. An example is shown below:
+
+\noindent\begin{minipage}{0.45\linewidth}\centering
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.4cm}, level 2/.style={sibling distance=1.2cm}]
+  \node {83}
+    child {node {66} child {node {19}} child {node {20}}}
+    child {node {78} child {node {75}} child {node {49}}};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.45\linewidth}
+Each \texttt{Node} is defined as:
+\begin{lstlisting}[numbers=none]
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+};
+\end{lstlisting}
+\end{minipage}
+
+\smallskip
+\noindent Turns into: \texttt{83 -> 66 -> 78 -> 19 -> 20 -> 75 -> 49 -> nullptr}
+
+\noindent The \texttt{right} pointer within each \texttt{Node} must be used as ``next'', the \texttt{left} must be set to \texttt{nullptr}.
+
+\noindent\textbf{Complexity:} $O(n)$ time, up to $O(n)$ additional space BUT you cannot create or delete \texttt{Node}s.
+
+\noindent\textbf{Implementation:} Limit: 18 lines of code. You MAY use anything from the STL.
+\begin{lstlisting}
+void linearize(Node *binary_heap);
+\end{lstlisting}
+% Final Exam Additional Practice -- Written Questions (trees)
+\question{Minimum Nodes in an AVL Tree}{\src{Final Practice Written Q121}}\label{q:fwr121}
+You are given an AVL tree of height $h$. Write a function that returns the minimum number of nodes the
+AVL tree of height $h$ can have. For this problem, assume that a tree with height 1 only has one node.
+
+\emph{Hint: Since AVL trees must be balanced, the height of each node's left and right children cannot have a
+difference that exceeds 1.}
+
+\textbf{Example:} If $h$ is 3, your function should return 4, since the smallest possible AVL tree with height 3 has
+4 nodes (see the tree below).
+\begin{center}
+\begin{tikzpicture}[bst, sibling distance=1.2cm, every node/.append style={minimum size=5mm}]
+  \node {} child {node {}} child {node {} child {node {}} child[missing]};
+\end{tikzpicture}
+\end{center}
+\textbf{Complexity:} $O(h)$ time and $O(h)$ auxiliary memory.
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 15 lines of code.
+\begin{lstlisting}
+int min_nodes_in_AVL(int h);
+\end{lstlisting}
+
+\question{Trim BST to Fit Element Range}{\src{Final Practice Written Q125}}\label{q:fwr125}
+You are given a binary search tree, as well as two integers, \texttt{min\_val} and \texttt{max\_val}. Implement
+a function that removes all nodes in the BST whose values are less than \texttt{min\_val} or greater than
+\texttt{max\_val} while maintaining the BST property. You may assume that \texttt{min\_val} $\le$ \texttt{max\_val}.
+
+Each node of the tree is defined as follows:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+  Node(int x) : val{ x }, left{ nullptr }, right{ nullptr } {}
+};
+\end{lstlisting}
+\textbf{Example:} Given the tree on the left and the values \texttt{min\_val} $=-12$ and \texttt{max\_val} $=15$, your function
+should trim the tree so that all elements are in the range $[-12, 15]$ (as shown by the tree on the right):
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.4cm}, level 2/.style={sibling distance=1.3cm}, level 3/.style={sibling distance=1cm}]
+  \node {8}
+    child {node {-14} child[missing] child {node {-5}}}
+    child {node {17}
+      child {node {15} child {node {9}} child[missing]}
+      child {node {18}}};
+\end{tikzpicture}
+\qquad\qquad
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=1.4cm}, level 2/.style={sibling distance=1cm}]
+  \node {8}
+    child {node {-5}}
+    child {node {15} child {node {9}} child[missing]};
+\end{tikzpicture}
+\end{center}
+\textbf{Complexity:} $O(n)$ time and $O(n)$ auxiliary space, where $n$ is the number of nodes in the tree.
+
+\textbf{Implementation:} You may use anything from the
+STL. After you trim the tree, you should return the root in your function. Line limit: 25 lines of code.
+\begin{lstlisting}
+Node * trim_BST(Node *root, int min_val, int max_val);
+\end{lstlisting}
+
+\question{Binary Tree Right Side View}{\src{Final Practice Written Q132}}\label{q:fwr132}
+Given a binary tree, imagine yourself standing on the \emph{right} side of it. Return the values of the nodes you
+can see, ordered from top to bottom. Each node is defined as follows:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+  Node(int x) : val{ x }, left{ nullptr }, right{ nullptr } {}
+};
+\end{lstlisting}
+\textbf{Example:} Given the following tree, you would return \texttt{[1, 3, 4]} (the shaded nodes).
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2cm}, level 2/.style={sibling distance=1.2cm}]
+  \node[fill=gray!25] {1}
+    child {node {2} child[missing] child {node {5}}}
+    child {node[fill=gray!25] {3} child {node[fill=gray!25] {4}} child[missing]};
+\end{tikzpicture}
+\end{center}
+\textbf{Complexity:} $O(n)$ time and $O(n)$ auxiliary space, where $n$ is the number of nodes in the tree.
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 25 lines of code.
+\begin{lstlisting}
+vector<int> right_side_view(Node *root);
+\end{lstlisting}
+
+\question{Equal Tree Sum Partition}{\src{Final Practice Written Q136}}\label{q:fwr136}
+You are given a binary tree with $n$ nodes. Write a function that checks if it is possible to partition the tree
+into two subtrees that have equal sums after removing exactly \emph{one} edge of the original tree. For example,
+the following tree would return \texttt{true}, as removing the edge marked with a double slash would split the
+tree into two smaller subtrees that both have a sum of 16:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=1.8cm}, level 2/.style={sibling distance=1.2cm}]
+  \node {7}
+    child {node {9}}
+    child {node {5} child {node {8}} child {node {3}}
+      edge from parent node[draw=none, rectangle, minimum size=0pt, above right] {$/\!/$}};
+\end{tikzpicture}
+\quad\raisebox{1.2cm}{$\Longrightarrow$}\quad
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=1.2cm}]
+  \node {7} child {node {9}} child[missing];
+  \node at (1.6,-0.8) {5} child {node {8}} child {node {3}};
+\end{tikzpicture}
+\end{center}
+Each node of the tree shares the same structure as a node in Questions~\ref{q:fwr125} and~\ref{q:fwr132} (with \texttt{val}, \texttt{*left},
+and \texttt{*right} member variables).
+
+\textbf{Complexity:} $O(n)$ time and $O(n)$ auxiliary space.
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 25 lines of code.
+
+\emph{Hint: trees are recursive structures, so think recursion! It may be helpful to write a helper function that
+can find the sum of a subtree when given its root.}
+\begin{lstlisting}
+bool equal_sum_subtree(Node *root);
+\end{lstlisting}
+
+\question{Searching in a Tree}{\src{Final Practice Written, F16 Final Q26}}\label{q:fwrF16Q26}
+A set is a data structure that can efficiently (less than $O(n)$ time) see if it contains a given element. Using
+the following definition of a binary tree node:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+};
+\end{lstlisting}
+Implement the \texttt{exists()} function on a BST-based set.
+
+\textbf{Requirements:} In the average case, your solution must be $O(\log n)$, and you may use up to $O(\log n)$
+auxiliary space.
+
+\textbf{Implementation:} Limit: 15 lines of code. You may use any C, C++, or STL
+function/algorithm that you wish.
+\begin{lstlisting}
+bool exists(Node *node, int val);
+\end{lstlisting}
+
+\question{Descendant Averages}{\src{Final Practice Written, W20 Final Q26}}\label{q:fwrW20Q26}
+You are given the root node of a tree whose nodes can have \textbf{more than two children}. Each node is
+defined as follows:
+\begin{lstlisting}
+struct Node {
+  double val;
+  vector<Node *> children;
+  Node(double x) : val{x} {}
+};
+\end{lstlisting}
+The children of a node are stored in its \texttt{children} vector in order from left to right. If a node has no
+children, its vector will be empty.
+
+For this problem, the \textbf{index} of a node is defined as the node's position in a level-order traversal. The first
+node in a level-order traversal would have an index of 0, the second node in a level-order traversal would
+have an index of 1, and so on and so forth. The \textbf{descendant average} of a node is defined as the average
+value of the node and all of its descendants.
+
+For example, consider the following tree. The index of each node is shown to the side in bold:
+\begin{center}
+\begin{tikzpicture}[bst, every label/.style={draw=none, rectangle, minimum size=0pt, font=\bfseries\footnotesize},
+    level 1/.style={sibling distance=3.2cm}, level 2/.style={sibling distance=1.4cm}, level 3/.style={sibling distance=1.1cm}]
+  \node[label=above left:0] {12}
+    child {node[label=above left:1] {7}
+      child {node[label=above left:3] {5}}}
+    child {node[label=above right:2] {-10}
+      child {node[label=above left:4] {4}}
+      child {node[label=above right:5] {6}
+        child {node[label=below left:7] {-6}}
+        child {node[label=below right:8] {9}}}
+      child {node[label=above right:6] {14}
+        child {node[label=below right:9] {-17}}}};
+\end{tikzpicture}
+\end{center}
+Here, the descendant average of the node at index 5 is
+\[
+\frac{\text{sum of all elements in subtree rooted at index 5}}{\text{size of subtree rooted at index 5}}
+= \frac{6+(-6)+9}{3} = \frac{9}{3} = 3.
+\]
+Implement the \texttt{query\_descendant\_averages()} function, which takes in the root of a tree (\texttt{root})
+and a vector of $q$ indices (\texttt{indices}) and returns a vector of doubles that stores the descendant average
+of the node located at each index of the \texttt{indices} vector. You may assume that all indices in the vector
+are valid, and that \texttt{root} is never \texttt{nullptr}. You should not modify the contents of the tree.
+
+\textbf{Example:} Given the above tree and \texttt{indices = [8, 2, 6, 0, 5]}, you would return a vector with the
+values \texttt{result = [9, 0, -1.5, 2.4, 3]}. This is because
+\begin{itemize}[nosep]
+  \item the node at index 8 has a descendant average of $\frac{9}{1} = 9$;
+  \item the node at index 2 has a descendant average of $\frac{-10+4+6+14+(-6)+9+(-17)}{7} = \frac{0}{7} = 0$;
+  \item the node at index 6 has a descendant average of $\frac{14+(-17)}{2} = \frac{-3}{2} = -1.5$;
+  \item the node at index 0 has a descendant average of $\frac{12+7+(-10)+5+4+6+14+(-6)+9+(-17)}{10} = \frac{24}{10} = 2.4$;
+  \item the node at index 5 has a descendant average of $\frac{6+(-6)+9}{3} = \frac{9}{3} = 3$.
+\end{itemize}
+\textbf{Complexity:} $O(n + q)$ time and $O(n)$ auxiliary space, where $n$ is the number of nodes in the tree.
+
+\textbf{Implementation:} Limit: 30 lines of code. You may use anything from the STL.
+\begin{lstlisting}
+vector<double> query_descendant_averages(Node *root, const vector<int> &indices);
+\end{lstlisting}
+
+\question{K-Away}{\src{Final Practice Written, W20 Final Q27}}\label{q:fwrW20Q27}
+You are given a non-negative integer $k$ and the root of a binary tree, where each node is defined as follows:
+\begin{lstlisting}
+struct Node {
+  Node *left;
+  Node *right;
+  bool selected;
+};
+\end{lstlisting}
+Each node can either be \textbf{selected} (\texttt{selected == true}), or \textbf{unselected} (\texttt{selected == false}).
+Every node in the binary tree starts off \textbf{unselected}.
+
+Implement the \texttt{k\_away()} function, which returns the minimum number of nodes that need to be selected
+so that every node in the tree is at most $k$ nodes away from a selected node. The function should also
+modify the nodes that are selected so that their \texttt{selected} values are \texttt{true}. The tree you are given may
+have any size, so make sure to consider all cases!
+
+\textbf{Example:} If you are given the binary tree on the left (where \textbf{F} is \texttt{false} and \textbf{T} is \texttt{true}) and $k = 3$, the
+\texttt{k\_away()} function should set the \texttt{selected} variable of the two darkened nodes to \texttt{true} and return
+the value \textbf{2}. This is because a minimum of 2 nodes need to be selected for every node in the tree to be
+at most $k = 3$ nodes away from a selected node. If there are multiple ways to select the nodes, you may
+select any combination that works.
+\begin{center}
+\begin{tabular}{cc}
+Before \texttt{k\_away(root, 3)} is called: & After \texttt{k\_away(root, 3)} is called: \\[2pt]
+\begin{tikzpicture}[bst, level distance=0.75cm,
+    every node/.append style={minimum size=4.5mm, font=\scriptsize},
+    level 1/.style={sibling distance=2.8cm}, level 2/.style={sibling distance=1.4cm},
+    level 3/.style={sibling distance=1.1cm}, level 4/.style={sibling distance=0.8cm},
+    level 5/.style={sibling distance=0.8cm}, level 6/.style={sibling distance=0.8cm},
+    level 7/.style={sibling distance=0.8cm}]
+  \node {F}
+    child {node {F}
+      child {node {F}
+        child {node {F}
+          child {node {F}
+            child[missing]
+            child {node {F}
+              child[missing]
+              child {node {F} child {node {F}} child[missing]}}}
+          child[missing]}
+        child[missing]}
+      child[missing]}
+    child {node {F}
+      child[missing]
+      child {node {F}
+        child {node {F} child {node {F}} child[missing]}
+        child {node {F}
+          child {node {F}}
+          child {node {F}
+            child {node {F} child[missing] child {node {F}}}
+            child[missing]}}}};
+\end{tikzpicture}
+&
+\begin{tikzpicture}[bst, level distance=0.75cm,
+    every node/.append style={minimum size=4.5mm, font=\scriptsize},
+    level 1/.style={sibling distance=2.8cm}, level 2/.style={sibling distance=1.4cm},
+    level 3/.style={sibling distance=1.1cm}, level 4/.style={sibling distance=0.8cm},
+    level 5/.style={sibling distance=0.8cm}, level 6/.style={sibling distance=0.8cm},
+    level 7/.style={sibling distance=0.8cm}]
+  \node {F}
+    child {node {F}
+      child {node {F}
+        child {node {F}
+          child {node[fill=black, text=white] {T}
+            child[missing]
+            child {node {F}
+              child[missing]
+              child {node {F} child {node {F}} child[missing]}}}
+          child[missing]}
+        child[missing]}
+      child[missing]}
+    child {node {F}
+      child[missing]
+      child {node {F}
+        child {node {F} child {node {F}} child[missing]}
+        child {node[fill=black, text=white] {T}
+          child {node {F}}
+          child {node {F}
+            child {node {F} child[missing] child {node {F}}}
+            child[missing]}}}};
+\end{tikzpicture}
+\end{tabular}
+\end{center}
+\textbf{Complexity:} $O(n)$ time and $O(n)$ auxiliary space, where $n$ is the number of nodes in the tree.
+
+\textbf{Implementation:} Limit: 25 lines of code. You may use anything from the STL.
+\begin{lstlisting}
+unsigned int k_away(Node *root, int k);
+\end{lstlisting}
+
+\section*{Strings and Sequences}
+% Additional MC Problems (EECS 281 F19 Additional Midterm Practice) -- Strings
+\question{Strings: sorting $n$ strings of length $m$}{\src{Additional MC p.15 \#129}}\label{q:amc13}
+What is the worst-case time complexity of sorting a vector of $n$ strings, each of length $m$ characters, if you use the most efficient algorithm?
+\begin{choices}
+  \item $\Theta(m \log n)$
+  \item $\Theta(n \log n)$
+  \item $\Theta(mn \log n)$
+  \item $\Theta(m^2 n \log n)$
+  \item $\Theta(mn^2)$
+\end{choices}
+
+\question{Strings: brute-force string search}{\src{Additional MC p.15 \#131}}\label{q:amc14}
+If you are searching for a string of length $n$ within a string of length $h$ using brute-force string searching, the average-case time complexity would be \underline{\hspace{8em}} and the worst-case time complexity would be \underline{\hspace{8em}}.
+\begin{choices}
+  \item $\Theta(n)$, $\Theta(h)$
+  \item $\Theta(n)$, $\Theta(n + h)$
+  \item $\Theta(n)$, $\Theta(n^2)$
+  \item $\Theta(h)$, $\Theta(h^2)$
+  \item $\Theta(h)$, $\Theta(nh)$
+\end{choices}
+% Midterm Written Practice -- strings & sequences, two pointers, binary search (questions only)
+
+\question{Remove Duplicates from Sorted Linked List}{\src{Midterm Written Practice Q2}}\label{q:mwr2}
+You are given a sorted linked list, where each \texttt{Node} is defined as follows:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *next;
+  Node() : val{0}, next{nullptr} {}
+  Node(int x) : val{x}, next{nullptr} {}
+  Node(int x, Node *next_in) : val{x}, next{next_in} {}
+};
+\end{lstlisting}
+Write a function that deletes all duplicates in the list so that each element ends up only appearing once.
+
+\noindent\textbf{Example:} After passing the list \texttt{280->280->281->370->370} into the function, the final list should be \texttt{280->281->370}.
+
+\noindent\textbf{Complexity:} $O(n)$ time and $O(1)$ auxiliary space, where $n$ is the length of the list.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 15 lines of code.
+\begin{lstlisting}
+Node * remove_duplicates(Node *head);
+\end{lstlisting}
+
+\question{Single Element in Sorted Array}{\src{Midterm Written Practice Q6}}\label{q:mwr6}
+You are given a sorted array consisting of only integers where every element appears exactly twice, except for one element which appears exactly once. Write a function that returns the single element.
+
+\noindent\textbf{Example:} Given \texttt{vec = [1, 1, 2, 3, 3, 4, 4]}, you would return \texttt{2}.
+
+\noindent\textbf{Complexity:} $O(\log n)$ time and $O(1)$ auxiliary space, where $n$ is the length of the vector.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 15 lines of code.
+\begin{lstlisting}
+int find_single_element(vector<int> &vec);
+\end{lstlisting}
+
+\question{Shifting Zeros}{\src{Midterm Written Practice Q8}}\label{q:mwr8}
+You are given a vector of integers, \texttt{vec}, and you are told to implement a function that moves all elements with a value of 0 to the end of the vector while maintaining the relative order of the non-zero elements.
+
+\noindent\textbf{Example:} Given the initial vector \texttt{[0, 1, 0, 4, 3]}, you should rearrange the contents of the vector so that the final ordering of elements is \texttt{[1, 4, 3, 0, 0]}.
+
+\noindent\textbf{Complexity:} $O(n)$ time, $O(1)$ auxiliary space, where $n$ is the length of the vector.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 15 lines of code.
+\begin{lstlisting}
+void shift_zeros(vector<int> &vec);
+\end{lstlisting}
+
+\question{Warmer Temperatures}{\src{Midterm Written Practice Q9}}\label{q:mwr9}
+You are given a vector of integers, \texttt{temps}, that stores the daily temperature forecasts for the next few days. Write a program that, for each index of the input vector, stores the number of days you need to wait for a warmer temperature. If there is no future day where this is possible, a value of 0 should be stored.
+
+\noindent\textbf{Example 1:} Given \texttt{[55, 62, 46, 52, 51, 50, 51, 53, 63]}, you would return the vector \texttt{[1, 7, 1, 4, 3, 1, 1, 1, 0]}, since you would need to wait 1 day on day 0 for a warmer temperature ($55\to62$), 7 days on day 1 for a warmer temperature ($62\to63$), and so on.
+
+\noindent\textbf{Example 2:} Given \texttt{[74, 74, 73, 75, 74, 73, 72, 71, 70]}, you would return the vector \texttt{[3, 2, 1, 0, 0, 0, 0, 0, 0]}.
+
+\noindent\textbf{Complexity:} Your program should run in $O(n)$ time. You may use extra space to store your output, but the rest of your program must use $O(1)$ auxiliary space.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 20 lines of code.
+\begin{lstlisting}
+vector<int> warmer_temperatures(vector<int> &temps);
+\end{lstlisting}
+
+\question{2-D Matrix Search}{\src{Midterm Written Practice Q10}}\label{q:mwr10}
+You are given a $m\times n$ matrix in the form of a vector of vectors that has the following properties:
+\begin{itemize}[nosep]
+  \item integers in each row are sorted in ascending order from left to right
+  \item integers in each column are sorted in ascending order from top to bottom
+\end{itemize}
+Write a function that searches for a value in this matrix and returns whether the element can be found.
+
+\noindent\textbf{Example:} Given the following matrix:
+\begin{lstlisting}[numbers=none]
+[ [ 1,  4,  7, 11, 15],
+  [ 2,  5,  8, 12, 19],
+  [ 3,  6,  9, 16, 22],
+  [10, 13, 14, 17, 24],
+  [18, 21, 23, 26, 30] ]
+\end{lstlisting}
+and a target value of 5, you would return \texttt{true}. Given a target value of 20, you would return \texttt{false}.
+
+\noindent\textbf{Complexity:} $O(m + n)$ time, $O(1)$ auxiliary space.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 20 lines of code.
+\begin{lstlisting}
+bool matrix_search(vector<vector<int>> &matrix, int target);
+\end{lstlisting}
+
+\question{Rotated Vector}{\src{Midterm Written Practice Q11}}\label{q:mwr11}
+Suppose you are given a vector of integers that is sorted in ascending order. However, this vector has been rotated at some pivot unknown to you beforehand. For instance, the vector \texttt{[1, 2, 3, 4, 5]} may be given to you in the form \texttt{[3, 4, 5, 1, 2]}, where the vector is rotated at 3. You may assume that no duplicate exists in this array.
+
+Write a function that finds the minimum element in the vector.
+
+\noindent\textbf{Example:} Given input \texttt{[3, 4, 5, 1, 2]}, you would return \texttt{1}.
+
+\noindent\textbf{Complexity:} $O(\log n)$ time, $O(1)$ auxiliary space, where $n$ is the length of the vector.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 15 lines of code.
+\begin{lstlisting}
+int find_rotated_minimum(vector<int> &vec);
+\end{lstlisting}
+
+\question{Pair Whose Sum is Closest to Target}{\src{Midterm Written Practice Q12}}\label{q:mwr12}
+You are given a vector of integers and a target value $k$. Write a function that returns the pair of elements whose sum is closest to $k$. The smaller element should go first in the pair that is returned.
+
+\noindent\textbf{Example:} Given the input vector \texttt{[29, 30, 40, 10, 28, 22]} and a target of $k = 54$, you would return the pair \texttt{[22, 30]}.
+
+\noindent\textbf{Complexity:} $O(n\log n)$ time, $O(\log n)$ auxiliary space, where $n$ is the length of the vector.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 20 lines of code.
+\begin{lstlisting}
+pair<int, int> closest_sum_to_k(vector<int> &vec, int k);
+\end{lstlisting}
+
+\question{Adding Parentheses to Balance String}{\src{Midterm Written Practice Q14}}\label{q:mwr14}
+You are given a string \texttt{str} that consists of the characters \texttt{'('} and \texttt{')'}. Write a function that returns the minimum number of parentheses (either \texttt{'('} or \texttt{')'}) that need to be added to the string so that the resulting string is balanced.
+
+\noindent\textbf{Example 1:} Given the input string \texttt{"())"}, you would return \texttt{1}, since only 1 new parenthesis needs to be added to balance this string (adding \texttt{'('} at the beginning).
+
+\noindent\textbf{Example 2:} Given the input string \texttt{"()))(("}, you would return \texttt{4}, since a minimum of 4 new parentheses are needed to balance the string: \texttt{"()\underline{(})\underline{(})((\underline{))}"} (added parentheses underlined).
+
+\noindent\textbf{Complexity:} $O(n)$ time, $O(1)$ auxiliary space, where $n$ is the length of the string.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Line limit: 15 lines of code.
+\begin{lstlisting}
+int min_add_to_make_string_valid(string str);
+\end{lstlisting}
+
+\question{std::unique\_copy()}{\src{Midterm Written Practice STL Q1}}\label{q:mwrS1}
+Implement STL's \texttt{unique\_copy()} function according to its official interface and description.
+\begin{lstlisting}
+template <class ForwardIterator, class OutputIterator>
+OutputIterator unique_copy(ForwardIterator first, ForwardIterator last,
+                           OutputIterator result);
+\end{lstlisting}
+\texttt{unique\_copy()} copies elements from the range \texttt{[first, last)} to a range beginning with \texttt{result}, except that in a consecutive group of duplicate elements only the first one is copied. The return value is the end of the range to which the elements are copied.
+
+{\sloppy\noindent\textbf{Complexity:} Linear. For elements in the ranges, exactly \texttt{last - first} applications of \texttt{operator==()} and at most \texttt{last - first} assignments.\par}
+
+For example, if you executed this code:
+\begin{lstlisting}
+int data[6] = {1, 3, 3, 1, 1, 0}, output[6];
+unique_copy(data, data + 6, output);
+\end{lstlisting}
+you would have \texttt{1 3 1 0} in array \texttt{output}.
+
+\noindent\textbf{Implementation:} Limit: 15 lines of code. You may NOT use other STL algorithms/functions.
+
+\question{std::minmax\_element()}{\src{Midterm Written Practice STL Q3}}\label{q:mwrS3}
+Implement STL's \texttt{minmax\_element()} function according to its official interface and description.
+\begin{lstlisting}
+template <class ForwardIterator, class Compare>
+pair<ForwardIterator, ForwardIterator> minmax_element(ForwardIterator first,
+                                       ForwardIterator last, Compare comp);
+\end{lstlisting}
+The \texttt{minmax\_element()} function returns a pair with an iterator pointing to the element with the smallest value in the range \texttt{[first, last)} as the first element, and an iterator pointing to the largest value in the range as the second element. The comparisons are performed using the \texttt{comp} comparator. If more than one equivalent element has the smallest value, the first iterator points to the first of such elements. If more than one equivalent element has the largest value, the second iterator points to the last of such elements.
+
+For example, given the vector \texttt{vec = [3, 7, 6, 9, 5, 8, 2, 4]}, running the function with \texttt{vec.begin()} as the first argument, \texttt{vec.end()} as the second argument, and \texttt{operator<} as the comparator, a pair would be returned with an iterator to 2 as the first element and an iterator to 9 as the second element.
+
+You may NOT use any STL algorithms/functions. The program must run in linear time, and you are limited to 15 lines of code.
+
+\question{Minimal Sorting}{\src{Midterm Written Practice, F18 Exam Q26}}\label{q:mwrF18}
+Given a vector of integers (of size $n$, $n > 1$), find the smallest section of the vector such that sorting that section will make the entire vector sorted (in increasing order). You should display the first and last indices that need to be sorted (BOTH inclusive, using 0-based indexing). You can assume that your function WILL be called with a vector containing exactly one such section.
+
+For example, given the input vector \texttt{\{ 1, 2, 5, 7, 3, 6, 4, 8 \}}, your output should be: \texttt{Sort from index 2 to index 6}
+
+\noindent\textbf{Hint:} You can use \texttt{INT\_MAX} and \texttt{INT\_MIN} for the largest and smallest values that can fit inside a variable of type \texttt{int}.
+
+\noindent\textbf{Requirements:} Your solution runtime must be no worse than $O(n)$ time. You may use up to $O(1)$ auxiliary space.
+
+\noindent\textbf{Implementation:} Limit: 20 lines of code. You may NOT use any STL algorithms, functions or containers (except the provided vector).
+\begin{lstlisting}
+void find_subarray(const vector<int> &v);
+\end{lstlisting}
+
+\question{Inverting Parts of a Separated Vector}{\src{Midterm Written Practice, S20 Exam Q26}}\label{q:mwrS20}
+We define \textbf{inverting} a section of a \texttt{vector<int>} of size $s$ as swapping the elements at index $i$ and $s - i - 1$ for each integer $i$ such that $0 \le i < \frac{s}{2}$. Inverting can be done with the provided \texttt{invert()} function in $O(s)$ time and $O(1)$ auxiliary space, where $s$ is the distance between \texttt{end} and \texttt{begin}. You do NOT need to write \texttt{invert()}.
+\begin{lstlisting}
+void invert(vector<int>::iterator begin, vector<int>::iterator end);
+\end{lstlisting}
+Implement a function \texttt{invert\_parts()} that, when given a \texttt{vector<int>} and a separating integer, inverts the vector chunk by chunk around the separating integer. There are NO restrictions on the size of the input vector, the number of times the separator appears, or the location of the separator(s) within the input.
+
+\noindent\textbf{Example:}
+\begin{lstlisting}
+vector<int> vec = {1, 2, 3, 4, 5, 777, 9, 10, 11, 99, 777, 123, 321};
+int separator = 777;
+invert_parts(vec, separator);
+// vec is now {123, 321, 777, 9, 10, 11, 99, 777, 1, 2, 3, 4, 5}
+\end{lstlisting}
+\noindent\textbf{Complexity:} $O(n)$ time and $O(1)$ auxiliary space, where $n$ is the size of the given vector.
+
+\noindent\textbf{Implementation:} You may use anything from the STL. Limit: 25 lines of code.
+\begin{lstlisting}
+void invert_parts(vector<int> &vec, int separator);
+\end{lstlisting}
+% Final Exam Additional Practice -- Written Questions (strings)
+\question{Minimum Deletions to Make Character Counts Unique}{\src{Final Practice Written Q135}}\label{q:fwr135}
+You are given a string \texttt{s} consisting of $n$ lowercase letters. Write a function that returns the minimum
+number of characters that need to be deleted so that every character in \texttt{s} appears a unique number of
+times. You only need to care about the occurrences of letters that appear at least once in the final string.
+
+\textbf{Example:} Given the string \texttt{s = "example"}, you would need to return 4, since a minimum of 4 letters
+need to be deleted for every letter in the string to appear a unique number of times. In this case, you must
+delete the letters \texttt{'a'}, \texttt{'m'}, \texttt{'p'}, and \texttt{'l'} for every letter to have a unique count (\texttt{'e'} = 2, \texttt{'x'} = 1) --- note that any
+of these four letters can be switched with \texttt{'x'} for the same result.
+
+\textbf{Complexity:} $O(n)$ time and $O(n)$ auxiliary space.
+
+\textbf{Implementation:} You may use anything from the STL. Line limit: 25 lines of code.
+\begin{lstlisting}
+int min_deletions_for_unique_count(string s);
+\end{lstlisting}
+
+\question{Rotated Strings Subset}{\src{Final Practice Written, S20 Final Q26}}\label{q:fwrS20Q26}
+A character is said to be \emph{rotated} by an integer $0 \le k < 26$ if it is advanced by $k$ characters (wrapping
+from \texttt{'z'} back to \texttt{'a'}, if necessary). For example, \texttt{'a'} rotated by four is \texttt{'e'}, and \texttt{'y'} rotated by four
+is \texttt{'c'}. If $S$ is a string of lowercase ASCII characters (\texttt{'a'}--\texttt{'z'}) of length $M$, then $T$ is a ``$k$-rotation''
+of $S$ if and only if $T$ is of length $M$ and for all indices $i < M$, $T[i] = (S[i]$ rotated by $k)$. For example:
+\begin{itemize}[nosep]
+  \item \texttt{hal} $\to$ \texttt{ibm}: 1-rotation
+  \item \texttt{hal} $\to$ \texttt{pit}: 8-rotation
+  \item \texttt{buf} $\to$ \texttt{hal}: 6-rotation
+\end{itemize}
+Strings $S$ and $T$ are said to be \emph{rotationally equivalent} if there is some $0 \le k < 26$ where $T$ is a $k$-rotation
+of $S$, and $S$ is the $(26 - k)$-rotation of $T$. Given a vector $S$ of $N$ strings including only
+lowercase characters (ASCII \texttt{'a'}--\texttt{'z'}) with an average string length $M$, return any largest subset of
+$S$ of rotationally equivalent strings (in any order).
+
+\textbf{Example:} Given \texttt{S = \{"hal", "them", "uifn", "fore", "pop", "shed", "ibm", "canes",
+"maple", "pit", "buf"\}}, \texttt{roteq\_subset()} returns a subset with the members \texttt{\{"hal", "ibm",
+"pit", "buf"\}}. Other subsets exist, but this is the largest.
+
+\textbf{Complexity:} Your solution should be $O(MN)$ in runtime and use no more than $O(MN)$ auxiliary space.
+
+\textbf{Implementation:} You may use anything from the STL. Limit: 20 lines of code.
+\begin{lstlisting}
+vector<string> roteq_subset(const vector<string> &strs);
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key}
+\subsection*{Sorting: Quicksort, Mergesort and Friends}
+% Answers -- Additional MC Problems, Sorting (source has no answer key; all derived)
+\answer{Q\ref{q:amc1}}{A}
+(answer derived, not given in source) \texttt{arr2} is nearly sorted (2 inversions vs.\ 15 in \texttt{arr1}). Only an \emph{adaptive} sort gets faster on nearly sorted input: insertion sort runs in $\Theta(n + \text{inversions})$. Selection sort, heapsort and mergesort do the same work regardless of order, and quicksort (with a simple pivot choice) gets \emph{worse} on sorted data.
+
+\answer{Q\ref{q:amc2}}{B}
+(answer derived, not given in source) Breaking ties by arrival order while looking only at credits requires a \emph{stable} sort. Bubble, insertion and mergesort are stable; selection sort's long-distance swaps can reorder equal keys (simulated: input $(12,a),(12,b),(15,c)$ sorted by credits gives $c,b,a$).
+
+\answer{Q\ref{q:amc3}}{E}
+(answer derived, not given in source) Selection sort always scans the whole unsorted part: $\sim n^2/2$ comparisons in every case, so best case is $\Theta(n^2)$ (and D is false). A: bubble sort with an early-exit flag is both adaptive and stable. B: insertion sort uses $\Theta(1)$ extra space. C: binary insertion sort can stay stable (insert after equal keys) and still does $\Theta(n^2)$ shifts.
+
+\answer{Q\ref{q:amc4}}{D}
+(answer derived, not given in source) A non-adaptive sort runs the same sequence of operations no matter the input, so it can be simpler to implement. A and C describe \emph{adaptive} sorts; B and E are false in general (e.g.\ selection sort is non-adaptive and unstable).
+
+\answer{Q\ref{q:amc5}}{C}
+(answer derived, not given in source) Bucket sort works when keys fall into a small, known range: birthdays (366 days), credits (about 0--20), siblings (a handful). Cities or towns of birth are a huge, open-ended set, so there is no practical fixed set of buckets.
+
+\answer{Q\ref{q:amc6}}{C}
+(answer derived, not given in source) In the input, \texttt{nathan moos} comes before \texttt{nathan fenner}, but the output reverses them, so the sort is \emph{unstable}. Bubble, insertion and mergesort are stable, so only selection sort fits. Simulation: selection sort swaps \texttt{bing} into slot 0 (sending \texttt{nathan moos} to the end), which produces exactly the output shown.
+
+\answer{Q\ref{q:amc7}}{A}
+(answer derived, not given in source) The best pivot is the median, which splits the array into equal halves. Sorted: 16, 19, 24, 37, \textbf{43}, 50, 65, 78, 82, so the median is 43.
+
+\answer{Q\ref{q:amc8}}{E}
+(answer derived, not given in source) Top-down mergesort: the left half \texttt{[22,9,13,52,66,74]} is fully sorted to \texttt{[9,13,22,52,66,74]}. In the right half, \texttt{[28,59,71]} is sorted and \texttt{[35,11]}$\to$\texttt{[11,35]} merged with \texttt{[47]}, but the two quarters are not merged yet. The suffix is changed (35/11 swapped), so it is not insertion sort, and 74 has not bubbled to the end. Simulation matches mergesort only.
+
+\answer{Q\ref{q:amc9}}{C}
+(answer derived, not given in source) The prefix 9, 11, 13, 22, 28 holds the 5 smallest elements in final position, and the rest is scrambled by swaps (52 is where 22 was, 66 is where 28 was). That is selection sort after 5 passes. Simulation matches selection sort only.
+
+\answer{Q\ref{q:amc10}}{D}
+(answer derived, not given in source) 47 (the last element) is in its final position with everything smaller to its left and everything larger to its right: one quicksort partition around pivot 47. Simulating the lecture's two-ended partition (pivot = last element) gives exactly this array.
+
+\answer{Q\ref{q:amc11}}{A}
+(answer derived, not given in source) 71 and 74 (the two largest) are already at the end, and the rest has moved only by adjacent swaps. This is bubble sort partway through pass 3: 66 has just swapped past 35 and is about to swap with 11. Simulation matches bubble sort only.
+
+\answer{Q\ref{q:amc12}}{B}
+(answer derived, not given in source) The first 8 elements \texttt{[22,9,13,52,66,74,28,59]} are sorted among themselves, and the last 4 (\texttt{71,35,11,47}) are untouched and in original order. That is insertion sort after inserting the 8th element. Simulation matches insertion sort only.
+% Final Exam Additional Practice -- Multiple Choice, Sorting: answers
+% Source key gives only the bubbled letter; explanation written for this compilation.
+
+\answer{Q\ref{q:fmc83}}{C}
+Bubble, selection, and insertion sort each make a locally greedy choice at every step (bubble the largest element up, select the minimum, insert the next element into place) and never revisit it. Quicksort is a \emph{divide-and-conquer} algorithm: it partitions around a pivot, then recursively sorts the two parts.
+% Midterm Written Practice -- sorting, merging, intervals (answers)
+
+\answer{Q\ref{q:mwr4}}{see code}
+Sort the intervals by start time; then sweep once, either starting a new interval (if the current one begins after the last merged one ends) or extending the last merged interval's end. $O(n\log n)$ for the sort, $O(n)$ for the sweep and output.
+\begin{lstlisting}
+vector<Interval> merge_intervals(vector<Interval> &vec) {
+  if (vec.empty()) {
+    return vector<Interval>{};
+  }
+  vector<Interval> result;
+  sort(vec.begin(), vec.end(), [](Interval a, Interval b) {
+    return a.start < b.start;
+  });
+  result.push_back(vec.front());
+  for (size_t i = 1; i < vec.size(); ++i) {
+    if (result.back().end < vec[i].start) {
+      result.push_back(vec[i]);
+    }
+    else {
+      result.back().end = max(result.back().end, vec[i].end);
+    }
+  }
+  return result;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr7}}{see code}
+Repeatedly merge lists in pairs (like the merge step of mergesort): a deque of lists is processed round-robin, so every element takes part in $O(\log k)$ merges, giving $O(nk\log k)$ time. The source's alternative solution pushes every list head into a min-\texttt{priority\_queue} and repeatedly pops the smallest node (also $O(nk\log k)$, $O(k)$ extra space).
+\emph{Note:} the original code calls \texttt{dq.front()} on an empty deque when \texttt{lists} is empty (undefined behavior); the guard on the first line was added. The recursive \texttt{merge\_two\_lists} also uses recursion depth equal to the merged length.
+\begin{lstlisting}
+Node * merge_two_lists(Node *l1, Node *l2) {
+  if (!l1) return l2;
+  if (!l2) return l1;
+  if (l1->val < l2->val) {
+    l1->next = merge_two_lists(l1->next, l2);
+    return l1;
+  }
+  else {
+    l2->next = merge_two_lists(l1, l2->next);
+    return l2;
+  }
+}
+
+Node * merge_lists(vector<Node *> &lists) {
+  if (lists.empty()) return nullptr;   // added guard
+  deque<Node *> dq{lists.begin(), lists.end()};
+  while (dq.size() > 1) {
+    Node *first = dq.front();
+    dq.pop_front();
+    Node *second = dq.front();
+    dq.pop_front();
+    dq.push_back(merge_two_lists(first, second));
+  }
+  return dq.front();
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrS2}}{see code}
+Walk both sorted ranges like a merge: copy \texttt{*first1} if it is strictly smaller, skip \texttt{*first2} if it is strictly smaller, and drop one copy from each range when they are equivalent. Afterwards copy whatever remains of range 1. Linear time.
+\begin{lstlisting}
+template <class ForwardIterator1, class ForwardIterator2,
+          class OutputIterator, class Compare>
+OutputIterator set_difference(ForwardIterator1 first1, ForwardIterator1 last1,
+                              ForwardIterator2 first2, ForwardIterator2 last2,
+                              OutputIterator result, Compare comp) {
+  while (first1 != last1 && first2 != last2) {
+    if (comp(*first1, *first2))
+      *result++ = *first1++;
+    else if (comp(*first2, *first1))
+      ++first2;
+    else {
+      ++first1;
+      ++first2;
+    }
+  }
+  while (first1 != last1)
+    *result++ = *first1++;
+  return result;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrS18}}{see code}
+Quickselect: partition, then narrow to the side containing the middle index until the pivot lands exactly on it. For an even count, the upper median is the minimum of the right part (everything there is $\ge$ \texttt{a[middle]}), so one \texttt{find\_min} call finishes it. Average $O(n)$ time, $O(1)$ extra space. The source also gives a recursive version that runs quickselect separately for \texttt{middle} and \texttt{middle + 1} and averages them.
+\begin{lstlisting}
+double find_median(double a[], int left, int right) {
+  int middle = (left + right - 1) / 2;
+  int pleft = left, pright = right;
+  while (true) {
+    int pivot = partition(a, pleft, pright);
+    if (pivot == middle) {
+      double median = a[middle];
+      if ((right - left) % 2 == 0)
+        median = (a[middle] + find_min(a, middle + 1, right)) / 2;
+      return median;
+    }
+    else if (pivot < middle)
+      pleft = pivot + 1;
+    else
+      pright = pivot;
+  }
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrW19}}{see code}
+Sort both vectors, remove duplicates with \texttt{unique}, then \texttt{set\_symmetric\_difference} (a linear merge) yields exactly the values in one but not the other. $O(n\log n)$ time, $O(\log n)$ extra space for sorting. The source also gives a manual merge version and a version that \texttt{binary\_search}es each element of one sorted vector in the other.
+\emph{Note:} the source's manual merge version can read past the end of the vector (e.g.\ \texttt{while (a[a\_idx] == back)} has no \texttt{a\_idx < a.size()} check); this version is correct.
+\begin{lstlisting}
+template <class T>
+vector<T> unique_difference(vector<T> a, vector<T> b) {
+  vector<T> out;
+  auto out_end = back_inserter(out);
+
+  sort(a.begin(), a.end());
+  sort(b.begin(), b.end());
+  auto a_end = unique(a.begin(), a.end());
+  auto b_end = unique(b.begin(), b.end());
+
+  set_symmetric_difference(a.begin(), a_end, b.begin(), b_end, out_end);
+  return out;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrW20}}{see code}
+Sliding-window sort: an element that belongs in the first $d$ slots must currently sit within the first $2d$ slots, so sorting the window \texttt{[0, 2d)} fixes the first $d$ positions; slide the window by $d$ and repeat, then sort the tail. That is about $n/d$ sorts of size $2d$, so $O(n\log d)$ time and $O(\log d)$ extra space. Alternative from the source: keep a min-heap of $d+1$ elements and repeatedly write out its top while pushing the next element ($O(n\log d)$ time, $O(d)$ space).
+\begin{lstlisting}
+void restore_sorted_IDs(vector<int> &ids, size_t d) {
+  auto front = ids.begin();
+  auto back = ids.begin() + 2 * d;
+  if (d * 2 < ids.size()) {
+    for (int i = 0; i < (ids.size() / d) - 1; ++i) {
+      sort(front, back);
+      front += d;
+      back += d;
+    }
+  }
+  sort(front, ids.end());
+}
+\end{lstlisting}
+% Final Exam Additional Practice -- Written Answers (sorting)
+\answer{Q\ref{q:fwr126}}{see code}
+Sort people by \texttt{cost\_A - cost\_B} (how much cheaper city A is for them). The first half, who benefit most from
+A, go to A and the second half go to B. The sort dominates: $O(N \log N)$ time, $O(\log N)$ stack space for
+\texttt{std::sort}.
+\begin{lstlisting}
+int min_travel_cost(vector<vector<int>> &costs) {
+  int total_cost = 0;
+  // this just sorts the vector in ascending order based on the cost
+  // difference between cities (cost_A - cost_B) for each person
+  // you don't need to use a lambda, a custom comparator also works
+  sort(costs.begin(), costs.end(), [](vector<int> &v1, vector<int> &v2) {
+    return (v1[0] - v1[1] < v2[0] - v2[1]);
+  });
+  for (size_t i = 0; i < costs.size() / 2; ++i) {
+    total_cost += costs[i][0] + costs[i + costs.size() / 2][1];
+  }
+  return total_cost;
+}
+\end{lstlisting}
+
+\subsection*{Hashing}
+% Final Exam Additional Practice -- Multiple Choice, Hash Tables (Q1--32): answers
+% Source key gives only the bubbled letter; explanations below are written for this compilation.
+
+\answer{Q\ref{q:fmc1}}{C}
+Hash table search is $\Theta(1)$ only on \emph{average}; in the worst case (many collisions) it is $\Theta(n)$. The other statements are true.
+
+\answer{Q\ref{q:fmc2}}{C}
+\texttt{std::sort} requires random-access iterators; an \texttt{unordered\_map} only provides forward iterators (and its keys are \texttt{const}). Copy the keys into a vector to sort them.
+
+\answer{Q\ref{q:fmc3}}{B}
+A hash function must be deterministic: the same key must always map to the same slot, otherwise you could never find it again.
+
+\answer{Q\ref{q:fmc4}}{B}
+\texttt{unordered\_map} is $\Theta(1)$ average, but \texttt{std::map} is a balanced BST with $\Theta(\log n)$ search/insert.
+
+\answer{Q\ref{q:fmc5}}{B}
+With only 31 possible keys (days 1--31), a plain array of 31 counters indexed directly by day is simpler and faster; no hashing is needed.
+
+\answer{Q\ref{q:fmc6}}{B}
+A good hash function spreads keys out uniformly; keeping similar keys close together causes clustering and collisions.
+
+\answer{Q\ref{q:fmc7}}{E}
+Student IDs are numerous, distinct, and essentially uniformly distributed, so $\bmod M$ spreads them well. The others have a tiny range or strong patterns (multiples of 5, credits 12--18, popular ``unlucky'' numbers like 13, etc.).
+
+\answer{Q\ref{q:fmc8}}{C}
+Insert all of \texttt{arr1} into a hash set ($\Theta(n)$), then for each $x$ in \texttt{arr2} look up $\mathit{target}-x$ in $\Theta(1)$ average. Total $\Theta(n)$ average.
+
+\answer{Q\ref{q:fmc9}}{C}
+Store each pair as \texttt{first}$\to$\texttt{second} in a hash map; for each pair $(a,b)$ check whether \texttt{map[b] == a}. One pass, $\Theta(n)$ average.
+
+\answer{Q\ref{q:fmc10}}{C}
+Count frequencies with an \texttt{unordered\_map} in $\Theta(n)$; the answer is $n - (\text{max frequency})$ (here $11-4=7$).
+
+\answer{Q\ref{q:fmc11}}{B}
+\texttt{insert} does nothing if the key already exists, so lines 11 and 13 do not overwrite \texttt{"Paoletti"}; its value stays \texttt{"Darden"}.
+
+\answer{Q\ref{q:fmc12}}{A}
+Line 12 uses \texttt{operator[]}, which \emph{does} overwrite: \texttt{myMap["Angstadt"]} becomes \texttt{"Paoletti"}.
+
+\answer{Q\ref{q:fmc13}}{B}
+Line 15's \texttt{operator[]} creates key \texttt{"Darden"} (empty value), giving 3 keys; line 16 erases \texttt{"Paoletti"}, leaving \texttt{"Angstadt"} and \texttt{"Darden"}: size 2.
+
+\answer{Q\ref{q:fmc14}}{E}
+\texttt{std::map} is ordered by key, so \texttt{-{}-end()} points to the largest Student ID, 883, which is not among the choices.
+
+\answer{Q\ref{q:fmc15}}{D}
+Only an ordered \texttt{std::map<double,int>} keyed by score puts the highest score (75.4 $\to$ 417) last, so \texttt{(-{}-end())->second} prints 417 regardless of insertion order. Unordered maps have no meaningful order (and their iterators are not bidirectional); \texttt{begin()} of the map gives the \emph{lowest} score; dereferencing \texttt{end()} is undefined.
+
+\answer{Q\ref{q:fmc16}}{A}
+There are exactly three fixed categories, which is exactly what an \texttt{enum class} models (e.g., \texttt{enum class PostType \{Question, Note, Meme\};}).
+
+\answer{Q\ref{q:fmc17}}{D}
+\texttt{posts["memes"]} returns a reference to the \texttt{vector<int>}, so call \texttt{push\_back} on it directly. The others either assign an \texttt{int} to a vector, reference undefined names, or treat the vector as a pair.
+
+\answer{Q\ref{q:fmc18}}{A}
+\texttt{insert} expects a key/value pair, not a bare string, and \texttt{std::vector} has no \texttt{operator<<}; both lines fail to compile.
+
+\answer{Q\ref{q:fmc19}}{D}
+Iterating a map yields its \texttt{value\_type}, a pair of (key, value) = \texttt{pair<string, pair<string,int>>} (strictly, the key is \texttt{const string}).
+
+\answer{Q\ref{q:fmc20}}{E}
+An \texttt{unordered\_map}'s iteration order depends on the hash function and bucket layout, so the first key visited is unspecified.
+
+\answer{Q\ref{q:fmc21}}{A}
+A \texttt{std::map} iterates keys in sorted order; alphabetically the first key is \texttt{"apple"}.
+
+\answer{Q\ref{q:fmc22}}{C}
+\texttt{foods["cabbage"]} is \texttt{pair("vegetable",1)}; its \texttt{.second} is the \texttt{int} 1. (A: no key 0 of type string; B: cannot print a pair; D: an \texttt{int} has no \texttt{.second}.)
+
+\answer{Q\ref{q:fmc23}}{A}
+Separate chaining stores colliding keys in a per-bucket list (closed addressing). Linear/quadratic probing and double hashing all search for another open slot in the table.
+
+\answer{Q\ref{q:fmc24}}{D}
+Linear probing suffers from primary clustering; double hashing gives each key its own step size and is \emph{better} at avoiding clusters. A, B, C are true ($\alpha>1$ is possible with chaining).
+
+\answer{Q\ref{q:fmc25}}{B}
+Spreading keys away from their home index is the \emph{purpose} of quadratic probing (it avoids primary clustering), not a drawback. A (secondary clustering), C (may not visit all slots) and D are real disadvantages.
+
+\answer{Q\ref{q:fmc26}}{B}
+Occupied slots $= 100 - 40 - 25 = 35$, so $\alpha = 35/100 = 0.35$ (deleted markers do not count as stored keys).
+
+\answer{Q\ref{q:fmc27}}{B}
+Home slots $(3n+7)\bmod 10$: $10\to7$, $8\to1$, $18\to1\to2$, $17\to8$, $4\to9$, $20\to7\to8\to9\to0$, $6\to5$, $3\to6$, $16\to5\to\cdots\to3$. Final table: \texttt{[20,8,18,16,\_,6,3,10,17,4]}; index 4 is empty.
+
+\answer{Q\ref{q:fmc28}}{B}
+Probe $h, h+1, h+4, h+9,\dots \pmod 7$: $24\to3$, $11\to4$, $17\to3,4,0$, $21\to0,1$, $10\to3,4,0,5$, $4\to4,5,1,6$. Table \texttt{[17,21,\_,24,11,10,4]}; index 2 is empty.
+
+\answer{Q\ref{q:fmc29}}{C}
+Simulating C: $76\to6$, $24\to4$, $62\to2$, $43\to3$, $82\to2,3,4,5$, $53\to3,\dots,7$, which matches. A puts 82 in slot 3; B puts 53 in 6 and 76 in 7; D puts 53 in 3. (Checked by simulation.)
+
+\answer{Q\ref{q:fmc30}}{C}
+\texttt{p}$=15$, \texttt{d}$=3$; they collide iff $M \mid (15-3) = 12$. 3, 6, 12 divide 12; 9 does not.
+
+\answer{Q\ref{q:fmc31}}{B}
+Step $= 7 - (t \bmod 7)$. sun$\to8$, mercury$\to2$, venus$\to1$, earth$\to4$, mars ($t=12$, step 2)$\to2,4,6$, jupiter$\to9$, saturn ($t=18$, step 3)$\to8,1,4,7$, uranus$\to0$, neptune$\to3$. Index 5 is never filled.
+
+\answer{Q\ref{q:fmc32}}{E}
+All four keys start with \texttt{a}, so $t=0$ and the step is $q - 0 = q$. ``asparagus'' collides three times and lands at $3q \bmod 13$. $3q\equiv 7 \pmod{13}$ gives $q=11$ ($33 \bmod 13 = 7$). (Simulated: $q=3,5,7,9$ give indices 9, 2, 8, 1.)
+% Midterm Written Practice -- hashing: no questions from this source qualify (none of the source solutions primarily use hashing).
+% Final Exam Additional Practice -- Written Answers (hashing)
+\answer{Q\ref{q:fwr122}}{see code}
+Store the first index of each value in a hash map; every later occurrence is a candidate distance
+\texttt{i - first[vec[i]]}. One pass: $O(n)$ average time, $O(n)$ space.
+\begin{lstlisting}
+int max_repeated_distance(const vector<int> &vec) {
+  unordered_map<int, int> firstIndices;
+  int result = 0;
+  for (int i = 0; i < static_cast<int>(vec.size()); ++i) {
+    if (firstIndices.find(vec[i]) == firstIndices.end()) {
+      firstIndices[vec[i]] = i;
+    }
+    else {
+      result = max(result, i - firstIndices[vec[i]]);
+    }
+  }
+  return result;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwr129}}{see code}
+First pass: copy the \texttt{next} chain and record original $\to$ copy in an \texttt{unordered\_map}. Second pass:
+each copy's \texttt{random} is \texttt{ptr\_map[orig->random]}. $O(n)$ time and space. (The $\Theta(1)$-space trick
+interleaves each copy right after its original, sets \texttt{random} via \texttt{orig->random->next}, then unweaves.)
+\begin{lstlisting}
+Node * copy_random_list(Node *head) {
+  if (!head) {
+    return nullptr;
+  }
+  unordered_map<Node *, Node *> ptr_map;
+  Node *head_copy = new Node(head->val);
+  ptr_map.emplace(head, head_copy);
+  Node *orig = head->next;
+  Node *copy = head_copy;
+  while (orig) {
+    Node *temp = new Node(orig->val);
+    ptr_map.emplace(orig, temp);
+    copy->next = temp;
+    copy = temp;
+    orig = orig->next;
+  }
+  orig = head;
+  copy = head_copy;
+  while (orig) {
+    if (orig->random) {
+      copy->random = ptr_map[orig->random];
+    }
+    else {
+      copy->random = nullptr;
+    }
+    orig = orig->next;
+    copy = copy->next;
+  }
+  return head_copy;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwr140}}{see code}
+Every pair of points with the same $x$ forms a vertical segment identified by its $(y_1, y_2)$ pair. Each earlier segment
+with the same $(y_1, y_2)$ (at a different $x$) closes one rectangle, so add the current count before incrementing it.
+$O(n^2)$ pairs with $O(\log n)$ map operations: $O(n^2 \log n)$ time, $O(n^2)$ space.
+\begin{lstlisting}
+int count_rectangles(vector<Point> &points) {
+  map<pair<int, int>, int> lines;
+  int count = 0;
+  for (auto &p1 : points) {
+    for (auto &p2 : points) {
+      if (p1.x == p2.x && p1.y < p2.y) {
+        pair<int, int> vertical_line{ p1.y, p2.y };
+        count += lines[vertical_line]++;
+      }
+    }
+  }
+  return count;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwrF16Q27}}{see code}
+Probe slots \texttt{start + j*j} (mod $M$) for $j = 0, 1, 2, \dots$: an \texttt{Empty} slot ends the search
+(the value was never inserted past it), a \texttt{Deleted} slot must be skipped, and an \texttt{Occupied} slot holding \texttt{val} is a hit.
+Stop when the probe sequence returns to the start slot. $O(M)$ worst case, $O(1)$ space.
+\begin{lstlisting}
+bool exists(const HashTable &tbl, int val) {
+  if (tbl.buckets.empty()) return false;
+  size_t start_index = val % tbl.buckets.size();
+  size_t index = start_index, j = 0;
+  do {
+    if (tbl.status[index] == Status::Empty)
+      return false;
+    if (tbl.status[index] == Status::Occupied && val == tbl.buckets[index])
+      return true;
+    ++j;
+  } while ((index = (start_index + j * j) % tbl.buckets.size()) != start_index);
+  return false;
+}
+\end{lstlisting}
+\emph{Note:} stopping when the index returns to \texttt{start\_index} assumes the insert routine uses the same stopping
+rule (or that $M$ is prime, as is standard for quadratic probing). For a size such as $M = 9$, $j = 3$ already returns
+to the start, while an insert that keeps probing up to $j = M-1$ could place a value at offset $4^2 \bmod 9 = 7$, which
+this search never examines.
+
+\answer{Q\ref{q:fwrW19Q25}}{see code}
+Track running prefix sums in a hash set (starting with 0). If a prefix sum repeats, the elements between the two
+occurrences sum to zero. $O(n)$ average time and space.
+\begin{lstlisting}
+bool zero_contiguous_sum(vector<int> &nums) {
+  int curr_sum = 0;
+  unordered_set<int> sums;
+  sums.insert(curr_sum);
+  for (const auto &num : nums) {
+    curr_sum += num;
+    if (sums.find(curr_sum) != sums.end()) {
+      return true;
+    }
+    sums.insert(curr_sum);
+  }
+  return false;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwrW19Q26}}{see code}
+For every distinct value build a prefix-count array (\texttt{vec[i]} = occurrences in \texttt{data[0..i]}), stored in an
+\texttt{unordered\_map} keyed by value; at most $N$ arrays of length $N$ gives $O(N^2)$ preprocessing. Each query is then
+\texttt{vec[end] - vec[start - 1]} (or \texttt{vec[end]} when \texttt{start == 0}) in $O(1)$.
+\begin{lstlisting}
+void range_queries(const vector<unsigned int> &data, const vector<Query> &queries) {
+  unsigned int index = 0;
+  unordered_map<unsigned int, vector<unsigned int>> ranges;
+  for (auto d : data) {
+    auto &vec = ranges[d];
+    if (vec.empty()) {
+      vec.resize(data.size(), 0);
+    }
+    for (auto &r : ranges) {
+      r.second[index] = index ? r.second[index - 1] : 0;
+    }
+    ++vec[index++];
+  }
+  for (auto &q : queries) {
+    auto &vec = ranges[q.id];
+    if (vec.empty()) {
+      cout << "0 ";
+    }
+    else {
+      unsigned int A = q.start ? vec[q.start - 1] : 0;  // fixed
+      unsigned int B = vec[q.end];
+      cout << B - A << " ";
+    }
+  }
+  cout << endl;
+}
+\end{lstlisting}
+\emph{Note:} the source solution used \texttt{A = vec[q.start]}, which computes the count over \texttt{(start, end]} and
+drops \texttt{data[start]} whenever it equals \texttt{id}. On the problem's own example it prints \texttt{0 1 4 0 1}
+instead of \texttt{0 1 4 0 2} (the query \texttt{\{5, 0, 4\}} misses the 5 at index 0). The line marked \texttt{// fixed}
+subtracts the prefix count \emph{before} \texttt{start}.
+
+\subsection*{Trees: Binary Trees, BSTs and AVL}
+% Final Exam Additional Practice -- Multiple Choice, Trees (Q33--66): answers
+% Source key gives only the bubbled letter; explanations below are written for this compilation.
+
+\answer{Q\ref{q:fmc33}}{E}
+In the worst case (a stick), a tree of $n$ nodes needs indices up to about $2^n$ in the array, so memory is $\Theta(2^n)$.
+
+\answer{Q\ref{q:fmc34}}{E}
+An internal node has at least one child. B (A, D), D (C, E), F (B, G) and I (H) all have children, so all are internal.
+
+\answer{Q\ref{q:fmc35}}{C}
+A right stick fills $1, 3, 7, 15, 31, 63, \dots$ (each index is $2n+1$, i.e., $2^k-1$). Only 31 is in that list.
+
+\answer{Q\ref{q:fmc36}}{C}
+A worst-case tree is a stick (height $n$). The root must be the min or max of the remaining elements at each of the first 11 levels (2 choices each), and the last node is forced: $2^{11} = 2048$.
+
+\answer{Q\ref{q:fmc37}}{B}
+A worst-case BST is one where every node has at most one child, i.e., each new key is the min or max of the remaining keys. Order B: 53 (max), 8 (min), 51 (max), 13 (min), 22, 49, 47, 38, 41, 46 each keeps the stick shape. (Checked by simulation: A, C, D each create a node with two children.)
+
+\answer{Q\ref{q:fmc38}}{D}
+A pointer-based tree always uses $\Theta(n)$ memory regardless of shape, so best case equals worst case. A: the inorder successor of the root is the leftmost node of the right subtree and has no left child. B: arrays are most efficient for \emph{complete} trees, not small ones. C: both have $\Theta(n)$ worst-case insertion.
+
+\answer{Q\ref{q:fmc39}}{E}
+Predecessor of G is the rightmost node in G's left subtree: E $\to$ F (F has no right child) so F. Successor is the leftmost node of G's right subtree: H has no left child, so H.
+
+\answer{Q\ref{q:fmc40}}{A}
+Siblings share a parent: B's parent is E and I's parent is H, so they are not siblings. B, C and D are true.
+
+\answer{Q\ref{q:fmc41}}{D}
+With leaves at height 1: D=1, C=2, A=1, B=3, F=1, E=4; K=L=1, J=2, I=3, H=4, G=5. Only $h(\mathrm{I}) = h(\mathrm{B}) = 3$ holds.
+
+\answer{Q\ref{q:fmc42}}{D}
+Left subtree of G: A, D, C, B, F, E. Right subtree: K, L, J, I, H. Then root G.
+
+\answer{Q\ref{q:fmc43}}{B}
+Null and leaf nodes contribute 0; every other node (i.e., every node with at least one child) adds 1. That counts internal nodes.
+
+\answer{Q\ref{q:fmc44}}{D}
+Root 12 (first in preorder). Left inorder \{6, 18, 9\}: root 6, right child 9, whose left child is 18. Right inorder \{13, 15, 11\}: root 15 with children 13 and 11. Postorder: 18, 9, 6, 13, 11, 15, 12.
+
+\answer{Q\ref{q:fmc45}}{C}
+Root 16 (last in postorder). Left inorder \{22, 14, 23, 43, 18\} with postorder 14, 22, 43, 18, 23 $\Rightarrow$ root 23, left subtree 22$\to$(right)14, right subtree 18$\to$(left)43. Right inorder \{12, 35, 27\} with postorder 12, 35, 27 $\Rightarrow$ 27$\to$(left)35$\to$(left)12. Preorder: 16, 23, 22, 14, 18, 43, 27, 12, 35. (Verified by reconstruction.)
+
+\answer{Q\ref{q:fmc46}}{A}
+Preorder + postorder cannot distinguish a left child from a right child when a node has only one child (e.g., root A with single child B gives preorder A,B and postorder B,A either way). You need the inorder traversal as well.
+
+\answer{Q\ref{q:fmc47}}{B}
+A tree with $V$ vertices has $V-1$ edges, which is about as sparse as a connected graph can be ($|E| \ll |V|^2$).
+
+\answer{Q\ref{q:fmc48}}{B}
+Predecessor of 63: rightmost node of the left subtree; 24 has no right child, so $a=24$. Successor: leftmost node of the right subtree; 11 $\to$ 38, which has no left child, so $b=38$. $24+38 = 62$.
+
+\answer{Q\ref{q:fmc49}}{A}
+Preorder: 63, 24, 97, 45, 19, 77, 80, 27, 85, 20, 42, 11, 38, 46, 72, 35, \textbf{14}, \dots $\Rightarrow v=14$.
+Inorder: 97, 77, 19, 45, 85, 27, 20, 80, 42, 24, 63, 38, 46, 11, 72, 14, \textbf{31}, \dots $\Rightarrow w=31$.
+Postorder: 77, 19, \textbf{85}, 20, 27, 42, 80, 45, 97, 24, 46, 38, \textbf{31}, \dots $\Rightarrow x=85$, $y=31$.
+Level-order: 63, 24, 11, 97, 38, 72, 45, 46, 35, 19, 80, 14, 77, 27, \textbf{42}, \dots $\Rightarrow z=42$.
+Sum $= 14+31+85+31+42 = 203$. (Verified by computing all four traversals.)
+
+\answer{Q\ref{q:fmc50}}{D}
+Level-order visits nodes depth by depth using a queue, which is breadth-first search. Pre/in/post-order are depth-first.
+
+\answer{Q\ref{q:fmc51}}{C}
+The root is 16 (last in postorder), min is 11, max is 24. Left subtree keys lie in $[11,15]$ (at most 5 keys), right subtree keys in $[17,24]$, and both sides must have equal size, so at most 5 each. Maximize: left $= 11+12+13+14+15 = 65$, right $= 20+21+22+23+24 = 110$, plus root 16: $191$.
+
+\answer{Q\ref{q:fmc52}}{B}
+Counterexample: root 1 with right child 2 has postorder 2, 1, so the first element is not the minimum. (The first postorder element is the first \emph{leaf} reached going left-first, not necessarily the minimum.)
+
+\answer{Q\ref{q:fmc53}}{B}
+In a right-facing stick, inorder is root-to-bottom and postorder is bottom-to-root, which are reverses. For a left stick inorder equals postorder. For a right stick preorder equals inorder (so C is false) and preorder is the reverse of postorder (so D is false).
+
+\answer{Q\ref{q:fmc54}}{B}
+The root has balance factor 0, but node 3 has left height 2 and right height 0 (balance $+2$), as does node 5 ($-2$). AVL balance must hold at \emph{every} node.
+
+\answer{Q\ref{q:fmc55}}{E}
+A and B fail because a double rotation may be needed (and the direction depends on the case, not just the sign). C fails because the balance factor is $h_{\text{left}} - h_{\text{right}}$, so a right-heavy node has a \emph{negative} balance factor.
+
+\answer{Q\ref{q:fmc56}}{C}
+$n$ insertions at $\Theta(\log n)$ each, then an $\Theta(n)$ inorder traversal: $\Theta(n\log n)$.
+
+\answer{Q\ref{q:fmc57}}{B}
+Search is $\Theta(\log N)$ with $N = n^4 3^n$: $\log N = 4\log n + n\log 3 = \Theta(n)$.
+
+\answer{Q\ref{q:fmc58}}{E}
+An AVL insertion needs at most one single or double rotation to restore balance. A ``triple rotation'' never happens, whatever the tree size.
+
+\answer{Q\ref{q:fmc59}}{A}
+33 becomes the right child of 32. Node 29 now has balance $2-4=-2$ while its right child 34 is left-heavy ($+1$), which is the right-left case. Rotate right at 34 (31 moves up), then left at 29: 31 becomes the root with left subtree 29(24(22, 28), 30) and right subtree 34(32(--, 33), 40(--, 45)). (Verified with an AVL simulation.)
+
+\answer{Q\ref{q:fmc60}}{C}
+23, 26, 24 $\to$ RL rotation, giving 24(23, 26); add 25, 29, 11; inserting 13 causes an LR rotation at 23, giving 13(11, 23); 9 then 8 causes a right rotation at 11, giving 9(8, 11); 16; inserting 17 causes an LR rotation at 23, giving 17(16, 23). Final tree: 24(13(9(8,11), 17(16,23)), 26(25,29)). Level-order: 24, 13, 26, 9, 17, 25, 29, 8, 11, 16, 23. (Verified by simulation.)
+
+\answer{Q\ref{q:fmc61}}{A}
+Successor 61 replaces 57 and is removed from under 83. Root 61 then has left height 3 and right height 1 (balance $+2$), and its left child 32 has balance 0, so a single right rotation makes 32 the root: 32(19(10), 61(47(45, 54), 83)). Level-order: 32, 19, 61, 10, 47, 83, 45, 54.
+
+\answer{Q\ref{q:fmc62}}{B}
+Predecessor 54 replaces 57 (removed from under 47). Tree: 54(32(19(10), 47(45)), 83(61)), which is still balanced (heights 3 vs.\ 2). Postorder: 10, 19, 45, 47, 32, 61, 83, 54.
+
+\answer{Q\ref{q:fmc63}}{B}
+Max nodes at height 5 is a perfect tree: $2^5-1 = 31$. Min nodes $N(h) = N(h-1)+N(h-2)+1$: $1,2,4,7,12$, so $b=12$. $31-12 = 19$.
+
+\answer{Q\ref{q:fmc64}}{D}
+Bottom-up: C (balance $+1$) is fine. B has balance $-2$ with right child C left-heavy, so do an RL double rotation, giving D(B, C). Now A has balance $+2$ with left child D balanced, so a single right rotation makes \textbf{D} the root: D(B, A(C, --)).
+
+\answer{Q\ref{q:fmc65}}{B}
+Root D has left subtree B (height 1) and right subtree A(C) (height 2): balance $= 1 - 2 = -1$.
+
+\answer{Q\ref{q:fmc66}}{B}
+Rebuild the BST from the postorder: 26(14(11(8), 21), 34(28(--, 30), 37(35))). Inserting 9 (right of 8) unbalances 11 (LR case), giving 9(8, 11). Inserting 29 (left of 30) unbalances 28 (RL case), giving 29(28, 30). Preorder: 26, 14, 9, 8, 11, 21, 34, 29, 28, 30, 37, 35.
+% Midterm Written Practice -- trees (answers)
+
+\answer{Q\ref{q:mwrW18}}{see code}
+The desired order is level order, so do a BFS with a queue, pushing \texttt{nullptr} children too. After popping a node and pushing its children, the node's successor in level order is whatever is now at the front of the queue, so set \texttt{right = q.front()} and \texttt{left = nullptr}. $O(n)$ time, $O(n)$ queue space. (This relies on the heap being a \emph{complete} tree: in a non-complete tree a queued \texttt{nullptr} could end the list early.)
+\begin{lstlisting}
+void linearize(Node *binary_heap) {
+  queue<Node *> q;
+  q.push(binary_heap);
+  while (!q.empty()) {
+    Node *temp = q.front();
+    q.pop();
+    if (temp) {
+      q.push(temp->left);
+      q.push(temp->right);
+      temp->left = nullptr;
+      temp->right = q.front();
+    }
+  }
+}
+\end{lstlisting}
+% Final Exam Additional Practice -- Written Answers (trees)
+\answer{Q\ref{q:fwr121}}{see code}
+The sparsest AVL tree of height $h$ is a root plus a sparsest subtree of height $h-1$ and a sparsest subtree of height $h-2$,
+so $N(h) = 1 + N(h-1) + N(h-2)$ with $N(0)=0$, $N(1)=1$ (giving $1, 2, 4, 7, 12, 20, \dots$). Filling the table bottom-up is $O(h)$ time and space.
+\begin{lstlisting}
+int min_nodes_in_AVL(int h) {
+  vector<int> memo(h + 1);
+  memo[0] = 0;
+  memo[1] = 1;
+  for (int i = 2; i < h + 1; ++i) {
+    memo[i] = 1 + memo[i - 1] + memo[i - 2];
+  }
+  return memo[h];
+}
+\end{lstlisting}
+\emph{Note:} if $h = 0$ (empty tree) the source code writes \texttt{memo[1]} out of bounds; adding
+\texttt{if (h <= 1) return h;} at the top makes it safe. For all $h \ge 1$ the code is correct.
+
+\answer{Q\ref{q:fwr125}}{see code}
+Post-order recursion: trim both subtrees first, then if the root is below \texttt{min\_val} its whole left subtree is
+also out of range (and already deleted), so it is replaced by its trimmed right subtree; symmetrically for a root above
+\texttt{max\_val}. Each node is visited once: $O(n)$ time, $O(h)$ recursion stack ($O(n)$ worst case).
+\begin{lstlisting}
+Node * trim_BST(Node *root, int min_val, int max_val) {
+  if (!root) {
+    return root;
+  }
+  root->left = trim_BST(root->left, min_val, max_val);
+  root->right = trim_BST(root->right, min_val, max_val);
+  if (root->val < min_val) {
+    Node *right_child = root->right;
+    delete root;
+    return right_child;
+  }
+  if (root->val > max_val) {
+    Node *left_child = root->left;
+    delete root;
+    return left_child;
+  }
+  return root;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwr132}}{see code}
+DFS visiting the right child before the left: the first node reached at each depth is the rightmost one, so it is
+recorded exactly when \texttt{rhs\_view.size() == level}. $O(n)$ time, $O(h)$ stack. (A level-order BFS that records the last node of each level also works.)
+\begin{lstlisting}
+vector<int> right_side_view(Node *root) {
+  vector<int> rhs_view;
+  traverse(root, rhs_view, 0);
+  return rhs_view;
+}
+
+void traverse(Node *root, vector<int> &rhs_view, int level) {
+  if (!root) return;
+  if (rhs_view.size() == level) {
+    rhs_view.push_back(root->val);
+  }
+  traverse(root->right, rhs_view, level + 1);
+  traverse(root->left, rhs_view, level + 1);
+}
+\end{lstlisting}
+Alternative (BFS by levels):
+\begin{lstlisting}
+vector<int> right_side_view(Node *root) {
+  if (!root) return {};
+  queue<Node *> bfs;
+  vector<int> result;
+  bfs.push(root);
+  while (!bfs.empty()) {
+    size_t level_size = bfs.size();
+    Node *current = nullptr;
+    for (size_t i = 0; i < level_size; ++i) {
+      current = bfs.front();
+      bfs.pop();
+      if (current->left) {
+        bfs.push(current->left);
+      }
+      if (current->right) {
+        bfs.push(current->right);
+      }
+    }
+    result.push_back(current->val);
+  }
+  return result;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwr136}}{see code}
+Compute every subtree sum in one post-order pass and count them in a hash map. Cutting the edge above a subtree with sum
+$S/2$ (where $S$ is the total) splits the tree evenly; when $S = 0$ the root's own sum is also 0, so we need a
+\emph{second} subtree with sum 0. $O(n)$ average time and space.
+\begin{lstlisting}
+bool equal_sum_subtree(Node *root) {
+  unordered_map<int, int> sum_freqs;
+  int sum = calc_sum(root, sum_freqs);
+  if (sum == 0) {
+    return sum_freqs[0] > 1;
+  }
+  return sum % 2 == 0 && sum_freqs[sum / 2] > 0;
+}
+
+int calc_sum(Node *root, unordered_map<int, int> &sum_freqs) {
+  if (!root) return 0;
+  int sum = root->val + calc_sum(root->left, sum_freqs)
+                      + calc_sum(root->right, sum_freqs);
+  ++sum_freqs[sum];
+  return sum;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwrF16Q26}}{see code}
+Standard iterative BST search: go left if the target is smaller, right if larger. $O(\log n)$ average time
+(the height of the tree) and $O(1)$ auxiliary space.
+\begin{lstlisting}
+bool exists(Node *node, int val) {
+  while (node != nullptr) {
+    if (val == node->val) return true;
+    if (val < node->val) node = node->left;
+    else node = node->right;
+  }
+  return false;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwrW20Q26}}{see code}
+A BFS records the nodes in level order (so index $\to$ node is a vector lookup); a post-order DFS returns
+(sum, size) of each subtree and stores each node's average in a hash map. Each query is then $O(1)$, for $O(n + q)$ total.
+\begin{lstlisting}
+vector<double> query_descendant_averages(Node *root, const vector<int> &indices) {
+  vector<Node *> level_position;
+  unordered_map<Node *, double> avgs;
+  queue<Node *> bfs;
+  bfs.push(root);
+  while (!bfs.empty()) {
+    Node *next = bfs.front();
+    bfs.pop();
+    level_position.push_back(next);
+    for (Node *child : next->children)
+      bfs.push(child);
+  }
+  calc_averages(root, avgs);
+  vector<double> result;
+  for (int index : indices)
+    result.push_back(avgs[level_position[index]]);
+  return result;
+}
+
+pair<double, int> calc_averages(Node *current,
+                                unordered_map<Node *, double> &avgs) {
+  double current_sum = current->val;
+  int size = 1;
+  for (Node *child : current->children) {
+    pair<double, int> res = calc_averages(child, avgs);
+    current_sum += res.first;
+    size += res.second;
+  }
+  avgs[current] = current_sum / size;
+  return { current_sum, size };
+}
+\end{lstlisting}
+Alternative (process the level-order vector in reverse so children are finished before parents):
+\begin{lstlisting}
+vector<double> query_descendant_averages(Node *root, const vector<int> &indices) {
+  vector<Node *> level_position;
+  queue<Node *> bfs;
+  bfs.push(root);
+  while (!bfs.empty()) {
+    Node *next = bfs.front();
+    bfs.pop();
+    level_position.push_back(next);
+    for (Node *child : next->children)
+      bfs.push(child);
+  }
+  unordered_map<Node *, pair<double, int>> subtrees;
+  for (auto it = level_position.rbegin(); it != level_position.rend(); ++it) {
+    Node *current_node = *it;
+    subtrees[current_node] = { current_node->val, 1 };
+    for (Node *child : current_node->children) {
+      subtrees[current_node].first += subtrees[child].first;
+      subtrees[current_node].second += subtrees[child].second;
+    }
+  }
+  vector<double> result;
+  for (int index : indices) {
+    auto [sum, size] = subtrees[level_position[index]];
+    result.push_back(sum / size);
+  }
+  return result;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwrW20Q27}}{see code}
+Greedy post-order traversal. Each call returns a signed value to its parent: a negative value $-d$ means
+``the deepest still-uncovered node below is $d$ edges from the parent'', and a positive value means ``a selected node
+below still has coverage to spare'' (its magnitude shrinks by one per edge climbed).
+A node is selected only when an uncovered node is exactly $k$ away (so delaying further would leave it uncovered);
+if the root is still uncovered at the end, it is selected too. $O(n)$ time, $O(h)$ stack.
+\begin{lstlisting}
+unsigned int k_away(Node *root, int k) {
+  unsigned int total = 0;
+  if (traverse(root, k, total) < 0 && k != 0 && root) {
+    root->selected = true;
+    return total + 1;
+  }
+  return total;
+}
+
+int traverse(Node *root, int k, unsigned int &total) {
+  if (!root) return 0;
+  int left = traverse(root->left, k, total);
+  int right = traverse(root->right, k, total);
+  if (left == -k || right == -k) {
+    ++total;
+    root->selected = true;
+    return k;
+  }
+  if (left + right > 0) {
+    return max(left, right) - 1;
+  }
+  return min(left, right) - 1;
+}
+\end{lstlisting}
+Alternative (same idea with the sign convention flipped):
+\begin{lstlisting}
+unsigned int k_away(Node *root, int k) {
+  unsigned int count = 0;
+  int root_val = helper(root, k, count);
+  if (root_val > 0) {
+    root->selected = true;
+    ++count;
+  }
+  return count;
+}
+
+int helper(Node *root, const int k, unsigned int &count) {
+  if (!root) return 0;
+  int left = helper(root->left, k, count);
+  int right = helper(root->right, k, count);
+  int result = 0;
+  if (right + left <= -1) {
+    result = min(left, right) + 1;
+  }
+  else {
+    result = max(left, right) + 1;
+  }
+  if (result == k + 1) {
+    root->selected = true;
+    ++count;
+    return -k;
+  }
+  return result;
+}
+\end{lstlisting}
+
+\subsection*{Strings and Sequences}
+% Answers -- Additional MC Problems, Strings (source has no answer key; all derived)
+\answer{Q\ref{q:amc13}}{C}
+(answer derived, not given in source) A comparison sort needs $\Theta(n\log n)$ string comparisons in the worst case, and each comparison costs up to $\Theta(m)$ (equal-length strings sharing long prefixes), for $\Theta(mn\log n)$ in total. (A radix sort can reach $\Theta(mn)$, but that is not an option.)
+
+\answer{Q\ref{q:amc14}}{E}
+(answer derived, not given in source) Brute force tries each of the $h-n+1$ alignments. On average a mismatch is found after $O(1)$ characters, so the cost is $\Theta(h)$. In the worst case (e.g.\ pattern \texttt{aa\ldots ab}, text \texttt{aa\ldots a}) every alignment compares about $n$ characters, giving $\Theta(nh)$. Simulated: $n{=}10, h{=}1000$ gives 9910 comparisons worst case vs.\ $\approx 1100$ on random text.
+% Midterm Written Practice -- strings & sequences, two pointers, binary search (answers)
+
+\answer{Q\ref{q:mwr2}}{see code}
+Because the list is sorted, duplicates are adjacent: walk the list and, whenever the next node has the same value as the current one, unlink and delete it; otherwise advance. $O(n)$ time, $O(1)$ space.
+\begin{lstlisting}
+Node * remove_duplicates(Node *head) {
+  Node *curr = head;
+  while (curr && curr->next) {
+    if (curr->val == curr->next->val) {
+      Node *victim = curr->next;
+      curr->next = curr->next->next;
+      delete victim;
+    }
+    else {
+      curr = curr->next;
+    }
+  }
+  return head;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr6}}{see code}
+Binary search on pair alignment: before the single element, each pair starts at an even index (\texttt{vec[even] == vec[even+1]}); after it, pairs start at odd indices. If \texttt{mid} is still ``aligned'' the single element is to the right, otherwise it is at \texttt{mid} or to the left. $O(\log n)$ time, $O(1)$ space.
+\emph{Note:} the source code refers to an undeclared \texttt{nums}; it is renamed to \texttt{vec} here.
+\begin{lstlisting}
+int find_single_element(vector<int> &vec) {
+  int left = 0;
+  int right = vec.size() - 1;
+  while (left < right) {
+    int mid = (left + right) / 2;
+    if ((mid % 2 == 0 && vec[mid] == vec[mid + 1]) ||
+        (mid % 2 == 1 && vec[mid] == vec[mid - 1])) {
+      left = mid + 1;
+    }
+    else {
+      right = mid;
+    }
+  }
+  return vec[left];
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr8}}{see code}
+Two pointers: a write index trails the read index, copying each non-zero element forward (preserving order); afterwards fill the remaining slots with 0. $O(n)$ time, $O(1)$ space.
+\begin{lstlisting}
+void shift_zeros(vector<int> &vec) {
+  size_t shifted_index = 0;
+  for (size_t index = 0; index < vec.size(); ++index) {
+    if (vec[index] != 0) {
+      vec[shifted_index++] = vec[index];
+    }
+  }
+  for (; shifted_index < vec.size(); ++shifted_index) {
+    vec[shifted_index] = 0;
+  }
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr9}}{see code}
+Fill the answer from right to left. For day \texttt{i}, start at \texttt{j = i+1}; while \texttt{temps[j]} is not warmer, jump ahead using the already-computed answer (\texttt{j += res[j]}), since nothing between \texttt{j} and \texttt{j + res[j]} can be warmer than \texttt{temps[j]}; if \texttt{res[j] == 0} there is no warmer day. The output vector doubles as the ``next warmer'' links, so only $O(1)$ extra space is used; total time is $O(n)$ amortized.
+\begin{lstlisting}
+vector<int> warmer_temperatures(vector<int> &temps) {
+  vector<int> res(temps.size());
+  for (int i = int(temps.size()) - 1; i >= 0; --i) {
+    int j = i + 1;
+    while (j < temps.size() && temps[j] <= temps[i]) {
+      if (res[j] > 0)
+        j = res[j] + j;
+      else
+        j = temps.size();
+    }
+    if (j < temps.size())
+      res[i] = j - i;
+  }
+  return res;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr10}}{see code}
+Staircase search from the top-right corner: if the value is too big, the whole column below is too big, so move left; if too small, the whole row to the left is too small, so move down. Each step discards a row or a column: $O(m+n)$ time, $O(1)$ space.
+\begin{lstlisting}
+bool matrix_search(vector<vector<int>> &matrix, int target) {
+  int numRows = matrix.size();
+  if (numRows == 0)
+    return false;
+  int numCols = matrix[0].size();
+  int currRow = 0;
+  int currCol = numCols - 1;
+  while (currRow < numRows && currCol >= 0) {
+    if (matrix[currRow][currCol] == target)
+      return true;
+    else if (matrix[currRow][currCol] > target)
+      --currCol;
+    else
+      ++currRow;
+  }
+  return false;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr11}}{see code}
+Binary search comparing \texttt{vec[mid]} with \texttt{vec[right]}: if \texttt{vec[mid] > vec[right]}, the rotation point (minimum) is strictly right of \texttt{mid}; otherwise \texttt{mid..right} is sorted and the minimum is at or left of \texttt{mid}. $O(\log n)$ time, $O(1)$ space.
+\emph{Note:} the source writes \texttt{start = mid + 1}, but no variable \texttt{start} exists; it should be \texttt{left = mid + 1} (fixed below).
+\begin{lstlisting}
+int find_rotated_minimum(vector<int> &vec) {
+  int left = 0;
+  int right = vec.size() - 1;
+  while (left < right) {
+    int mid = left + (right - left) / 2;
+    if (vec[mid] > vec[right]) {
+      left = mid + 1;
+    }
+    else {
+      right = mid;
+    }
+  }
+  return vec[left];
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr12}}{see code}
+Sort, then use two pointers from both ends: record the best $|$sum$-k|$ seen; if the sum is too large move \texttt{right} left, otherwise move \texttt{left} right. Since the vector is sorted, \texttt{vec[left] <= vec[right]}, so the smaller element comes first. $O(n\log n)$ time (sort dominates), $O(\log n)$ space for the sort.
+\begin{lstlisting}
+pair<int, int> closest_sum_to_k(vector<int> &vec, int k) {
+  pair<int, int> idx;
+  int left = 0, right = vec.size() - 1, best = INT_MAX;
+  sort(vec.begin(), vec.end());
+  while (left < right) {
+    int curr = abs(vec[left] + vec[right] - k);
+    if (curr < best) {
+      idx.first = left;
+      idx.second = right;
+      best = curr;
+    }
+    if (vec[left] + vec[right] > k) {
+      --right;
+    }
+    else {
+      ++left;
+    }
+  }
+  return { vec[idx.first], vec[idx.second] };
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwr14}}{see code}
+Scan once with two counters: \texttt{right} counts currently unmatched \texttt{'('} (each needs a \texttt{')'} added), and \texttt{left} counts \texttt{')'} that had nothing to match (each needs a \texttt{'('} added). The answer is their sum. $O(n)$ time, $O(1)$ space.
+\begin{lstlisting}
+int min_add_to_make_string_valid(string str) {
+  int left = 0, right = 0;
+  for (char c : str) {
+    if (c == '(') {
+      ++right;
+    }
+    else if (right > 0) {
+      --right;
+    }
+    else {
+      ++left;
+    }
+  }
+  return left + right;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrS1}}{see code}
+Copy the first element, then walk the range remembering the previous position; copy an element only when it differs from its predecessor. Exactly \texttt{last - first - 1} comparisons, linear time.
+\begin{lstlisting}
+template <class ForwardIterator, class OutputIterator>
+OutputIterator unique_copy(ForwardIterator first, ForwardIterator last,
+                           OutputIterator result) {
+  if (first == last)
+    return result;
+
+  *result++ = *first; // establish a starting point
+  ForwardIterator prev = first++;
+
+  while (first != last) {
+    if (!(*first == *prev)) // *first != *prev
+      *result++ = *first;
+    prev = first++;
+  } // while
+  return result;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrS3}}{see code}
+Single pass keeping iterators to the current min and max. Use strict \texttt{comp(*first, *min)} so ties keep the \emph{first} minimum, and \texttt{!comp(*first, *max)} (i.e.\ $\ge$) so ties move to the \emph{last} maximum. Linear time.
+\begin{lstlisting}
+template <class ForwardIterator, class Compare>
+pair<ForwardIterator, ForwardIterator> minmax_element(ForwardIterator first,
+                                       ForwardIterator last, Compare comp) {
+  ForwardIterator min = first, max = first;
+  for (; first != last; ++first) {
+    if (comp(*first, *min)) {
+      min = first;
+    }
+    if (!comp(*first, *max)) {
+      max = first;
+    }
+  }
+  return {min, max};
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrF18}}{see code}
+Left-to-right, track the running max; the last index whose value is below the running max must be inside the section (right end). Right-to-left, track the running min; the last index (smallest) whose value is above the running min is the left end. Two linear passes, $O(1)$ space.
+\begin{lstlisting}
+void find_subarray(const vector<int> &v) {
+  int left_idx = -1, right_idx = -1;
+  int max_so_far = INT_MIN, min_so_far = INT_MAX;
+  for (int i = 0; i < v.size(); i++) {
+    if (max_so_far < v[i])
+      max_so_far = v[i];
+    if (v[i] < max_so_far)
+      right_idx = i;
+  } // for
+  for (int i = (v.size()-1); i >= 0; i--) {
+    if (min_so_far > v[i])
+      min_so_far = v[i];
+    if (v[i] > min_so_far)
+      left_idx = i;
+  } // for
+  cout << "Sort from index " << left_idx << " to index " << right_idx << endl;
+} // find_subarray()
+\end{lstlisting}
+
+\answer{Q\ref{q:mwrS20}}{see code}
+Invert the entire vector (which reverses the order of the chunks but also reverses each chunk internally), then invert each separator-delimited chunk again to restore its internal order. Every element is touched a constant number of times: $O(n)$ time, $O(1)$ space.
+\begin{lstlisting}
+void invert_parts(vector<int> &vec, int separator) {
+  invert(vec.begin(), vec.end());
+  auto prev = vec.begin();
+  for (auto curr = vec.begin(); curr != vec.end(); ++curr) {
+    if (*curr == separator) {
+      invert(prev, curr);
+      prev = curr + 1;
+    }
+  }
+  invert(prev, vec.end());
+}
+\end{lstlisting}
+% Final Exam Additional Practice -- Written Answers (strings)
+\answer{Q\ref{q:fwr135}}{see code}
+Count each letter's frequency, then for each letter try to claim its count in a hash set of used counts; while the
+count is already taken, delete one more occurrence (decrement and add one to the answer) until a free count or 0 is
+reached. Counting is $O(n)$ and the total number of decrements is at most $n$, so $O(n)$ overall.
+\begin{lstlisting}
+int min_deletions_for_unique_count(string s) {
+  vector<int> freq(26);
+  unordered_set<int> used;
+  int result = 0;
+  for (char c : s) {
+    ++freq[c - 'a'];
+  }
+  for (int i = 0; i < 26; ++i) {
+    int count = freq[i];
+    while (count > 0 && !used.insert(count--).second) {
+      ++result;
+    }
+  }
+  return result;
+}
+\end{lstlisting}
+
+\answer{Q\ref{q:fwrS20Q26}}{see code}
+Normalize each string by rotating it so that its first character becomes \texttt{'a'}; two strings are rotationally
+equivalent exactly when their normalized forms are equal. Group strings by normalized key in an
+\texttt{unordered\_map<string, vector<string>>} and return the largest group. $O(MN)$ time and space.
+\begin{lstlisting}
+vector<string> roteq_subset(const vector<string> &strs) {
+  unordered_map<string, vector<string>> subsets;
+  for (const string &str: strs) {
+    string key = str;
+    int k = str.empty() ? 0 : 'a' - str[0];
+    transform(begin(key), end(key), begin(key), [k](char c) {
+      return 'a' + (c - 'a' + k + 26) % 26;
+    });
+    subsets[key].push_back(str);
+  }
+  auto it = max_element(begin(subsets), end(subsets), [](auto &a, auto &b) {
+    return a.second.size() < b.second.size();
+  });
+  return it->second;
+}
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,456 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+
+\definecolor{pastc}{HTML}{1F5FA8}
+\definecolor{newc}{HTML}{B5521B}
+\definecolor{codebg}{HTML}{F6F6F6}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, showstringspaces=false, backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em}
+
+\newcounter{qnum}
+\newcounter{anum}
+\newcommand{\pasttag}{\colorbox{pastc}{\textcolor{white}{\footnotesize\textbf{PAST EXAM}}}}
+\newcommand{\newtag}{\colorbox{newc}{\textcolor{white}{\footnotesize\textbf{NEW}}}}
+% \question{title}{tag}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\stepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \answer{title}{letter}
+\newcommand{\answer}[2]{\par\needspace{5\baselineskip}\medskip\stepcounter{anum}%
+  \noindent\textbf{\theanum.\ #1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Quicksort Practice Midterm}}\\[3pt]
+Chapter 14: Sorting Algorithms (Quicksort only)
+\end{center}
+
+\noindent Select only ONE answer per multiple-choice question. When asked about memory complexity, consider all
+possible sources (stack and heap). ``Partitioning as described in lecture'' means the chapter's \texttt{partition()}:
+the last element of the range is the pivot, \texttt{L} scans right while \texttt{vec[L] < pivot}, \texttt{R} scans
+left while \texttt{vec[R-1] >= pivot}, out-of-place pairs are swapped, and finally \texttt{vec[L]} is swapped with the pivot.
+Questions tagged \pasttag\ are copied word for word from the Fall 2026 Exam 2 practice exam; questions tagged \newtag\
+follow the same patterns. Answers begin on the page after the last question.
+
+\section*{Part I --- Past Midterm Questions}
+
+\question{Quicksort}{\pasttag}
+Suppose we run quicksort on the following list $[\,4, 12, 9, 1, 2, 5, 3, 8, 7\,]$. We choose the last element, 7,
+as the pivot. After partitioning as described in lecture (but BEFORE we run the recursive function calls)
+what is the resulting list?
+\begin{choices}
+  \item $[\,4, 3, 5, 1, 2, 7, 12, 9, 8\,]$
+  \item $[\,4, 3, 5, 1, 2, 9, 12, 8, 7\,]$
+  \item $[\,4, 3, 1, 5, 2, 7, 12, 8, 9\,]$
+  \item $[\,4, 3, 5, 1, 2, 7, 12, 8, 9\,]$
+\end{choices}
+
+\question{Sorting Linked Lists}{\pasttag}
+If you modified a sorting algorithm to sort a linked list, which one of the following sorts would have its
+average-case complexity get worse?
+\begin{choices}
+  \item Insertion sort
+  \item Mergesort
+  \item Quicksort
+  \item Bubble sort
+  \item All of them would keep their same average-case complexity
+\end{choices}
+
+\section*{Part II --- New Questions}
+
+% ---------------- Quicksort Q1: partition trace with duplicates ----------------
+\question{Quicksort Partition with Duplicates}{\newtag}
+Suppose we run quicksort on the list $[\,6, 13, 2, 9, 6, 15, 4, 1, 10, 6\,]$. We choose the last
+element, $6$, as the pivot. Note that the value $6$ also appears at indices $0$ and $4$. After
+partitioning as described in lecture (but BEFORE we run the recursive function calls), what is the
+resulting list?
+\begin{choices}
+  \item $[\,2, 4, 1, 6, 6, 15, 13, 6, 10, 9\,]$
+  \item $[\,1, 4, 2, 6, 6, 15, 13, 6, 10, 9\,]$
+  \item $[\,6, 1, 2, 4, 6, 6, 9, 13, 10, 15\,]$
+  \item $[\,1, 4, 2, 9, 6, 15, 13, 6, 10, 6\,]$
+  \item $[\,2, 4, 1, 6, 6, 13, 9, 6, 15, 10\,]$
+\end{choices}
+
+% ---------------- Quicksort Q2: partition + complete left recursive call ----------------
+\question{Quicksort After the Left Recursive Call}{\newtag}
+Suppose we run \texttt{quicksort(vec, 0, 10)} as written in lecture (pivot = last element of the
+range, partitioning as described in lecture) on
+\[
+  \texttt{vec} = [\,17, 12, 8, 1, 7, 13, 4, 10, 6, 11\,].
+\]
+What does \texttt{vec} look like after the top-level call to \texttt{partition()} has finished AND
+the first recursive call \texttt{quicksort(vec, left, pivot)} has completely returned, but BEFORE the
+second recursive call \texttt{quicksort(vec, pivot + 1, right)} begins?
+\begin{choices}
+  \item $[\,1, 4, 8, 6, 7, 10, 11, 12, 17, 13\,]$
+  \item $[\,1, 4, 6, 7, 8, 10, 11, 17, 12, 13\,]$
+  \item $[\,1, 4, 6, 7, 8, 10, 11, 12, 17, 13\,]$
+  \item $[\,6, 10, 8, 1, 7, 4, 11, 12, 13, 17\,]$
+  \item $[\,1, 4, 6, 7, 8, 10, 11, 12, 13, 17\,]$
+\end{choices}
+
+% ---------------- Quicksort Q3: counting swaps ----------------
+\question{Counting Swaps in a Partition}{\newtag}
+Suppose we call the lecture's \texttt{partition()} once on the entire list
+\[
+  [\,20, 7, 15, 5, 17, 11, 3, 10, 4, 12\,]
+\]
+with the last element, $12$, as the pivot. How many times is \texttt{std::swap} called during this
+single partition? Count every call, INCLUDING the final swap that moves the pivot into place.
+\begin{choices}
+  \item $3$
+  \item $4$
+  \item $6$
+  \item $7$
+\end{choices}
+
+% ---------------- Quicksort Q4: median-of-three ----------------
+\question{Median-of-Three Pivot Selection}{\newtag}
+We run quicksort with median-of-three pivot selection on the list (indices start at $0$)
+\[
+  [\,10, 3, 17, 6, 14, 1, 12, 8, 5, 11, 19\,].
+\]
+The three sampled elements are the first (index $0$), middle (index $5$), and last (index $10$)
+elements. The median of these three is chosen as the pivot and swapped with the last element, and
+then the list is partitioned as described in lecture. What is the resulting list after this one
+partition (BEFORE any recursive calls)?
+\begin{choices}
+  \item $[\,10, 3, 17, 6, 14, 1, 12, 8, 5, 11, 19\,]$
+  \item $[\,3, 6, 1, 8, 5, 10, 12, 19, 14, 11, 17\,]$
+  \item $[\,5, 3, 8, 6, 1, 14, 12, 17, 19, 11, 10\,]$
+  \item $[\,5, 3, 8, 6, 1, 10, 12, 17, 19, 11, 14\,]$
+  \item $[\,3, 6, 1, 8, 5, 10, 19, 17, 14, 12, 11\,]$
+\end{choices}
+
+% ---------------- Quicksort Q5: which could have been the pivot ----------------
+\question{Identifying the Pivot}{\newtag}
+The list below is the result of running the lecture's \texttt{partition()} exactly once on some
+10-element list (the pivot was the last element of the original list). Indices start at $0$.
+\[
+  [\,3, 1, 5, 4, 8, 7, 9, 12, 9, 11\,]
+\]
+Which of the following could have been the pivot of this partition?
+\begin{choices}
+  \item The $8$ at index $4$
+  \item The $9$ at index $6$
+  \item The $9$ at index $8$
+  \item The $11$ at index $9$
+  \item None of the elements could have been the pivot
+\end{choices}
+
+
+\question{Quicksort Properties}{\newtag}
+Which of the following statements about quicksort is TRUE?
+\begin{choices}
+  \item Quicksort is stable as long as the pivot is always chosen as the last element of the subarray, since
+        partitioning only swaps elements that are on the wrong side of the pivot.
+  \item Quicksort is adaptive: if the input is already sorted, the lecture implementation (pivot = last element)
+        finishes in $\Theta(n)$ time.
+  \item If \texttt{std::nth\_element} is used at every step to find the exact median of the subarray in $\Theta(n)$
+        time, and that median is used as the pivot, the worst-case time complexity of quicksort on an array of distinct elements becomes
+        $\Theta(n \log n)$; however, this version usually runs slower in practice than simply using the last element.
+  \item Choosing the pivot as the median of three randomly selected elements guarantees a worst-case time
+        complexity of $\Theta(n \log n)$.
+  \item The best-case time complexity of quicksort is $\Theta(n)$, which occurs when the median is selected as the
+        pivot every time.
+\end{choices}
+
+\question{Quicksort Worst-Case Inputs}{\newtag}
+Consider the quicksort implementation from lecture, shown below. On which of the following inputs of size $n$
+does it run in $\Theta(n^2)$ time?
+\begin{lstlisting}
+int partition(std::vector<int> &vec, int left, int right) {
+  int pivot = --right;
+  while (true) {
+    while (vec[left] < vec[pivot]) ++left;
+    while (left < right && vec[right - 1] >= vec[pivot]) --right;
+    if (left >= right) break;
+    std::swap(vec[left], vec[right - 1]);
+  } // while
+  std::swap(vec[left], vec[pivot]);
+  return left;
+} // partition()
+
+void quicksort(std::vector<int> &vec, int left, int right) {
+  if (left + 1 >= right) return;
+  int pivot = partition(vec, left, right);
+  quicksort(vec, left, pivot);
+  quicksort(vec, pivot + 1, right);
+} // quicksort()
+\end{lstlisting}
+\begin{itemize}
+  \item[I.] The values $1, 2, 3, \ldots, n$ (sorted in ascending order)
+  \item[II.] The values $n, n-1, n-2, \ldots, 1$ (sorted in descending order)
+  \item[III.] $n$ copies of the same value (all elements equal)
+\end{itemize}
+\begin{choices}
+  \item I only
+  \item II only
+  \item I and II only
+  \item I, II, and III
+  \item None of them: quicksort's average-case time complexity is $\Theta(n \log n)$
+\end{choices}
+
+\question{Unbalanced Partitions}{\newtag}
+Suppose quicksort is run on an input where the pivots alternate between bad and mediocre choices: at every even
+recursion depth ($0, 2, 4, \ldots$) the pivot is the \emph{smallest} element of its subarray, and at every odd
+recursion depth the pivot produces a 9-to-1 split (90\% of the remaining elements on one side of the pivot and 10\% on
+the other). Ignoring rounding, which of the following best describes the running time and the height of the recursion
+tree (the number of levels on its longest root-to-leaf path)?
+\begin{choices}
+  \item $\Theta(n^2)$ time; about $n$ levels
+  \item $\Theta(n \log n)$ time; about $2\log_{10/9} n$ levels
+  \item $\Theta(n \log n)$ time; about $\log_{10/9} n$ levels
+  \item $\Theta(n \log n)$ time; about $2\log_{10} n$ levels
+  \item $\Theta(n)$ time; about $2\log_{10/9} n$ levels
+\end{choices}
+
+\question{Quicksort Memory Complexity}{\newtag}
+Version 1 is the lecture quicksort: partition, then recursively sort the left part, then recursively sort the right
+part. Version 2, shown below, uses the same \texttt{partition()} function but always recursively sorts the
+\emph{smaller} part first.
+\begin{lstlisting}
+void quicksort(std::vector<int> &vec, int left, int right) {
+  if (left + 1 >= right) return;
+  int pivot = partition(vec, left, right);
+  if (pivot - left < right - pivot) {
+    quicksort(vec, left, pivot);
+    quicksort(vec, pivot + 1, right);
+  } // if
+  else {
+    quicksort(vec, pivot + 1, right);
+    quicksort(vec, left, pivot);
+  } // else
+} // quicksort()
+\end{lstlisting}
+Assume the compiler performs tail-call optimization: a recursive call that is the last thing a function does reuses
+the current stack frame instead of creating a new one. What are the worst-case auxiliary space complexities of
+Version 1 and Version 2 when sorting $n$ elements?
+\begin{choices}
+  \item Version 1: $\Theta(1)$; Version 2: $\Theta(1)$
+  \item Version 1: $\Theta(\log n)$; Version 2: $\Theta(\log n)$
+  \item Version 1: $\Theta(n)$; Version 2: $\Theta(n)$
+  \item Version 1: $\Theta(n)$; Version 2: $\Theta(1)$
+  \item Version 1: $\Theta(n)$; Version 2: $\Theta(\log n)$
+\end{choices}
+
+\question{Programming: Space-Efficient Quicksort [8 Points]}{\newtag}
+In the worst case, the lecture version of quicksort can create a chain of $\Theta(n)$ recursive calls, which can
+overflow the stack on large inputs. Implement \texttt{quicksort()}, which sorts the elements of \texttt{vec} in the
+index range \texttt{[left, right)} in ascending order. The following function from lecture is already provided:
+\begin{lstlisting}[numbers=none]
+// Partitions vec[left, right) around the pivot vec[right - 1] and returns the
+// pivot's final index. Runs in Theta(right - left) time, O(1) auxiliary space.
+int partition(std::vector<int> &vec, int left, int right);
+\end{lstlisting}
+
+\textbf{Requirements:} Your solution must run in $\Theta(n \log n)$ time in the average case, and it may use only
+$O(\log n)$ auxiliary space in the \emph{worst} case (consider both stack and heap). You may assume the compiler
+performs tail-call optimization.
+
+\textbf{Implementation:} Use the back of this page as a working area, then rewrite neatly on the front. Limit: 12 lines
+of code (points deducted if longer). You may use \texttt{partition()} and \texttt{std::swap()}, but you may not call
+\texttt{std::sort()}, \texttt{std::nth\_element()}, or any other STL sorting or selection algorithm.
+\begin{lstlisting}[numbers=none]
+void quicksort(std::vector<int> &vec, int left, int right) {
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key}
+
+\answer{Quicksort (past)}{D}
+Pivot $=7$. \texttt{L} moves right while $v[L] < 7$; \texttt{R} moves left while $v[R-1] \ge 7$; swap; repeat.
+\begin{itemize}[nosep]
+  \item \texttt{L} stops at 12 (index 1), \texttt{R} skips 8 and stops at 3 $\Rightarrow$ $[\,4,3,9,1,2,5,12,8,7\,]$
+  \item \texttt{L} stops at 9 (index 2), \texttt{R} skips 12 and stops at 5 $\Rightarrow$ $[\,4,3,5,1,2,9,12,8,7\,]$
+  \item \texttt{L} skips 5, 1, 2 and stops at 9 (index 5); \texttt{R} meets \texttt{L}, so swap 9 with the pivot $\Rightarrow$ $[\,4,3,5,1,2,7,12,8,9\,]$
+\end{itemize}
+B forgets the final swap with the pivot. A and C get the right-hand side or the swap order wrong.
+
+\answer{Sorting Linked Lists (past)}{E}
+Insertion sort and bubble sort stay $\Theta(n^2)$ on average, and mergesort stays $\Theta(n\log n)$ (splitting a list
+takes $\Theta(n)$, the same as the merge it already pays for). Partitioning only needs a linear pass over the elements,
+and a linked list supports that just as well as an array (for example, take the first node as the pivot and move every
+node into a ``less'' list or a ``greater-or-equal'' list). Each partition is still $\Theta(n)$, so quicksort stays
+$\Theta(n\log n)$ on average. None of the four algorithms needs random access in a way that changes its average case.
+
+% ---------------- Quicksort Q1 ----------------
+\answer{Quicksort Partition with Duplicates}{B}
+Pivot $=6$ (index $9$). The left scan stops at any element $\ge 6$; the right scan skips any
+element $\ge 6$, so elements \emph{equal} to the pivot stay on (or are moved to) the right side.
+\begin{itemize}[nosep]
+  \item $L$ stops at index $0$ ($6$, since $6 < 6$ is false). $R$ skips $10$, stops at index $7$ ($1$). Swap $6 \leftrightarrow 1$: $[\,1, 13, 2, 9, 6, 15, 4, 6, 10, 6\,]$.
+  \item $L$ skips $1$, stops at index $1$ ($13$). $R$ skips $6$ (equal to pivot), stops at index $6$ ($4$). Swap $13 \leftrightarrow 4$: $[\,1, 4, 2, 9, 6, 15, 13, 6, 10, 6\,]$.
+  \item $L$ skips $4, 2$, stops at index $3$ ($9$). $R$ skips $13, 15, 6, 9$ and reaches $L$; the pointers meet, so stop.
+  \item Final swap of index $3$ ($9$) with the pivot: $[\,1, 4, 2, 6, 6, 15, 13, 6, 10, 9\,]$.
+\end{itemize}
+Distractors: A is a Lomuto-style partition (single forward scan); C treats elements equal to the
+pivot as belonging on the left ($\le$ on the left scan, $>$ on the right scan); D forgets the final
+pivot swap; E is a stable partition (relative order kept on each side).
+
+% ---------------- Quicksort Q2 ----------------
+\answer{Quicksort After the Left Recursive Call}{C}
+Top-level partition (pivot $11$):
+\begin{itemize}[nosep]
+  \item Swap $17$ (idx $0$) $\leftrightarrow$ $6$ (idx $8$); swap $12$ (idx $1$) $\leftrightarrow$ $10$ (idx $7$); swap $13$ (idx $5$) $\leftrightarrow$ $4$ (idx $6$).
+  \item $L$ stops at idx $6$ ($13$), pointers meet; final swap gives $[\,6, 10, 8, 1, 7, 4, 11, 12, 17, 13\,]$, pivot index $6$.
+  \item Left call on indices $0$--$5$, $[\,6, 10, 8, 1, 7, 4\,]$, pivot $4$: swap $6 \leftrightarrow 1$, final swap puts $4$ at idx $1$: $[\,1, 4, 8, 6, 7, 10\,]$.
+  \item Its recursive calls: $[\,1\,]$ is size 1; $[\,8, 6, 7, 10\,]$ with pivot $10$ is unchanged; $[\,8, 6, 7\,]$ with pivot $7$ becomes $[\,6, 7, 8\,]$.
+  \item The left call returns with indices $0$--$5$ sorted: $[\,1, 4, 6, 7, 8, 10, 11, 12, 17, 13\,]$. The right side is untouched.
+\end{itemize}
+Distractors: A is the state after only two \texttt{partition()} calls (left call not yet finished);
+B sorts the left side correctly but uses a stable partition at the top level, so the right side is
+$[\,17, 12, 13\,]$ instead of $[\,12, 17, 13\,]$; D sorts the right side instead of the left; E
+assumes the whole list is already sorted.
+
+% ---------------- Quicksort Q3 ----------------
+\answer{Counting Swaps in a Partition}{B}
+Pivot $=12$.
+\begin{itemize}[nosep]
+  \item Swap 1: $L$ stops at $20$ (idx $0$), $R$ stops at $4$ (idx $8$): $[\,4, 7, 15, 5, 17, 11, 3, 10, 20, 12\,]$.
+  \item Swap 2: $L$ stops at $15$ (idx $2$), $R$ stops at $10$ (idx $7$): $[\,4, 7, 10, 5, 17, 11, 3, 15, 20, 12\,]$.
+  \item Swap 3: $L$ stops at $17$ (idx $4$), $R$ stops at $3$ (idx $6$): $[\,4, 7, 10, 5, 3, 11, 17, 15, 20, 12\,]$.
+  \item $L$ stops at $17$ (idx $6$); the pointers meet. Swap 4 (final): $[\,4, 7, 10, 5, 3, 11, 12, 15, 20, 17\,]$.
+\end{itemize}
+Distractors: A forgets the final pivot swap; C counts the number of elements less than the pivot
+($6$); D is the count for a Lomuto-style partition, which calls swap once for each of the $6$
+elements less than the pivot plus once for the final pivot swap.
+
+% ---------------- Quicksort Q4 ----------------
+\answer{Median-of-Three Pivot Selection}{D}
+The samples are $10$ (idx $0$), $1$ (idx $5$), $19$ (idx $10$); the median is $10$. Swap it with the
+last element: $[\,19, 3, 17, 6, 14, 1, 12, 8, 5, 11, 10\,]$, pivot $=10$.
+\begin{itemize}[nosep]
+  \item $L$ stops at $19$ (idx $0$), $R$ skips $11$, stops at $5$ (idx $8$). Swap: $[\,5, 3, 17, 6, 14, 1, 12, 8, 19, 11, 10\,]$.
+  \item $L$ stops at $17$ (idx $2$), $R$ stops at $8$ (idx $7$). Swap: $[\,5, 3, 8, 6, 14, 1, 12, 17, 19, 11, 10\,]$.
+  \item $L$ stops at $14$ (idx $4$), $R$ skips $12$, stops at $1$ (idx $5$). Swap: $[\,5, 3, 8, 6, 1, 14, 12, 17, 19, 11, 10\,]$.
+  \item $L$ stops at $14$ (idx $5$); the pointers meet. Final swap: $[\,5, 3, 8, 6, 1, 10, 12, 17, 19, 11, 14\,]$.
+\end{itemize}
+Distractors: A ignores median-of-three and uses the last element $19$ (the maximum) as the pivot,
+which leaves the list unchanged; B does the median swap but then uses a Lomuto-style partition; C
+forgets the final pivot swap; E is a stable partition around $10$.
+
+% ---------------- Quicksort Q5 ----------------
+\answer{Identifying the Pivot}{B}
+With the lecture's code, every element to the left of the pivot's final position is
+\emph{strictly less than} the pivot, and every element to the right is \emph{greater than or equal
+to} the pivot (the right scan skips values $\ge$ pivot, so duplicates of the pivot end up on the
+right).
+\begin{itemize}[nosep]
+  \item The $9$ at idx $6$: left side $3, 1, 5, 4, 8, 7$ are all $< 9$; right side $12, 9, 11$ are all $\ge 9$. Valid.
+  \item The $8$ at idx $4$: $7$ is to its right and $7 < 8$. Invalid.
+  \item The $9$ at idx $8$: $12$ (and another $9$) are to its left. Invalid.
+  \item The $11$ at idx $9$: $12$ is to its left. Invalid.
+\end{itemize}
+Distractors: A is a near miss that checks only part of the right side; C assumes either copy of a
+duplicate can be the pivot; D assumes the pivot stays at the last index; E applies the wrong rule
+that elements equal to the pivot must go on its left, which would rule out the $9$ at idx $6$.
+
+
+\answer{Quicksort Properties}{C}
+This is exactly the trade-off described in lecture: an exact median pivot makes every split even, so the
+recurrence is $T(n) = 2T(n/2) + \Theta(n) = \Theta(n \log n)$ even in the worst case, but the extra $\Theta(n)$
+median-finding work at every step makes the constant factor so large that it is slower in practice.
+(The ``distinct elements'' condition matters: with many equal keys, Question 9 shows that the lecture partition
+still makes 0-to-$(n-1)$ splits even when the pivot is the median.)
+(A) is false: quicksort is not stable. Even the two-element input $[1_a, 1_b]$ comes out as $[1_b, 1_a]$, because
+the scan for the right side skips every element that is $\geq$ the pivot, and then the pivot is swapped to the front.
+(B) is false: quicksort is not adaptive. A sorted input is a \emph{worst} case for the last-element pivot
+($\Theta(n^2)$), because the pivot is always the maximum.
+(D) is false: median-of-three random sampling makes bad pivots very unlikely, but you can still get unlucky every
+time, so the worst case is still $\Theta(n^2)$.
+(E) is false: even with perfect median pivots, each level of recursion does $\Theta(n)$ partitioning work over
+$\log n$ levels, so the best case is $\Theta(n \log n)$.
+
+\answer{Quicksort Worst-Case Inputs}{D}
+All three inputs choose an extreme pivot every time, so the recurrence is $T(n) = T(n-1) + \Theta(n) = \Theta(n^2)$.
+\textbf{I (ascending):} the pivot is the maximum, so the left index scans all the way to the pivot and the split is
+$n-1$ elements on the left, 0 on the right.
+\textbf{II (descending):} the pivot is the minimum, so the right index walks all the way back to \texttt{left}, and
+the pivot is swapped with the first element (the maximum). The split is 0 on the left and $n-1$ on the right, and the
+remaining part (for example, $[4, 3, 2, 5]$ from $[5, 4, 3, 2, 1]$) now ends with its maximum, so the next pivot is
+also an extreme value. This keeps happening at every step.
+\textbf{III (all equal):} \texttt{vec[left] < vec[pivot]} is false immediately, but
+\texttt{vec[right - 1] >= vec[pivot]} is true for every element, so \texttt{right} walks all the way to
+\texttt{left}. The pivot ends up at the left end, giving a 0 to $n-1$ split every time. Many students assume equal
+keys are an easy case, but with this partition scheme every element equal to the pivot goes to the right side.
+(E) mixes up the average case with the worst case: these particular inputs are worst-case inputs.
+
+
+\answer{Unbalanced Partitions}{B}
+This is the lecture argument with the alternating worst-case/3-to-1 split, using a 9-to-1 split instead. Each level of
+the recursion tree does at most $\Theta(n)$ partitioning work. Along the longest path, the size shrinks by a factor of
+$10/9$ only every \emph{two} levels, because the worst-case levels shrink it by just 1. That gives about
+$2\log_{10/9} n$ levels, and the total is $\Theta(n) \times 2\log_{10/9} n = \Theta(n \log n)$. It cannot be faster
+than $\Theta(n \log n)$, because that is quicksort's best case.
+(A) assumes that half of the pivots being worst-case makes the whole sort quadratic. In fact, the 9-to-1 levels still
+shrink the problem geometrically.
+(C) forgets that the worst-case levels double the height.
+(D) follows the \emph{shortest} branch (the 10\% side) instead of the longest one.
+(E) comes from writing the recurrence with only the large branch, $T(n) = T(9n/10) + n$, which ignores that every
+level still does about $n$ total work.
+
+
+\answer{Quicksort Memory Complexity}{E}
+\textbf{Version 1:} on sorted input, every partition leaves $n-1$ elements on the \emph{left}. The left call is not
+the last thing the function does, so it is not a tail call, and tail-call optimization cannot help. That builds a
+chain of $n$ stack frames, so Version 1 uses $\Theta(n)$ auxiliary space.
+\textbf{Version 2:} the larger part is always sorted by the final (tail) call, which reuses the current frame. The only
+calls that add a frame are the smaller-part calls, and each one has at most half as many elements as the range that
+made it. So at most about $\log_2 n$ frames are active at once. When every pivot is the median, this depth is
+actually reached, so the bound is $\Theta(\log n)$. There is no heap usage, since sorting is in place.
+(A) treats ``in-place'' as meaning no extra memory, but it ignores the recursion stack.
+(B) is quicksort's $\Theta(\log n)$ from the summary table, but that figure assumes the smaller-first strategy.
+(C) assumes that the order of the calls does not matter.
+(D) assumes that tail calls remove all stack usage, but the smaller calls still nest.
+
+
+\answer{Programming: Space-Efficient Quicksort [8 Points]}{reference solution}
+Most robust solution: recurse on the smaller side, then \emph{loop} on the larger side. This guarantees
+$O(\log n)$ stack space without relying on the compiler to optimize tail calls.
+\begin{lstlisting}
+void quicksort(std::vector<int> &vec, int left, int right) {
+  while (left + 1 < right) {               // at least 2 elements left
+    int pivot = partition(vec, left, right);
+    if (pivot - left < right - pivot) {    // left part is smaller
+      quicksort(vec, left, pivot);         // recurse on smaller part
+      left = pivot + 1;                    // loop on larger part
+    } else {                               // right part is smaller
+      quicksort(vec, pivot + 1, right);
+      right = pivot;
+    } // else
+  } // while
+} // quicksort()
+\end{lstlisting}
+\textbf{Why it works:} each recursive call is on the smaller part, which has at most half of the current range, so
+at most $\lfloor \log_2 n \rfloor + 1$ calls are on the stack at once, even in the $\Theta(n^2)$-time worst case.
+The time is the same as regular quicksort: $\Theta(n \log n)$ on average.
+
+\textbf{Also accepted (full credit):} the lecture's smaller-first version with two recursive calls, where the larger
+part is sorted last (Question 11, Version 2). This version relies on the stated tail-call optimization; without it,
+the stack depth can still reach $\Theta(n)$. An explicit \texttt{std::stack} of ranges is
+accepted only if it always pushes the \emph{larger} range and keeps working on the smaller one. Pushing both ranges
+in a fixed order can use $\Theta(n)$ heap space.
+
+\textbf{Grading (8 points):}
+2 points for the correct base case or loop condition (stop when fewer than 2 elements remain).
+2 points for calling \texttt{partition()} and using subranges that exclude the pivot (\texttt{[left, pivot)} and
+\texttt{[pivot + 1, right)}). Including the pivot can recurse forever when the pivot is the maximum.
+3 points for recursing on the smaller part and handling the larger part with a loop or a final tail call. Recursing
+on the \emph{larger} part, or always recursing left first, gives $\Theta(n)$ stack space: $-3$.
+1 point for overall correctness and syntax.
+Each line over 12 costs 1 point.
+
+
+\end{document}

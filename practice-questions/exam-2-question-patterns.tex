@@ -1,0 +1,1361 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\definecolor{mcq}{HTML}{1F5FA8}
+\definecolor{frq}{HTML}{B5521B}
+\definecolor{trap}{HTML}{B00020}
+\definecolor{codebg}{HTML}{F6F6F6}
+\definecolor{soft}{HTML}{EEF3FA}
+\definecolor{softf}{HTML}{FBF1EA}
+
+\lstset{language=C++, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{gray!40},
+  xleftmargin=0.6em, framexleftmargin=0.6em, aboveskip=4pt, belowskip=2pt, breaklines=true}
+
+\setlist{nosep, leftmargin=1.3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.15}
+
+\titleformat{\section}{\Large\bfseries}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titleformat{\subsection}{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small EECS 281 Exam 2 --- Question Patterns}
+\rhead{\small Practice Bank 2 analysis}
+\cfoot{\small\thepage}
+
+% pattern cards
+\newtcolorbox{mpat}[2]{breakable, enhanced, colback=soft, colframe=mcq, boxrule=0.6pt, arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries,
+  title={#1}, after title={\hfill\normalfont\small #2}}
+\newtcolorbox{fpat}[2]{breakable, enhanced, colback=softf, colframe=frq, boxrule=0.6pt, arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries,
+  title={#1}, after title={\hfill\normalfont\small #2}}
+\newcommand{\cue}{\textbf{\color{mcq}Recognize:}~}
+\newcommand{\fcue}{\textbf{\color{frq}Recognize:}~}
+\newcommand{\todo}{\textbf{Do:}~}
+\newcommand{\know}{\textbf{Know:}~}
+\newcommand{\traps}{\textbf{\color{trap}Traps:}~}
+\newcommand{\ex}{\textbf{Bank example:}~}
+\newcommand{\T}{\Theta}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries EECS 281 Exam 2 --- Common Question Patterns}\\[4pt]
+{\large Built from \emph{EECS 281 Practice Bank 2} (114 questions: hashing, sorting, maps/sets, binary trees, BSTs, AVL trees)}
+\end{center}
+
+\noindent\textbf{How to use this.} Every question in the bank falls into one of the patterns below. Each card says how to
+\emph{recognize} the pattern from the wording, what to \emph{do} step by step, the facts you must \emph{know} (in this
+course's conventions), and the \emph{traps} the wrong options are built from. ``PB2.$x$'' refers to the question number in the bank.
+Part I covers multiple choice and true/false. Part II covers free response (programming). The appendix maps every bank question to its pattern and keyed answer.
+
+% =====================================================================
+\section{Part I --- Multiple Choice and True/False Patterns}
+
+\subsection*{The 10-second triage}
+Before you read the options, decide which family the question belongs to:
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{9.2cm}X}
+\toprule
+\textbf{If the stem\ldots} & \textbf{It is pattern\ldots} \\
+\midrule
+describes a task but names no container, and asks for ``the most efficient algorithm'' & H1: pick the data structure, then multiply \\
+gives $M$, $H(n)$, a probing method, and an insert order & H4: trace probes (or H5 if the final table is given) \\
+says ``load factor'', ``open addressing'', ``clustering'', ``deleted'' & H6: hashing fact sheet \\
+shows an array ``snapshot during execution'' & S1: identify the sort by its signature \\
+mentions equal keys keeping their order, or ``took less time on nearly sorted input'' & S2: stability / adaptivity \\
+shows \texttt{map}/\texttt{unordered\_map} code with \texttt{insert}, \texttt{[]}, \texttt{erase} & M3: keep a state table \\
+gives two traversals (one is inorder) & T1: rebuild the tree \\
+says ``insert into an initially empty AVL tree'' or ``delete \ldots{} replace with successor'' & T4/T5: AVL trace \\
+asks for a complexity ``in terms of $h$ and/or $n$'' & T10: answer $\Theta(h)$ \\
+shows a short recursive function on \texttt{Node*} & T13: what each node contributes \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{A. Hashing}
+
+\begin{mpat}{H1. ``Most efficient algorithm'' with no data structure named}{3 questions: PB2.1, 2.2, 2.5}
+\cue The stem describes a task on an array (minimum deletions so all elements are equal, symmetric pairs, pairs from two arrays
+that sum to $k$) and never names a container. It ends with \emph{``What is the average time complexity \ldots{} most efficient algorithm?''}
+The options are the five classes $\T(1), \T(\log n), \T(n), \T(n\log n), \T(n^2)$.
+
+\todo
+\begin{enumerate}
+  \item \textbf{Lower bound first.} You must read every element, so cross out $\T(1)$ and $\T(\log n)$.
+  \item \textbf{Pick the structure from the cue words} (table below). If an inner loop exists only to \emph{look something up}, replace it with a hash table.
+  \item \textbf{Multiply:} (number of operations) $\times$ (cost per operation). $n$ hash inserts or lookups at $\T(1)$ average each gives $\T(n)$.
+  \item \textbf{Check the wording.} ``Average'' means hashing counts as $\T(1)$. ``Worst case'' means hashing is $\T(n)$ per operation, so the best worst-case answer usually becomes a sort- or tree-based $\T(n\log n)$.
+\end{enumerate}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{4.4cm}X}
+\toprule
+\textbf{Cue in the stem} & \textbf{Structure} & \textbf{Total (avg)} \\
+\midrule
+count, frequency, most common, ``minimum deletions so all equal'', majority & \texttt{unordered\_map<val,int>} & $\T(n)$ \\
+duplicate, ``seen before?'', first repeated, distinct, membership & \texttt{unordered\_set} & $\T(n)$ \\
+pairs summing to $k$, complement, ``one from each array'' (unsorted input) & set of one side, look up $k-x$ & $\T(n)$ \\
+symmetric / reverse pairs $(a,b)$ and $(b,a)$ & \texttt{unordered\_map<a,b>}; check with \texttt{find(b)}, not \texttt{m[b]} & $\T(n)$ \\
+sorted output, alphabetical, ``in order'' & sort or \texttt{std::map} & $\T(n\log n)$ \\
+range ``greater than $x$ and less than $y$'', predecessor/successor & \texttt{std::map}/\texttt{set} or sorted array + binary search & $\T(\log n)$ per query \\
+$k$th smallest, median & \texttt{nth\_element} ($\T(n)$ avg) or heap/sort & hashing never helps \\
+highest priority, repeatedly take max/min & \texttt{priority\_queue} & $\T(\log n)$ per op \\
+small dense integer keys (letters, days 1--31, grid tiles) & plain array (direct addressing) & $\T(1)$ \emph{worst} per op \\
+input already sorted + pair sum & two pointers & $\T(n)$, $O(1)$ space \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\traps $\T(n\log n)$ (``sort first, then scan'' is correct but not the most efficient on average). $\T(n^2)$ is the nested-loop brute force.
+In PB2.2, ``the first element of every pair is distinct'' is there so the first element can be a map key.
+
+\ex PB2.1: count the frequencies in an \texttt{unordered\_map} and take the largest count $f$. The answer is $n-f$, and the complexity is $\T(n)$. Same answer, $\T(n)$, for PB2.2 and PB2.5.
+\end{mpat}
+
+\begin{mpat}{H2. When does hashing help?}{PB2.7, 2.9; T/F PB2.22}
+\cue ``In which situation would you want a hash table?'' or ``For which task would a hash-based container \emph{improve the average-case asymptotic runtime}?'' The options usually include ``More than one of the above''.
+
+\todo Ask three questions about each option, in order:
+\begin{enumerate}
+  \item \textbf{Does it need order?} Sorted or alphabetical output, $k$th smallest, a range between two keys, or max/min priority all need order. Hashing destroys order, so the answer is \textbf{no}.
+  \item \textbf{Are the keys a small, dense integer range?} Examples: 26 letters, days 1--31, $(x,y)$ tiles. A direct-address array is already $\T(1)$ \emph{worst case}, so hashing gives no asymptotic gain. The answer is \textbf{no}.
+  \item \textbf{Is it lookup or membership by a large, sparse key?} Examples: 10-digit IDs, words. \textbf{Yes.} Hashing turns $\T(\log n)$ (\texttt{std::map}) or $\T(n)$ (a scan) into $\T(1)$ average.
+\end{enumerate}
+\traps Counting 26 letters \emph{looks} like a ``counting'' cue, but any container is constant time for 26 keys. ``Highest priority'' means a heap. ``Alphabetical'' means sort or \texttt{std::map}.
+
+\ex PB2.9: ``first word that appears twice'' is the only real improvement (\texttt{unordered\_set} $\T(1)$ vs.\ \texttt{set} $\T(\log n)$), so the answer is (c). PB2.7: lookup by 10-digit ID.
+\end{mpat}
+
+\begin{mpat}{H3. Good vs.\ bad hash and compression functions}{PB2.4, 2.8, 2.12; T/F PB2.21}
+\cue ``Which is NOT a characteristic of a good hash function?'', ``Best strategy for hashing a string?'', or ``For which keys is \texttt{key mod M} most ideal?''
+
+\know A good hash function is \textbf{deterministic} (\texttt{rand()} is invalid, PB2.21), fast, defined for every key, and spreads keys \textbf{uniformly}.
+``Keeps similar keys close together'' is \textbf{bad} because it causes clustering.
+Collisions can be reduced but never eliminated (pigeonhole principle).
+
+\todo
+\begin{itemize}
+  \item \textbf{Strings:} choose the polynomial / Horner form (\texttt{total = total*p + c}) with a \textbf{prime} multiplier and a \textbf{prime} modulus taken at every step. Reject:
+    \begin{itemize}
+      \item summing the characters (anagrams collide);
+      \item multiplying the characters (order-blind, and any 0 gives 0);
+      \item skipping the mod (overflow);
+      \item non-prime constants (10, 50000).
+    \end{itemize}
+  \item \textbf{``mod M is ideal for which keys?''} Pick keys that are distinct, numerous, and spread over a wide range (student IDs). Reject keys that:
+    \begin{itemize}
+      \item have a small range (credits 12--18, office-hour minutes);
+      \item share a common factor (exam scores that are all multiples of 5);
+      \item repeat a lot (``unlucky numbers'').
+    \end{itemize}
+\end{itemize}
+\know Division compression is $|h| \bmod M$ with $M$ prime. MAD compression is $|a\,h+b| \bmod M$. A key that shares a factor $g$ with $M$ can only land on multiples of $g$, which is why $M$ should be prime (the exam-scores trap in PB2.4).
+
+\ex PB2.12 is (b), ``keep similar keys close''. PB2.8 is (c), $7\cdot$total + c and then \% 28183, because both constants are prime. PB2.4 is (e), student IDs.
+\end{mpat}
+
+\begin{mpat}{H4. Forward probing trace}{PB2.3, 2.13, 2.20, 2.24}
+\cue $M$, $H(n)$, compression $n \bmod M$, a collision method, an insertion order, and ``no resizing''. The question asks for the final table, or ``which index remains empty?''
+
+\todo
+\begin{enumerate}
+  \item Write down the \textbf{home slot} of every key first. That shows you where the collisions are.
+  \item Insert in the given order. For each key, $i = 0,1,2,\ldots$ counts that key's collisions so far.
+    \begin{itemize}
+      \item \textbf{Linear:} $(h + i) \bmod M$.
+      \item \textbf{Quadratic:} $(h + c_1 i + c_2 i^2) \bmod M$. The bank uses $c_1=0$, $c_2=1$, which probes $h, h{+}1, h{+}4, h{+}9, h{+}16$.
+        Always measure from the \textbf{home} slot, never from the last slot probed.
+      \item \textbf{Double hashing (bank form):} $\big(t + i\,(q - (t \bmod q))\big) \bmod M$, where $t$ is the \textbf{raw, uncompressed} hash.
+        The step $q-(t\bmod q)$ is fixed for each key and lies in $[1,q]$.
+    \end{itemize}
+  \item For ``which index is empty'': $n$ keys in $M$ slots leave $M-n$ gaps. Keep a list of the filled slots.
+\end{enumerate}
+\traps
+\begin{itemize}
+  \item \textbf{Cumulative quadratic} ($h{+}1$, then $h{+}1{+}4$, \ldots). In PB2.3, option (a) is exactly this error.
+  \item Probing linearly in a quadratic question. In PB2.3, option (c) is this error.
+  \item Double hashing with the \emph{compressed} value (PB2.24: ``mars'' has $t=12$, not 2).
+  \item Forgetting to wrap around.
+\end{itemize}
+
+\ex PB2.20 ($M{=}7$, quadratic). The homes are 24$\to$3, 11$\to$4, 17$\to$3, 21$\to$0, 10$\to$3, 4$\to$4.
+\begin{itemize}
+  \item 24 and 11 go straight to their homes, 3 and 4.
+  \item 17: probes $3\times$, then $4\times$, then $3+4=7 \to 0$.
+  \item 21: probes $0\times$, then $1$.
+  \item 10: probes $3,4,0$ (all taken), then $12\to 5$.
+  \item 4: probes $4,5,1$ (all taken), then $13\to 6$.
+\end{itemize}
+Slot 2 is the one left empty, so the answer is (c).
+\end{mpat}
+
+\begin{mpat}{H5. Reverse-engineer the hash setup}{PB2.6, 2.16, 2.23, 2.25}
+\cue The final state is \emph{given}, and you must find the missing parameter: ``asparagus ended at index 7, so what is $q$?'', ``which probing method is this?'', ``which insertion order is possible?'', or ``if $X$ and $Y$ collide, which $M$ is impossible?''
+
+\todo
+\begin{itemize}
+  \item \textbf{Find $M$:} $a$ and $b$ collide $\iff M \mid (a-b)$. List the divisors. Read whether the stem says ``NOT possible''.
+  \item \textbf{Find $q$:} test every option. If all keys share a raw hash $t$, they share the step $s=q-(t\bmod q)$. With $t=0$, $s=q$. The $k$th such key lands at $(t+k s) \bmod M$.
+  \item \textbf{Name the probe:} a key with $i=1$ cannot tell the methods apart ($1 = 1^2 = 1^3$). Find the key that needed $i\ge2$ and test each method on it:
+    linear gives $h{+}2$, quadratic gives $h{+}4$, cubic gives $h{+}8$, and chaining leaves it at $h$. If none matches, the answer is ``none of the above''.
+  \item \textbf{Possible insert order (linear probing):}
+    \begin{itemize}
+      \item a key at its home slot was inserted while that slot was empty;
+      \item a key displaced from $h$ to $p$ needs slots $h,\ldots,p{-}1$ filled \emph{before} it was inserted.
+    \end{itemize}
+    Check each option for a violation.
+\end{itemize}
+\ex PB2.6: $t(\text{a-words})=0$ gives step $q$. The 4th key has $i=3$, so we need $3q\equiv 7 \pmod{13}$. $q=11$ works ($33\bmod 13=7$). PB2.25: $15-3=12$, and 9 does not divide 12, so 9 is the impossible $M$.
+PB2.16: ``Elm'' would land at 6 (linear), 3 (quadratic), or 2 (cubic), but it sits at 1, so the answer is ``none''.
+\end{mpat}
+
+\begin{mpat}{H6. Hashing theory: load factor, deletion, clustering, open addressing}{PB2.11, 2.14, 2.15, 2.17, 2.18}
+\cue ``Which is TRUE / FALSE / NOT\ldots'', or an ``I, II, III only'' combination about $\alpha$, chaining vs.\ open addressing, clustering, deletion, or resizing. One question is numeric (PB2.14).
+
+\todo Mark every statement T or F against the fact sheet below \emph{before} you read the letter options. ``All of them'' does happen (PB2.11).
+
+\know (course conventions, ch.\ 17)
+\begin{itemize}
+  \item \textbf{Load factor} $\alpha=N/M$, where $N$ counts \textbf{live keys only}. Deleted (tombstone) slots do \textbf{not} count. Example (PB2.14): $(100-40\text{ empty}-25\text{ deleted})/100 = 0.35$.
+  \item \textbf{Chaining:} $\alpha$ can exceed 1. Average search and remove are $\T(\alpha)$, and performance degrades gradually. \textbf{Separate chaining is not open addressing} (PB2.17).
+  \item \textbf{Open addressing} (linear, quadratic, double hashing): $\alpha \le 1$, and performance blows up as $\alpha\to1$.
+  \item \textbf{Clustering:}
+    \begin{itemize}
+      \item linear probing causes \textbf{primary} clustering;
+      \item quadratic probing fixes that but causes \textbf{secondary} clustering (keys with the same home follow the same path), and it can miss slots, so keep $\alpha\le \tfrac12$;
+      \item double hashing fixes secondary clustering.
+    \end{itemize}
+    ``Linear probing is better than double hashing at avoiding clustering'' is \textbf{false} (PB2.15).
+  \item Quadratic probing landing ``far from home'' is the \emph{point} of the method, not a disadvantage (PB2.18).
+  \item \textbf{Deletion with open addressing:} erase writes \texttt{Deleted}, never \texttt{Empty}.
+    \begin{itemize}
+      \item Search probes past \texttt{Deleted} slots and stops at \texttt{Empty}.
+      \item Insert keeps probing until it reaches \texttt{Empty}, to confirm the key is absent, and then writes into the \emph{first} \texttt{Deleted} or \texttt{Empty} slot it saw.
+      \item When a question asks ``how many probes'', count every slot checked, including the final \texttt{Empty} one.
+    \end{itemize}
+  \item \textbf{Quadratic probing can fail with free slots left.} $(h+i^2)\bmod M$ reaches only about half the slots, so above $\alpha=\tfrac12$ an insert can cycle forever. To check, list $(h+i^2)\bmod M$ for $i=0,\ldots,M{-}1$ and see whether any empty slot appears.
+  \item \textbf{Resizing:} grow $M$ and rehash every live key. Some keys can land in the same bucket as before, which is ``true'' in PB2.11(iii).
+\end{itemize}
+\traps For PB2.14: 0.60 counts deleted slots as used, 0.65 adds the empty and deleted counts, and 0.25 is the deleted fraction alone.
+\end{mpat}
+
+% ---------------------------------------------------------------------
+\subsection{B. Sorting}
+
+\begin{mpat}{S1. Identify the sort from a mid-run snapshot}{PB2.28, 2.29, 2.31, 2.32, 2.33}
+\cue ``A snapshot is taken during execution\ldots{} which sort is running?'' All five questions use the same original array, so compare the snapshot with both the \textbf{original} and the \textbf{sorted} array.
+
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}X>{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+\textbf{Look at\ldots} & \textbf{Signature} & \textbf{Sort} \\
+\midrule
+the \textbf{back} & the $k$ largest values are already in final position at the end; the front looks like the original nudged by adjacent swaps & Bubble \\
+the front vs.\ the \textbf{original} & the prefix holds the first $k$ \emph{original} elements, sorted (not necessarily the global smallest); the suffix is \textbf{identical} to the original & Insertion \\
+the front vs.\ the \textbf{sorted} array & the prefix holds the $k$ \emph{globally smallest} elements in final position; the suffix is a permutation of the rest & Selection \\
+blocks & sorted runs whose boundaries match the halving ($12\to6+6\to3+3$), each holding exactly that segment's original elements & Mergesort \\
+one element & the original \textbf{last} element (the pivot) is in its final position, with everything smaller to its left and larger to its right; both sides unsorted & Quicksort \\
+the whole array & a max-heap in the prefix and the largest values sorted in the suffix & Heapsort \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\textbf{Movement fingerprints}, the fastest tie-breakers:
+\begin{itemize}
+  \item \textbf{Bubble} (left to right): an element moves \emph{left} by at most one slot per pass. If something jumped far left (11 moving from index 10 to index 3 in PB2.33), it is not bubble.
+  \item \textbf{Insertion:} the course version \emph{shifts} elements, so a mid-shift snapshot shows one value duplicated next to itself (\ldots, 74, 74, \ldots) while the element being inserted is temporarily missing. That is still insertion sort.
+  \item \textbf{Selection:} each pass moves exactly one element far away, into the slot where the minimum used to be. Back-to-front bubble also puts the smallest values in front, but it leaves the rest in nearly the original order.
+  \item \textbf{Mergesort:} top-down sorts the \emph{entire} left half before touching the right half. Bottom-up produces sorted runs of length 2, then 4, then 8, across the whole array.
+\end{itemize}
+\traps
+\begin{itemize}
+  \item \textbf{Mergesort vs.\ insertion} (PB2.32): both can show a sorted first half. Insertion would leave the suffix \emph{untouched}. If the second half is also sorted within its block, it is mergesort.
+  \item \textbf{Selection vs.\ insertion} (PB2.31): the prefix contains an element that was originally near the end (11), so it is selection.
+  \item \textbf{Quicksort} (PB2.33): the front looks random, but 47 (the original last element) splits the array perfectly.
+\end{itemize}
+\end{mpat}
+
+\begin{mpat}{S2. Stability and adaptivity}{PB2.30, 2.34, 2.36}
+\cue
+\begin{itemize}
+  \item \textbf{Adaptivity:} ``sorting the nearly-sorted array took less time''.
+  \item \textbf{Stability:} records with equal keys (same name, same credits) whose original order is kept or broken (``ties settled by arrival order'', ``which would NOT work'').
+\end{itemize}
+\todo
+\begin{itemize}
+  \item Faster on nearly-sorted input means \textbf{adaptive}: insertion sort, or bubble sort with an early-exit flag.
+  \item Equal keys come out in a different relative order means \textbf{unstable}: selection, heap, or quick.
+  \item The stem \emph{requires} ties to keep their order means the unstable option is the one that ``would not work''.
+\end{itemize}
+\small
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Sort & Best & Average & Worst & Aux space & Stable & Adaptive \\
+\midrule
+Bubble (with flag) & $\T(n)$ & $\T(n^2)$ & $\T(n^2)$ & $\T(1)$ & Yes & Yes \\
+Selection & $\T(n^2)$ & $\T(n^2)$ & $\T(n^2)$ & $\T(1)$ & \textbf{No} & No \\
+Insertion & $\T(n)$ & $\T(n^2)$ & $\T(n^2)$ & $\T(1)$ & Yes & Yes \\
+Heapsort & $\T(n\log n)$ & $\T(n\log n)$ & $\T(n\log n)$ & $\T(1)$ & No & No \\
+Quicksort & $\T(n\log n)$ & $\T(n\log n)$ & $\T(n^2)$ & $\T(\log n)$ & No & No \\
+Mergesort & $\T(n\log n)$ & $\T(n\log n)$ & $\T(n\log n)$ & $\T(n)$ & Yes & No \\
+Counting sort & $\T(n+k)$ & $\T(n+k)$ & $\T(n+k)$ & $\T(n+k)$ & Yes & No \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+Mnemonic: \textbf{stable = Bubble, Insertion, Merge, Counting}. Unstable = Selection, Heap, Quick.
+Quicksort with a last-element pivot on \emph{sorted} input is its \textbf{worst} case.
+
+\ex PB2.34: ``nathan moos'' was inserted before ``nathan fenner'' but comes out after it. Only selection sort is unstable among the options, so the answer is (d). Tracing selection sort's first swap reproduces the output.
+\end{mpat}
+
+\begin{mpat}{S3. Best strategy or cost for a sorting scenario}{PB2.26, 2.27, 2.35}
+\cue ``best pivot'', ``combine $k$ sorted arrays'', ``values in a small constant range\ldots{} worst-case time''.
+
+\know
+\begin{itemize}
+  \item \textbf{Best pivot} = the \textbf{median by value}: sort the values and take the middle one. It is not the middle position (24 in PB2.26) and not the last element (37). The answer is 43.
+  \item \textbf{Combining sorted arrays:}
+    \begin{enumerate}
+      \item total element count $N$ = sum of all the lengths;
+      \item number of arrays $k$;
+      \item a $k$-way merge with a size-$k$ min-heap costs $\T(N\log k)$.
+    \end{enumerate}
+    PB2.27: $N=4n^2$ and $k=n+2$, giving $\T(n^2\log n)$.
+  \item \textbf{Small constant key range:} counting sort is $\T(n+k)=\T(n)$ even in the worst case. The $\Omega(n\log n)$ lower bound applies only to \emph{comparison} sorts.
+\end{itemize}
+\end{mpat}
+
+\begin{mpat}{S4. Cost of string operations}{PB2.46, 2.47}
+\cue Two length variables appear: ``a pattern of length $n$ in a text of length $h$'', or ``$n$ strings of length $m$''.
+
+\know
+\begin{itemize}
+  \item \textbf{A string comparison costs $\T(m)$, not $\T(1)$.}
+  \item Sorting $n$ strings of length $m$ is $\T(n\log n)$ comparisons $\times\ \T(m)$ each, so $\T(mn\log n)$.
+  \item Brute-force search: average $\T(h)$ (most windows fail after a character or two), worst $\T(nh)$ (pattern \texttt{aa\ldots ab} in text \texttt{aaaa\ldots}).
+  \item $\T(n+h)$ is the Rabin--Karp average-case answer (and KMP's, but KMP is optional in the notes), not the brute-force answer.
+\end{itemize}
+\end{mpat}
+
+% ---------------------------------------------------------------------
+\subsection{C. Maps, Sets and the STL}
+
+\begin{mpat}{M1. \texttt{std::map} vs.\ \texttt{unordered\_map}: which statement is FALSE?}{PB2.19, 2.45; T/F PB2.10}
+\cue Statements about \texttt{map}, \texttt{unordered\_map}, BSTs, the dictionary ADT, \texttt{std::sort}, and \texttt{operator[]}. Watch the absolute words \textbf{``always''} and \textbf{``both''}.
+\small
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & \texttt{std::map}/\texttt{set} & \texttt{unordered\_map}/\texttt{set} \\
+\midrule
+Implementation & balanced BST (red-black) & hash table \\
+find / insert / erase & $\T(\log n)$ worst & $\T(1)$ \textbf{average}, $\T(n)$ worst \\
+Iteration order & sorted by key & unspecified \\
+Iterators & bidirectional (\texttt{-{}-} works) & forward only \\
+\texttt{operator[]} on a missing key & \textbf{inserts} a default value & same \\
+\texttt{std::sort(begin,end)} & --- & \textbf{does not compile} (needs random access) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+\traps ``Hash search \emph{always} takes $\T(1)$'' is false (PB2.19). ``\emph{Both} kinds of map are $\T(1)$ average'' is false (PB2.10). ``\texttt{[]} on a missing key creates it'' sounds like a bug but is \textbf{true}.
+\end{mpat}
+
+\begin{mpat}{M2. Map ordering and iterators}{PB2.38, 2.39; PB2.37 II--III}
+\cue Records go into a \texttt{map} or \texttt{unordered\_map}, and the question asks about \texttt{begin()}, \texttt{-{}-end()}, \texttt{->first}/\texttt{->second}, ``the first element printed'', or ``print the ID with the highest score''.
+
+\todo
+\begin{enumerate}
+  \item Find which field is the \textbf{key}. Order depends only on the key, never on the insertion order or the value.
+  \item \texttt{std::map}: \texttt{begin()} is the \textbf{smallest} key and \texttt{-{}-end()} is the \textbf{largest}. Dereferencing \texttt{end()} is undefined.
+  \item To get the record with the largest \emph{value}, the map must be \textbf{keyed by that value} (\texttt{map<score,id>}), and you read \texttt{(-{}-end())->second}.
+  \item \texttt{unordered\_map}: the iteration order is ``impossible to determine'', and there is no \texttt{-{}-}.
+\end{enumerate}
+\traps In PB2.38, the options include the highest \emph{score}, the last \emph{inserted}, and the smallest key. The real answer, the largest ID (883), is not listed, so the answer is ``none of the above''.
+\end{mpat}
+
+\begin{mpat}{M3. Map code trace: \texttt{insert} vs.\ \texttt{[]} vs.\ \texttt{erase}/\texttt{size}}{PB2.40--2.43; T/F PB2.44; PB2.37}
+\cue Numbered lines that mix \texttt{m.insert(make\_pair(k,v))}, \texttt{m[k]=v}, \texttt{cout << m[k]}, \texttt{erase}, and \texttt{size()}. Or: ``which statement appends to the vector for key $k$?''
+
+\todo Keep a \textbf{state table} that records the full map contents after every line, using these rules:
+\small
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Statement & Key absent & Key present \\
+\midrule
+\texttt{m.insert(\{k,v\})} & inserts & \textbf{no-op} (the value is NOT overwritten) \\
+\texttt{m[k] = v} & inserts & \textbf{overwrites} \\
+\texttt{cout << m[k]} & \textbf{inserts $k$ with \texttt{""}/0}, and \texttt{size()} grows & prints the value \\
+\texttt{m.erase(k)} & no-op (returns 0) & removes (returns 1) \\
+\texttt{m.find(k)}, \texttt{m.count(k)} & never inserts & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+\know
+\begin{itemize}
+  \item \texttt{m[k]} on \texttt{unordered\_map<string, vector<int>>} returns \texttt{vector<int>\&}, so \texttt{m[k].push\_back(x)} is the correct way to append.
+  \item \texttt{push\_back} returns \texttt{void}, so you cannot assign its result.
+  \item \texttt{insert} needs a whole pair: \texttt{m.insert("polls")} does not compile.
+  \item There is no \texttt{operator<<} for \texttt{vector}.
+  \item \textbf{The most important type rule:} \texttt{m[k]} gives you the \emph{value} \texttt{V\&}. In contrast, \texttt{*it} or \texttt{x} in \texttt{for (auto x : m)} gives you \texttt{pair<const K,V>}. So if \texttt{V} is a \texttt{pair}, use \texttt{m[k].second} or \texttt{it->second.second}, but never \texttt{m[k].second.second}.
+  \item \texttt{unordered\_set} has no \texttt{operator[]}.
+\end{itemize}
+\ex PB2.40--42: line 11's \texttt{insert} does not overwrite, but line 12's \texttt{[]} does. Line 15's read of \texttt{myMap["Darden"]} \emph{creates} that key. After the erase, \texttt{size()} is 2.
+
+\textbf{\color{trap}Bank key error, PB2.37 Part IV:} \texttt{foods} is an \texttt{unordered\_map<string, pair<string,int>>}. The key says (c), \texttt{foods["cabbage"].second.second}, but that \textbf{does not compile}, because \texttt{foods["cabbage"]} is already the \texttt{pair} and \texttt{.second} is an \texttt{int}. The correct answer is \textbf{(b)}, \texttt{foods["cabbage"].second}. Two independent checks confirmed this by compiling the code.
+\end{mpat}
+
+% ---------------------------------------------------------------------
+\subsection{D. Binary Trees, BSTs and AVL Trees}
+
+\begin{tcolorbox}[colback=white, colframe=mcq, boxrule=0.5pt, arc=2pt, title={Course conventions used by every tree question}, fonttitle=\bfseries]
+\small
+\begin{itemize}
+  \item \textbf{Height:} an empty tree has height 0 and a leaf has height 1. In general, height $= 1 + \max(\text{child heights})$.
+  \item \textbf{Balance factor:} BF $= h(\text{left}) - h(\text{right})$. An AVL tree needs BF $\in\{-1,0,+1\}$ at \textbf{every} node.
+  \item \textbf{Deletion with two children:} use the inorder \textbf{successor} (right once, then left all the way) unless the question says predecessor (left once, then right all the way).
+  \item \textbf{Array trees:} use whichever formula the stem gives.
+    \begin{itemize}
+      \item 1-indexed: children at $2i$ and $2i{+}1$, parent at $\lfloor i/2\rfloor$.
+      \item 0-indexed: children at $2i{+}1$ and $2i{+}2$, parent at $\lfloor (i-1)/2\rfloor$.
+    \end{itemize}
+    The bank uses both (PB2.94 is 1-indexed and PB2.65 is 0-indexed).
+  \item \textbf{AVL node counts for height $h$:} at most $2^h-1$. At least $N(h)=N(h{-}1)+N(h{-}2)+1$ with $N(1)=1$ and $N(2)=2$, which gives $1,2,4,7,12,20,33,54$.
+\end{itemize}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Operation & BST average & BST worst & In terms of $h$ & AVL (every case) \\
+\midrule
+search / insert / delete & $\T(\log n)$ & $\T(n)$ (stick) & $\T(h)$ & $\T(\log n)$ \\
+inorder successor / predecessor & $\T(\log n)$ & $\T(n)$ & $\T(h)$ & $\T(\log n)$ \\
+sort ($n$ inserts + inorder walk) & $\T(n\log n)$ & $\T(n^2)$ & --- & $\T(n\log n)$ \\
+any traversal & $\T(n)$ & $\T(n)$ & --- & $\T(n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rotations: an AVL \textbf{insert} needs at most \textbf{one} single or double rotation. An AVL \textbf{delete} can cascade, needing up to $\T(\log n)$ rotations.
+\end{tcolorbox}
+
+\begin{mpat}{T1. Rebuild a tree from two traversals, then output the third}{PB2.49, 2.82, 2.90, 2.91}
+\cue ``Given the following preorder (or postorder) and inorder traversals\ldots{} what is the postorder (or preorder)?''
+
+\todo
+\begin{enumerate}
+  \item The \textbf{root} is the \textbf{first} element of preorder or the \textbf{last} element of postorder.
+  \item Find the root in the \textbf{inorder} list. Everything to its left is the left subtree (size $k$); everything to its right is the right subtree.
+  \item Split the other traversal by size. Preorder splits as \texttt{[root][next $k$ = left][rest = right]}. Postorder splits as \texttt{[first $k$ = left][rest = right][root]}.
+  \item Recurse on each side and sketch the tree as you go. Then read off the traversal you were asked for.
+\end{enumerate}
+\know Inorder plus either preorder or postorder determines the tree. \textbf{Preorder plus postorder alone does not} (a node with one child is ambiguous; T/F PB2.80 is True).
+For a BST, preorder or postorder \emph{alone} is enough, because the inorder is just the sorted keys (PB2.68).
+
+\textbf{Fast check:} a preorder answer must start with the root, and a postorder answer must end with it.
+
+\traps
+\begin{itemize}
+  \item The bank's trees are \textbf{not BSTs}, so the sorted list is a trap option.
+  \item Swapping a parent with its only child.
+  \item Emitting the right subtree before the left.
+  \item Level-order interleaving.
+\end{itemize}
+
+\ex PB2.82: preorder \texttt{11,19,31,7,10}, inorder \texttt{31,19,11,10,7}.
+\begin{itemize}
+  \item The root is 11, so the left subtree is $\{31,19\}$ and the right subtree is $\{10,7\}$.
+  \item The left subtree is 19 with left child 31. The right subtree is 7 with left child 10.
+\end{itemize}
+Postorder: \texttt{31,19,10,7,11}, which is (c).
+\end{mpat}
+
+\begin{mpat}{T2. Traverse a drawn tree, or reason about traversal orders}{PB2.48, 2.74, 2.83, 2.86}
+\cue A drawn tree with ``the postorder is\ldots'' or ``the 17th element of the preorder'', \emph{or} an abstract stem such as ``the inorder is the reverse of the postorder; what can you infer?'' or ``which traversal is breadth-first?''
+
+\todo
+\begin{itemize}
+  \item \textbf{Drawn tree:} pre = N L R, in = L N R, post = L R N, level-order = row by row (a queue; this is the only \textbf{BFS} order). For ``$k$th element'' questions, write out the \emph{whole} sequence and count.
+  \item \textbf{Abstract questions:} write each order as a pattern and ask which subtree must be empty at every node for two patterns to match.
+    \begin{itemize}
+      \item in $=$ reverse(post): $LNR=NRL$, so L is always empty, which means a \textbf{right stick}.
+      \item in $=$ pre: right stick. in $=$ post: left stick.
+      \item pre $=$ reverse(post) holds \textbf{if and only if every node has at most one child}, which includes zig-zag sticks. pre $=$ post never holds once the tree has more than one node.
+    \end{itemize}
+\end{itemize}
+\ex PB2.86 asks for the postorder. Finish each child subtree completely before writing its parent. The answer is (a).
+\end{mpat}
+
+\begin{mpat}{T3. Inorder predecessor and successor: locate them, or give the cost}{PB2.71, 2.72, 2.73}
+\todo
+\begin{itemize}
+  \item \textbf{Successor:} go right \textbf{once}, then left as far as possible.
+  \item \textbf{Predecessor:} go left \textbf{once}, then right as far as possible.
+  \item These rules work in \emph{any} binary tree (PB2.73 is not a BST), because they are about inorder position.
+  \item Stop as soon as the move is impossible. If the right child has no left child, the right child itself is the successor.
+\end{itemize}
+\know The walk follows at most one root-to-leaf path, so it costs $\T(h)$: \textbf{average $\T(\log n)$} and worst $\T(n)$. The successor of any node that \emph{has a right child} has \textbf{no left child}, so deleting it is the easy case. A node with no right child, such as a root with no right subtree, has its successor above it, or none at all.
+
+\traps
+\begin{itemize}
+  \item Taking the direct child.
+  \item Taking the deepest or extreme leaf.
+  \item Answering the worst case $\T(n)$ when the stem says ``average'' (PB2.72 is $\T(\log n)$).
+\end{itemize}
+
+\ex PB2.73. The predecessor of 63: go left to 24, which has no right child, so it is 24. The successor: go right to 11, then left to 38, which has no left child, so it is 38. The sum is $24+38=62$.
+\end{mpat}
+
+\begin{mpat}{T4. AVL insertion trace}{PB2.52, 2.53, 2.68, 2.69}
+\cue ``Insert the following elements, in order, into an initially empty AVL tree\ldots'' or ``after 33 is inserted and all rotations are complete''. The answer is a level-order, a preorder, a picture, or ``the successor of the root''.
+
+\todo
+\begin{enumerate}
+  \item Insert as in a plain BST.
+  \item Walk \textbf{up} from the new leaf, recomputing heights and balance factors.
+  \item Stop at the \textbf{first} (lowest) node $Z$ with $|\text{BF}|=2$.
+  \item Classify $Z$ using its BF and the BF of its child on the heavy side:
+    \begin{center}
+    \begin{tabular}{lll}
+    $Z=+2$, left child $+1$ & \textbf{LL} & right-rotate $Z$ \\
+    $Z=+2$, left child $-1$ & \textbf{LR} & left-rotate the child, then right-rotate $Z$ \\
+    $Z=-2$, right child $-1$ & \textbf{RR} & left-rotate $Z$ \\
+    $Z=-2$, right child $+1$ & \textbf{RL} & right-rotate the child, then left-rotate $Z$ \\
+    \end{tabular}
+    \end{center}
+    \textbf{Rule of thumb:} if the signs differ, it is a double rotation.
+  \item \textbf{Shortcut for any case:} take $Z$, its child, and its grandchild on the insert path. The \textbf{middle value} of the three becomes the subtree root, with the smaller on its left and the larger on its right. Reattach the four hanging subtrees in inorder order.
+  \item \textbf{Stop.} One fix restores the height, so no ancestor needs fixing. Move on to the next insert.
+\end{enumerate}
+\traps
+\begin{itemize}
+  \item No rebalancing at all.
+  \item A single rotation where a double is needed.
+  \item Rotating at the wrong node. The first unbalanced node can be \emph{far above} the new leaf (PB2.53: the root).
+  \item The correct tree but read off in the wrong traversal order.
+\end{itemize}
+\know Inserting $2^k-1$ \emph{sorted} keys produces a \emph{perfect} tree (PB2.69). For a BST given only its postorder, the last element is the root and the remaining keys split by value (PB2.68).
+
+\ex PB2.53. Insert 33. Walking up: 32 is $-1$, 31 is $-1$, 34 is $+1$, and the root 29 is $-2$. The signs differ, so it is an \textbf{RL} rotation at 29, and 31 becomes the root.
+\end{mpat}
+
+\begin{mpat}{T5. AVL deletion trace (successor or predecessor)}{PB2.50, 2.51, 2.75}
+\cue A drawn AVL tree, then ``delete $x$ \ldots{} replace with the inorder successor (or predecessor) \ldots{} what is the level-order / postorder / the children of 16?''
+
+\todo
+\begin{enumerate}
+  \item With 0 or 1 child, splice the node out. With 2 children, copy in the successor or predecessor (\textbf{whichever the stem says}), then remove that node from its old spot.
+  \item Walk up from the \textbf{parent of the node you physically removed} to the root, recomputing balance factors.
+  \item At \textbf{every} node with $|\text{BF}|=2$, rotate. The heavy child can now have \textbf{BF 0}; in that case use a \textbf{single} rotation.
+  \item \textbf{Do not stop after one fix.} A rotation after a delete can shrink the subtree, so keep walking up to the root.
+  \item For delete-then-insert questions, finish all of the delete's rebalancing first.
+\end{enumerate}
+\traps
+\begin{itemize}
+  \item Forgetting to rebalance.
+  \item Using the predecessor when the stem says successor. The two can give different trees, and one may need a rotation while the other does not (PB2.50 vs.\ 2.51).
+  \item Forgetting the rotation caused by the follow-up insert (PB2.75).
+\end{itemize}
+
+\ex PB2.75.
+\begin{enumerate}
+  \item Delete 13: its successor 16 moves up to the root.
+  \item The root is now $+2$ and its left child 5 has BF 0, so do a single right rotation.
+  \item Insert 9: this causes an LR rotation at 10.
+\end{enumerate}
+The children of 16 are 9 and 26, which is (e).
+\end{mpat}
+
+\begin{mpat}{T6. Counting rotations, and ``which AVL statement is TRUE?''}{PB2.66, 2.57, 2.92, 2.93}
+\todo
+\begin{itemize}
+  \item \textbf{Counting:} run T4/T5 step by step and keep a tally. \textbf{LL/RR count as 1. LR/RL count as 2.} PB2.66 gives a total of 6. The distractor 4 counts each double rotation as 1.
+  \item \textbf{Statements:} test each one against these facts.
+    \begin{itemize}
+      \item An insert needs at most one single or double rotation, so a ``triple rotation'' \textbf{never} happens on an insert. A \textbf{delete} can need 3 or more rotations: a 12-node tree can need up to 4. If the question asks about deletion, the answer flips.
+      \item Rebalancing after a delete \textbf{can take more than $O(1)$}.
+      \item Balance must hold at \textbf{every} node, not just the root.
+      \item BF $\pm1$ is legal. You rotate only at $\pm2$, and a double rotation may be needed, so ``negative BF means a single left rotation'' is false.
+      \item BF is defined by \textbf{heights}, not node counts.
+      \item Balancing an arbitrary stick takes $\T(n)$ rotations, not $O(\log n)$.
+      \item AVL search is never worse than $O(\log n)$.
+    \end{itemize}
+\end{itemize}
+In this bank, the answer to ``which is TRUE about AVL'' was (e) all three times. Still check every option.
+\end{mpat}
+
+\begin{mpat}{T7. Balance a zig-zag stick from the bottom up}{PB2.58, 2.59}
+\todo
+\begin{enumerate}
+  \item Turn the drawing into key order: a left child is smaller and a right child is larger. In PB2.58 this gives $B<D<C<A$.
+  \item Work bottom-up. At each node, compute its BF from the \emph{current} subtree, which earlier fixes may have rotated. Apply the four cases. If the heavy child has BF 0, use a single rotation.
+  \item The result is a valid AVL tree but \textbf{not necessarily perfectly balanced}.
+\end{enumerate}
+\ex At B there is an RL rotation, giving $D(B,C)$. At A, BF $=+2$ and its child D has BF 0, so do a single right rotation. The root is \textbf{D} with BF $=1-2=-1$.
+\end{mpat}
+
+\begin{mpat}{T8. AVL complexity and size bounds}{PB2.54, 2.55, 2.56, 2.76, 2.77}
+\know
+\begin{itemize}
+  \item \textbf{A strange number of items:} searching an AVL tree of $N=f(n)$ items costs $\T(\log N)$. Simplify the log: $\log(n^4 3^n)=4\log n + n\log3=\T(n)$ (PB2.54).
+  \item \textbf{AVL sort} costs $\T(n\log n)$ in the best, average, \emph{and} worst case. Sorted input neither helps nor hurts.
+  \item \textbf{Max and min nodes for height $h$} (leaf $=1$): max $=2^h-1$, min $=N(h)$. For $h=5$: $31-12=19$ (PB2.77). The distractor 43 comes from the leaf $=0$ convention.
+  \item \textbf{``How many keys can you insert before a rotation is needed?''} With \emph{real-valued} keys you can always fill the shallowest gap, so the answer is $\infty$ (PB2.76).
+\end{itemize}
+\end{mpat}
+
+\begin{mpat}{T9. Insertion orders that produce a stick (worst-case BST)}{PB2.62, 2.95}
+\know The BST is a stick \textbf{if and only if every inserted key is the minimum or the maximum of itself and all keys still to come}.
+There are 2 choices for each of the first $n-1$ keys, so there are $\mathbf{2^{n-1}}$ stick orders. For 12 keys that is 2048.
+
+\todo To identify one, scan each option left to right. Reject it at the first key that has later keys on \emph{both} sides of it.
+\traps 2 (only sorted and reverse-sorted orders), $2^n$ (off by one), $n!$, and Catalan numbers.
+\end{mpat}
+
+\begin{mpat}{T10. BST cost in $h$ vs.\ $n$, BST-vs-binary-tree, construction facts}{PB2.63, 2.64, 2.67}
+\todo
+\begin{itemize}
+  \item If the stem allows $h$, answer in $h$: search, insert, and delete are all $\T(h)$ in the worst case. $\T(\log n)$ is correct only if the tree is balanced.
+  \item ``True of a BST but not of a binary tree'' means the \textbf{ordering} property: the inorder is sorted. Reject statements that are true of both kinds of tree, and AVL-only claims such as ``self-balancing''.
+  \item Words like ``guarantee'' or ``always'' about randomized insertion make the statement false, because a random order can still come out sorted (PB2.67).
+\end{itemize}
+\know
+\begin{itemize}
+  \item A sorted array builds a minimum-height BST in $\T(n)$ by inserting middle-out.
+  \item Sorted insertion into a pointer BST produces a stick. Into an array BST it needs $\T(2^n)$ space.
+  \item Different insertion orders can produce the same BST.
+  \item A generic (non-search) binary tree has no ordering, so search and remove are $\T(n)$.
+\end{itemize}
+\end{mpat}
+
+\begin{mpat}{T11. Array representation of trees}{PB2.60, 2.61, 2.65, 2.94}
+\know
+\begin{itemize}
+  \item \textbf{Right stick:} indices $1,3,7,15,31,63$ when 1-indexed ($2^k-1$), or $0,2,6,14,30$ when 0-indexed.
+  \item \textbf{Left stick:} indices $1,2,4,8,16$ when 1-indexed, or $0,1,3,7,15$ when 0-indexed.
+  \item \textbf{Space:} $\T(n)$ for a complete tree (best case) and $\T(2^n)$ for a stick (worst case). For a $k$-ary tree the worst case is $\T(k^n)$; PB2.61 gives $\T(n)$ and $\T(7^n)$. A pointer-based tree is always $\T(n)$.
+  \item Finding a parent costs $\T(1)$ in an array ($i/2$), but $\T(n)$ with pointers unless there is a parent pointer.
+  \item \textbf{Insert worst case is $\T(n)$ for both array-based and pointer-based trees}, according to the notes, the book's tables, and the book's own Practice Quiz.
+  \item $k$-ary, 1-indexed: the children of $i$ are at $k(i{-}1){+}2,\ldots,ki{+}1$. For a ternary tree that is $3i{-}1, 3i, 3i{+}1$.
+\end{itemize}
+\traps In PB2.94, 64 and 2 are \emph{left}-stick indices. $\T(n)$ is the best case, not the worst.
+
+\textbf{\color{trap}Bank key disagrees with the course, PB2.60:} the bank keys (e), claiming both (c) and (d) are true. It argues that an array insert can cost $\T(2^n)$ because of reallocation. The book's Practice Quiz asks the same question with key \textbf{(d)}, and states that (c) is false because insert is $\T(n)$ worst case for \emph{both} array-based and pointer-based trees. On the exam, go with the course: \textbf{(d)}.
+\end{mpat}
+
+\begin{mpat}{T12. Tree terminology and node heights}{PB2.84, 2.85, 2.89}
+\know
+\begin{itemize}
+  \item \textbf{Siblings} share the \emph{same parent}. Being at the same depth is not enough; such nodes are cousins.
+  \item An \textbf{internal} node has $\ge 1$ child, so a node with one child is internal. A \textbf{leaf} has 0 children.
+\end{itemize}
+\todo Label every node's height bottom-up (leaf $=1$), then compare the options against the labels.
+\end{mpat}
+
+\begin{mpat}{T13. ``What does this recursive tree function compute?''}{PB2.79, 2.87, 2.88; past exam Q7}
+\todo
+\begin{enumerate}
+  \item Write down what each case returns for \texttt{nullptr}, a leaf, an internal node, and the root (if \texttt{parent == nullptr} appears).
+  \item Ask what each kind of node \emph{contributes}.
+    \begin{itemize}
+      \item ``+1'' means the node counts itself.
+      \item ``0'' means the node is not counted.
+      \item A bare sum just passes the children's totals up.
+    \end{itemize}
+  \item Look at how the results are combined: \texttt{+} means counting, \texttt{max} means height, and \texttt{\&\&} means a property checked at every node.
+  \item If a helper passes \texttt{lower} and \texttt{upper} bounds down, it is a \textbf{valid-BST check}: every node is tested against \emph{all} of its ancestors.
+  \item Test it on a 3-node tree and on a single node.
+\end{enumerate}
+\ex PB2.88 returns 0 for a leaf and 1 + the children's totals for any node with a child, so it counts \textbf{internal nodes}. PB2.87 counts \textbf{leaves + the root}.
+\end{mpat}
+
+\begin{mpat}{T14. BST constraint puzzle}{PB2.78}
+\todo Translate each clue:
+\begin{itemize}
+  \item the first inorder element is the minimum, and the last is the maximum;
+  \item the last postorder element (or the first preorder element) is the root.
+\end{itemize}
+Then optimize within the allowed range on each side of the root. In PB2.78 the root is 16, the left side is 11--15, and the right side is 20--24, so the sum is 191.
+\end{mpat}
+
+\begin{mpat}{T15. Extra tree facts the same question styles can ask}{from the notes and the book's quiz}
+\begin{itemize}
+  \item \textbf{AVL height from $n$:} the maximum height is the largest $h$ with $N(h)\le n$; for example, $n=33$ gives $h=7$. The minimum height is $\lceil\log_2(n+1)\rceil$. If you know all the keys in advance, inserting medians first needs \textbf{0} rotations.
+  \item \textbf{Delete cascades:} the smallest AVL trees where one delete forces 2, 4, 6, or 8 rotations have 4, 12, 33, and 88 nodes, which are $N(3), N(5), N(7), N(9)$. The 4-node tree $2(1,4(3))$, after deleting 1, needs a double rotation.
+  \item \textbf{Is this search path valid?} Each probed key must fall inside the current $(lo,hi)$ window, which then narrows. Probes below the target must increase, and probes above it must decrease.
+  \item \textbf{Is this a valid BST postorder or preorder?} The root is the last element (postorder) or the first (preorder). The remaining keys must split into all-smaller then all-larger, recursively at every level.
+  \item \textbf{Counting:}
+    \begin{itemize}
+      \item A complete tree with $n$ nodes has $\lceil n/2\rceil$ leaves.
+      \item A full (proper) tree has leaves $=$ internal nodes $+1$.
+      \item The number of distinct BST shapes is the Catalan number $\frac{(2n)!}{(n+1)!\,n!}$. There are $n!$ insertion orders and $2^{n-1}$ sticks.
+    \end{itemize}
+  \item \textbf{Successor iteration:} one call is $\T(h)$, but walking the whole tree with successors is $\T(n)$ in total, which is amortized $\T(1)$ per step.
+\end{itemize}
+\end{mpat}
+
+% ---------------------------------------------------------------------
+\subsection{E. True/False Statements}
+\textbf{Watch the option order:} PB2.22 and PB2.81 list (a) False, (b) True, the reverse of the usual order. Match the \emph{word}, not the letter.
+
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm}X>{\centering\arraybackslash}p{1.1cm}}
+\toprule
+\textbf{Statement type} & \textbf{How to judge it} & \textbf{Key} \\
+\midrule
+``Both map and unordered\_map are $\T(1)$ average'' (2.10) & Name the real structure first. \texttt{std::map} is a red-black tree, so it is $\T(\log n)$. & F \\
+``\texttt{rand()} makes a great hash'' (2.21) & A hash function must be \textbf{deterministic}. & F \\
+``A hash table is best for days 1--31'' (2.22) & A small dense key range calls for a plain array (direct addressing). & F \\
+``This STL code gives an error'' (2.44) & \texttt{insert} needs a pair, and there is no \texttt{<<} for \texttt{vector}. & T \\
+``This tree is AVL balanced'' (2.70) & Check \textbf{every} node, not just the root. & F \\
+``Pre + post is not enough to identify the tree'' (2.80) & A node with one child is ambiguous. & T \\
+``The first postorder element of a BST is the min'' (2.81) & Counterexample: 5 with right child 7 has postorder 7, 5. & F \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\textbf{General rule:} words like ``both'', ``always'', ``must'', ``best'', and ``guarantee'' are an invitation to find one counterexample. A 2-node tree or a stick is usually enough.
+
+% =====================================================================
+\newpage
+\section{Part II --- Free Response (Programming) Patterns}
+
+\subsection*{What the real written section looks like}
+\begin{itemize}
+  \item \textbf{2 questions worth 20 points:} Q13, Searching in a Tree (8 pts, \textbf{15-line} limit), and Q14, Searching in a Hash Table (12 pts, \textbf{16-line} limit). These are bank PB2.112/113 and PB2.98.
+  \item The function signature is printed for you, and the requirements state \textbf{both time and auxiliary space}. ``Consider all sources of memory (stack and heap)'' means recursion depth counts as space.
+  \item You lose \textbf{1 point per line over the limit}. Partial credit is given, and syntax errors cost points.
+  \item ``You may use any C, C++, or STL function'' is the norm, but read every prompt: PB2.102 forbids the STL.
+\end{itemize}
+
+\subsection*{Step 1: decode the complexity line, because it tells you the data structure}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{6.4cm}X}
+\toprule
+\textbf{Stated requirement / cue} & \textbf{What it almost always means} \\
+\midrule
+\textbf{``average''} $O(n)$ on an unsorted array or string & one pass with \texttt{unordered\_map}/\texttt{unordered\_set} (F1, F3, F4) \\
+$O(n)$ time \textbf{and} $O(1)$ aux on an array or string & counters, two pointers, in place; \textbf{no containers} (F8) \\
+$O(1)$ aux on a \textbf{linked list} & pointer rewiring: dummy head, interleave, reverse (F9) \\
+$O(n\log n)$ with little extra space & sort first, then scan / two pointers / \texttt{lower\_bound} \\
+$O(n^2\log n)$ time, $O(n^2)$ space & enumerate all pairs, each with a \texttt{std::map} operation (F5) \\
+$O(N^2+Q)$, ``preprocess'' & build a full table, then $O(1)$ per query (F2) \\
+$O(n+q)$ on a tree with indexed queries & precompute per-node answers into arrays (F11) \\
+$O(MN)$ for $N$ strings of length $M$ & $O(M)$ canonical key per string, then hash (F4) \\
+``must implement quadratic probing'', $O(1)$ aux & explicit probe loop over \texttt{status} (F6) \\
+``use \texttt{partition()}'', ``no STL'', ``don't fully sort'' & quickselect: recurse into \textbf{one} side (F7) \\
+$O(\log n)$ average on a BST, $O(\log n)$ space & walk \textbf{one} root-to-leaf path (F13) \\
+$O(n)$ on a tree: ``level'', ``top to bottom'', ``side view'' & BFS with a \texttt{queue} and a level-size snapshot (F10) \\
+$O(n)$ on a tree: ``subtree'', ``descendants'', ``remove an edge'' & postorder DFS that \textbf{returns} an aggregate (F12, F14); with indexed queries, F11 \\
+$O(h)$ for a number about height $h$ & iterate a recurrence (F15) \\
+$O(n\log k)$, ``$k$ largest'', ``streaming median'' & heap of size $k$ / two heaps (F16) \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\textbf{Rules of thumb:}
+\begin{itemize}
+  \item ``Average'' usually signals a hash container. It also appears for a BST, whose \emph{average} height is $O(\log n)$ (exam Q13), and for quickselect or quicksort, because of the pivot.
+  \item The \textbf{space bound} is the strongest hint.
+    \begin{itemize}
+      \item $O(1)$ means no containers and no recursion.
+      \item $O(h)$ or $O(\log n)$ allows recursion but no $O(n)$ container.
+      \item $O(n)$ allows a hash map or a queue.
+    \end{itemize}
+  \item A separate ``$+Q$'' term means each query must cost $O(1)$.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{A. Hashing-based FRQs}
+
+\begin{fpat}{F1. Prefix sums + hash set (subarray sums)}{PB2.101}
+\fcue ``Contiguous subarray sums to 0 (or $k$)'', with $O(n)$ average time and $O(n)$ space. Key identity: $\text{sum}(a[i{+}1..j]) = P[j]-P[i]$, so a zero-sum subarray exists exactly when some prefix sum \textbf{repeats}.
+\begin{lstlisting}
+bool zero_contiguous_sum(const vector<int> &a) {
+    unordered_set<long long> seen{0};              // seed with the empty prefix!
+    long long sum = 0;
+    for (int x : a) {
+        sum += x;
+        if (!seen.insert(sum).second) return true; // this prefix sum was seen before
+    }
+    return false;
+}
+// count subarrays summing to k: unordered_map<long long,int> freq{{0,1}};
+//   for each x: sum += x; if ((it = freq.find(sum-k)) != end) cnt += it->second; ++freq[sum];
+\end{lstlisting}
+\traps
+\begin{itemize}
+  \item Forgetting the seed \texttt{0} misses zero-sum \emph{prefixes} such as \texttt{\{5,-5\}}.
+  \item Use \texttt{long long} so the running sum doesn't overflow.
+  \item An empty vector must return false, which the code above does for free.
+\end{itemize}
+\end{fpat}
+
+\begin{fpat}{F2. Precompute a table for $O(1)$ range queries}{PB2.97, 2.99}
+\fcue A ``data vector + queries vector'' asking for the count of value $v$ in $[start,end]$, with $O(N^2+Q)$. The bare $+Q$ means each answer is a table lookup. Build one prefix-count array per distinct value.
+\begin{lstlisting}
+unordered_map<uint32_t, vector<uint32_t>> pre;     // pre[v][i] = # of v in data[0, i)
+size_t n = data.size();
+for (uint32_t v : data) if (!pre.count(v)) pre[v].assign(n + 1, 0);
+for (auto &[v, c] : pre)
+    for (size_t i = 0; i < n; ++i) c[i + 1] = c[i] + (data[i] == v);
+for (const Query &q : queries) {
+    auto it = pre.find(q.id);                       // find, NOT [] (which would insert)
+    cout << (it == pre.end() ? 0 : it->second[q.end + 1] - it->second[q.start]) << ' ';
+}
+cout << '\n';
+\end{lstlisting}
+\traps
+\begin{itemize}
+  \item The range is inclusive, so the answer is \texttt{pre[end+1] - pre[start]}.
+  \item A value that never appears must print 0.
+  \item Print all the answers on one line.
+\end{itemize}
+Alternative in $O(N+Q\log N)$: keep a sorted index list per value and answer each query with \texttt{upper\_bound(e) - lower\_bound(s)}. Only use it if the bound allows it.
+\end{fpat}
+
+\begin{fpat}{F3. Hash map of first occurrence}{PB2.104 (also the two-sum shape)}
+\fcue ``Maximum distance between repeated elements'', ``earliest/latest index'', with average $O(n)$ time and space. For any value, the farthest pair is its first and last occurrence.
+\begin{lstlisting}
+int largest_distance(const vector<int> &arr) {
+    unordered_map<int, int> first;                       // value -> first index
+    int best = 0;
+    for (int i = 0; i < (int)arr.size(); ++i) {
+        auto [it, inserted] = first.emplace(arr[i], i);  // never overwrites
+        if (!inserted) best = max(best, i - it->second);
+    }
+    return best;
+}
+\end{lstlisting}
+\traps \texttt{first[arr[i]] = i} written unconditionally \textbf{overwrites} the first index, so it measures consecutive gaps instead. For two-sum, look up \texttt{target - x} \emph{before} inserting \texttt{x}.
+\end{fpat}
+
+\begin{fpat}{F4. Canonical key, then group in a hash map}{PB2.106}
+\fcue ``Largest subset of equivalent strings'' (rotations, shifts, anagrams), with $O(MN)$. Comparing every pair costs $O(N^2M)$, so instead map each string to an $O(M)$ \textbf{canonical form} and group by it.
+\begin{lstlisting}
+string rot_key(const string &s) {                  // shift so that s[0] becomes 'a'
+    string key = s;
+    int k = s.empty() ? 0 : s[0] - 'a';
+    for (char &c : key) c = char('a' + (c - 'a' - k + 26) % 26);   // +26: no negative %
+    return key;
+}
+unordered_map<string, vector<string>> groups;
+for (const string &s : S) groups[rot_key(s)].push_back(s);   // anagrams: key = 26 counts
+\end{lstlisting}
+Then return the largest group. For an empty input, return an empty vector.
+\traps In C++, \texttt{\%} of a negative number is negative, so add 26 first. Sorting each string to build an anagram key costs $O(M\log M)$. To stay at $O(M)$, use a 26-count signature built as \texttt{to\_string(cnt[i]) + '\#'}. Don't store the counts in \texttt{char}s, because they wrap around.
+\end{fpat}
+
+\begin{fpat}{F5. Enumerate pairs, count matches in a map keyed by pair}{PB2.103}
+\fcue ``Count axis-parallel rectangles'', with $O(n^2\log n)$ time and $O(n^2)$ space. The $n^2$ means you enumerate pairs, and the $\log n$ means one \texttt{std::map} operation per pair.
+\begin{lstlisting}
+map<int, vector<int>> cols;                        // x -> the y's on that vertical line
+for (const Point &p : points) cols[p.x].push_back(p.y);
+map<pair<int, int>, int> seen;                     // (y1,y2) -> # earlier lines having it
+int total = 0;
+for (auto &[x, ys] : cols) {
+    sort(ys.begin(), ys.end());
+    for (size_t i = 0; i < ys.size(); ++i)
+        for (size_t j = i + 1; j < ys.size(); ++j)
+            total += seen[{ys[i], ys[j]}]++;       // pair with every earlier match
+}
+\end{lstlisting}
+\traps
+\begin{itemize}
+  \item \texttt{unordered\_map<pair<int,int>,int>} \textbf{does not compile}, because there is no \texttt{std::hash} for \texttt{pair}. Use \texttt{std::map}.
+  \item Canonicalize each pair ($y_1<y_2$).
+  \item The idiom \texttt{total += seen[k]++} counts $\binom{k}{2}$ per key with no double counting.
+\end{itemize}
+\end{fpat}
+
+\begin{fpat}{F6. Open addressing: write the probe loop (official exam Q14)}{PB2.98, 2.100}
+\fcue You are given \texttt{enum class Status \{Empty, Occupied, Deleted\}} with \texttt{buckets} and \texttt{status} vectors, and told to ``implement quadratic probing'' in $O(n)$ time with $O(1)$ space. The \emph{mechanism} is what gets graded.
+\begin{lstlisting}
+bool exists(const HashTable &tbl, int val) {
+    long long M = (long long)tbl.buckets.size();
+    if (M == 0) return false;
+    long long home = ((val % M) + M) % M;                    // safe for negative val
+    for (long long i = 0; i < M; ++i) {                      // at most M probes
+        long long idx = (home + 1 * i + 2 * i * i) % M;      // c1 = 1, c2 = 2 (from the stem)
+        if (tbl.status[idx] == Status::Empty) return false;  // end of the probe chain
+        if (tbl.status[idx] == Status::Occupied && tbl.buckets[idx] == val) return true;
+    }                                                        // Deleted: keep probing
+    return false;
+}
+\end{lstlisting}
+\traps
+\begin{itemize}
+  \item \textbf{Deleted $\ne$ Empty.} Skip \texttt{Deleted} slots and stop only at \texttt{Empty}.
+  \item Match only on \texttt{Occupied}, because a \texttt{Deleted} slot may still hold the old value.
+  \item Bound the loop by $M$, or a full table loops forever.
+  \item Compute \texttt{(home + c1*i + c2*i*i) \% M} from the \textbf{home} slot each time. Adding \texttt{c2*i*i} to the \emph{previous} probe index is wrong.
+  \item \texttt{std::find} over \texttt{buckets} ignores probing and loses the mechanism points.
+  \item For linear probing use \texttt{(home + i) \% M}. For double hashing use \texttt{(home + i*h2) \% M}.
+\end{itemize}
+\end{fpat}
+
+% ---------------------------------------------------------------------
+\subsection{B. Array, String and Linked-List FRQs}
+
+\begin{fpat}{F7. Quickselect: partition, then keep one side}{PB2.102}
+\fcue ``Find the median or $k$th quickly'', ``use quicksort's \texttt{partition()}'', \textbf{no STL}, ``points deducted for unnecessary complexity''. Average $O(n)$ beats sorting's $O(n\log n)$.
+\begin{lstlisting}
+double select_kth(double a[], int n, int k) {   // k-th smallest (0-indexed), avg O(n)
+    int left = 0, right = n;                     // [left, right) still contains index k
+    while (true) {
+        int p = partition(a, left, right);       // pivot lands at its sorted index p
+        if (p == k) return a[k];
+        if (p < k) left = p + 1; else right = p; // keep ONE side only
+    }
+}
+// median: k = (n-1)/2; if n is even, average a[k] with find_min(a, k+1, n)  (all >= a[k])
+\end{lstlisting}
+\traps Recursing into \emph{both} sides is quicksort, which is $O(n\log n)$. Mixing inclusive and exclusive bounds causes infinite loops. Divide by \texttt{2.0}.
+\end{fpat}
+
+\begin{fpat}{F8. Counters instead of a stack (parentheses)}{PB2.105}
+\fcue ``Balanced parentheses'' / ``minimum additions'' with $O(1)$ aux space. With \textbf{one} bracket type, the stack's height is just a counter. With \textbf{several} bracket types, use a \texttt{std::stack<char>} ($O(n)$ space).
+\begin{lstlisting}
+int min_add(const string &s) {
+    int open = 0, added = 0;
+    for (char c : s) {
+        if (c == '(') ++open;
+        else if (open > 0) --open;   // this ')' matches an earlier '('
+        else ++added;                // unmatched ')': must add a '('
+    }
+    return added + open;             // each leftover '(' needs a ')'
+}
+\end{lstlisting}
+\traps $|\#( - \#)|$ is \textbf{wrong}: \texttt{")("} needs 2. Using a \texttt{std::stack} breaks the $O(1)$ space requirement.
+\end{fpat}
+
+\begin{fpat}{F9. Linked-list deep copy with random pointers}{PB2.96}
+\fcue ``Deep copy'' and ``random pointer''. $O(n)$ aux means an \texttt{unordered\_map<Node*,Node*>} from each original to its copy. $\Theta(1)$ aux means \textbf{interleave} the copies (A$\to$A$'\to$B$\to$B$'$), so that \texttt{copy(x) == x->next}.
+\begin{lstlisting}
+Node *copy_random_list(Node *head) {
+    unordered_map<Node *, Node *> copy_of;        // original -> copy
+    for (Node *cur = head; cur; cur = cur->next) copy_of[cur] = new Node(cur->val);
+    for (Node *cur = head; cur; cur = cur->next) {
+        copy_of[cur]->next   = cur->next   ? copy_of[cur->next]   : nullptr;
+        copy_of[cur]->random = cur->random ? copy_of[cur->random] : nullptr;
+    }
+    return head ? copy_of[head] : nullptr;
+}
+\end{lstlisting}
+The $\Theta(1)$ version has three passes:
+\begin{enumerate}
+  \item Weave a copy in after each node.
+  \item Set \texttt{cur->next->random = cur->random->next}, guarding against a null \texttt{random}.
+  \item Unzip the two lists using a dummy head, and \textbf{restore the original list}.
+\end{enumerate}
+\traps
+\begin{itemize}
+  \item A \texttt{nullptr} head must return \texttt{nullptr}.
+  \item \texttt{random} can be null.
+  \item The copy must never point into the original list.
+\end{itemize}
+\end{fpat}
+
+% ---------------------------------------------------------------------
+\subsection{C. Tree FRQs}
+
+\begin{fpat}{F10. BFS level by level with \texttt{std::queue}}{PB2.107, 2.110}
+\fcue ``Level order'', ``top to bottom'', ``standing on the right side'', ``flatten into a list (left child before right)'', with $O(n)$ time and space. Snapshot \texttt{q.size()} before each level so you know where the level ends.
+\begin{lstlisting}
+vector<int> right_side_view(Node *root) {
+    vector<int> view;
+    if (!root) return view;
+    queue<Node *> q;
+    q.push(root);
+    while (!q.empty()) {
+        size_t level = q.size();                         // # nodes on this level
+        for (size_t i = 0; i < level; ++i) {
+            Node *cur = q.front(); q.pop();
+            if (i + 1 == level) view.push_back(cur->val);  // last node on the level
+            if (cur->left) q.push(cur->left);
+            if (cur->right) q.push(cur->right);
+        }
+    }
+    return view;
+}
+\end{lstlisting}
+\textbf{Heap flattening (PB2.110):} in a plain BFS, \textbf{push the children before} you overwrite the pointers. Then set \texttt{cur->left = cur->right = nullptr}, link \texttt{prev->right = cur}, and set \texttt{prev = cur}. Never \texttt{new} or \texttt{delete} a node.
+\end{fpat}
+
+\begin{fpat}{F11. Level-order indexing + reverse pass for subtree aggregates}{PB2.108}
+\fcue An $n$-ary tree (\texttt{vector<Node*> children}), nodes named by their \textbf{level-order index}, $q$ queries, and $O(n+q)$.
+\todo
+\begin{enumerate}
+  \item BFS into \texttt{vector<Node*> order}. Loop \textbf{by index}, because the vector grows while you scan it.
+  \item Iterate the vector \textbf{backwards}. Children always have larger indices than their parent, so this is a valid bottom-up order with no recursion.
+  \item Accumulate each node's subtree sum and count into arrays, then answer each query in $O(1)$.
+\end{enumerate}
+\traps
+\begin{itemize}
+  \item A range-for over a vector you are \texttt{push\_back}-ing into is undefined behavior.
+  \item \texttt{for (size\_t i = n; i-- > 0;)} is the safe way to loop backwards with unsigned indices.
+  \item Compute averages in \texttt{double}.
+  \item Recomputing each queried node's subtree costs $O(nq)$.
+\end{itemize}
+\end{fpat}
+
+\begin{fpat}{F12. Postorder DFS that returns the subtree aggregate}{PB2.109; also height, size, and subtree-sum questions}
+\fcue ``Subtree sum'', ``remove exactly one edge'', the hint ``helper that finds the sum of a subtree'', and $O(n)$. Compute every subtree sum \textbf{once}, bottom-up, and record it on the way out.
+\begin{lstlisting}
+long long subtree_sum(Node *n, vector<long long> &sums) {
+    if (!n) return 0;
+    long long s = n->val + subtree_sum(n->left, sums) + subtree_sum(n->right, sums);
+    sums.push_back(s);                              // postorder: the root's sum is last
+    return s;
+}
+bool equal_tree_partition(Node *root) {
+    if (!root) return false;
+    vector<long long> sums;
+    long long total = subtree_sum(root, sums);
+    sums.pop_back();                                // there is no edge above the root
+    for (long long s : sums) if (2 * s == total) return true;   // 2*s, not total/2
+    return false;
+}
+\end{lstlisting}
+\traps
+\begin{itemize}
+  \item Calling \texttt{sum(child)} afresh from every node costs $O(n^2)$.
+  \item Exclude the root's own sum: for $0(-1,1)$ the correct answer is false.
+  \item Test \texttt{2*s == total}, because \texttt{total/2} is wrong for odd totals.
+\end{itemize}
+\end{fpat}
+
+\begin{fpat}{F13. BST search: walk one path (official exam Q13)}{PB2.112, 2.113}
+\fcue ``BST-based set'', ``exists'', $O(\log n)$ average, ``up to $O(\log n)$ aux''. The space allowance exists to permit recursion; an iterative walk uses $O(1)$.
+\begin{lstlisting}
+bool exists(Node *node, int val) {
+    while (node) {
+        if (val == node->val) return true;
+        node = val < node->val ? node->left : node->right;
+    }
+    return false;
+}
+\end{lstlisting}
+\traps
+\begin{itemize}
+  \item Searching \emph{both} subtrees is $O(n)$. It is correct but loses most of the credit.
+  \item In the recursive version, every path must \texttt{return}.
+  \item \texttt{nullptr} must return false.
+\end{itemize}
+\end{fpat}
+
+\begin{fpat}{F14. Rebuild a BST by returning the new subtree root}{PB2.114}
+\fcue ``Remove all nodes outside $[lo,hi]$ while keeping the BST property; return the root.'' The parent re-attaches its children with \texttt{root->left = f(root->left)}. The BST property lets you drop a node \emph{together with one whole side}.
+\begin{lstlisting}
+Node *trim_bst(Node *root, int lo, int hi) {       // postorder: trim children first
+    if (!root) return nullptr;
+    root->left  = trim_bst(root->left, lo, hi);     // RE-ASSIGN the children
+    root->right = trim_bst(root->right, lo, hi);
+    if (root->val >= lo && root->val <= hi) return root;
+    Node *keep = root->val < lo ? root->right : root->left;  // other side is now nullptr
+    delete root;                                    // "removes" the node: free it
+    return keep;
+}
+\end{lstlisting}
+\traps
+\begin{itemize}
+  \item Returning \texttt{nullptr} when the root is out of range is wrong, because its other side may hold valid nodes.
+  \item Calling \texttt{trim\_bst(root->left, \ldots)} without storing the result changes nothing.
+  \item ``Removes'' plus ``consider heap memory'' means you should \texttt{delete} the dropped nodes. The version above frees every one of them, in 10 lines.
+\end{itemize}
+A shorter version skips the cleanup. If the root is below \texttt{lo}, return \texttt{trim\_bst(root->right, lo, hi)}, because the root and its whole left side are out of range. Mirror this for \texttt{hi}. This version leaks the nodes it skips.
+\end{fpat}
+
+\begin{fpat}{F15. Turn a structural recurrence into a loop}{PB2.111}
+\fcue ``Minimum number of nodes in an AVL tree of height $h$'' with $O(h)$. Iterate $N(h)=N(h{-}1)+N(h{-}2)+1$. The naive double recursion is exponential.
+\begin{lstlisting}
+long long min_avl_nodes(int h) {           // single node = height 1: 1, 2, 4, 7, 12, ...
+    if (h <= 0) return 0;
+    long long prev = 0, cur = 1;           // N(0) = 0, N(1) = 1
+    for (int i = 2; i <= h; ++i) { long long nxt = cur + prev + 1; prev = cur; cur = nxt; }
+    return cur;
+}
+\end{lstlisting}
+\traps Use the height convention the prompt gives ($h=3\to4$ here).
+\end{fpat}
+
+\begin{fpat}{F16. Heaps (not in this bank, but in the same style)}{priority\_queue}
+\fcue ``$k$ largest'', ``streaming median'', ``repeatedly take the min or max''.
+\begin{itemize}
+  \item \textbf{Top-$k$:} keep a min-heap of size $k$, for $O(n\log k)$.
+  \item \textbf{Running median:} keep a max-heap for the lower half and a min-heap for the upper half, with sizes differing by at most 1.
+\end{itemize}
+\begin{lstlisting}
+priority_queue<int, vector<int>, greater<int>> pq;   // min-heap; default is a max-heap
+for (int x : a) { pq.push(x); if ((int)pq.size() > k) pq.pop(); }   // pq holds the k largest
+\end{lstlisting}
+\end{fpat}
+
+\begin{fpat}{F17. Likely variants not in this bank (templates tested)}{BST, AVL, lists, sorting, heaps}
+\fcue These follow the same cues and constraints as F1--F16 and are standard for these topics.
+
+\textbf{Validate a BST} (pass bounds down). Checking only a node's direct children is \textbf{wrong}, because a grandchild can break the ordering.
+\textbf{$k$th smallest in a BST:} an inorder walk with an early exit, $O(h+k)$.
+\begin{lstlisting}
+bool valid(Node *n, const Node *lo = nullptr, const Node *hi = nullptr) {
+    if (!n) return true;
+    if ((lo && n->val <= lo->val) || (hi && n->val >= hi->val)) return false;
+    return valid(n->left, lo, n) && valid(n->right, n, hi);
+}
+void kth(Node *n, int &k, int &out) {         // k is 1-indexed; out receives the answer
+    if (!n || k <= 0) return;
+    kth(n->left, k, out);
+    if (--k == 0) { out = n->val; return; }
+    kth(n->right, k, out);
+}
+\end{lstlisting}
+\textbf{Height-balanced check in $O(n)$:} return the height, or $-1$ as an ``unbalanced'' sentinel. Calling \texttt{height()} from every node is $O(n\log n)$ to $O(n^2)$.
+\textbf{Rotations:} the caller must re-assign the parent's link.
+\begin{lstlisting}
+int bal_h(Node *n) {                          // returns -1 if unbalanced anywhere
+    if (!n) return 0;
+    int l = bal_h(n->left);  if (l < 0) return -1;
+    int r = bal_h(n->right); if (r < 0 || abs(l - r) > 1) return -1;
+    return 1 + max(l, r);
+}
+Node *rotate_right(Node *y) { Node *x = y->left;  y->left = x->right; x->right = y; return x; }
+Node *rotate_left (Node *x) { Node *y = x->right; x->right = y->left; y->left = x; return y; }
+\end{lstlisting}
+\textbf{Linked lists in $O(1)$ space:} reverse with three pointers, find the middle with slow/fast pointers (the same trick detects cycles), and merge two sorted lists with a dummy head.
+\begin{lstlisting}
+Node *reverse(Node *h) { Node *prev = nullptr;
+    while (h) { Node *nx = h->next; h->next = prev; prev = h; h = nx; } return prev; }
+Node *middle(Node *h) { Node *slow = h, *fast = h;
+    while (fast && fast->next) { slow = slow->next; fast = fast->next->next; } return slow; }
+\end{lstlisting}
+\textbf{Sort, then sweep} (merge intervals, meeting rooms, two pointers), $O(n\log n)$:
+\begin{lstlisting}
+sort(v.begin(), v.end());                           // pairs sort by .first, then .second
+for (auto &p : v)
+    if (!out.empty() && p.first <= out.back().second) out.back().second = max(out.back().second, p.second);
+    else out.push_back(p);
+\end{lstlisting}
+\textbf{$k$-way merge with a min-heap of (value, list, index)}, $O(N\log k)$ time and $O(k)$ space:
+\begin{lstlisting}
+using T = pair<int, pair<size_t, size_t>>;
+priority_queue<T, vector<T>, greater<T>> pq;        // min-heap
+for (size_t i = 0; i < lists.size(); ++i) if (!lists[i].empty()) pq.push({lists[i][0], {i, 0}});
+while (!pq.empty()) {
+    auto [v, ij] = pq.top(); pq.pop(); out.push_back(v);
+    auto [i, j] = ij;
+    if (j + 1 < lists[i].size()) pq.push({lists[i][j + 1], {i, j + 1}});
+}
+\end{lstlisting}
+\end{fpat}
+
+% ---------------------------------------------------------------------
+\subsection{D. STL costs, line limits, and what graders look for}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.6cm}X}
+\toprule
+\textbf{Idiom} & \textbf{Cost} & \textbf{Trap} \\
+\midrule
+\texttt{um.find(k)}, \texttt{um.count(k)} & $O(1)$ avg & neither one inserts \\
+\texttt{um[k]} & $O(1)$ avg & \textbf{inserts} a default value if missing; not allowed on a \texttt{const} map \\
+\texttt{us.insert(x).second}, \texttt{um.emplace(k,v)} & $O(1)$ avg & tests and inserts in one call; never overwrites \\
+\texttt{map[]}; \texttt{map}/\texttt{set} \texttt{find}, \texttt{insert}, \texttt{erase} & $O(\log n)$ & iterates in sorted key order; \texttt{set} has no \texttt{[]} \\
+\texttt{m.lower\_bound(x)} (member function) & $O(\log n)$ & \texttt{std::lower\_bound} on a map or set is $O(n)$ \\
+\texttt{lower\_bound}/\texttt{upper\_bound} on a sorted vector & $O(\log n)$ & count in $[s,e]$ = \texttt{upper(e) - lower(s)} \\
+\texttt{sort(b, e, cmp)} & $O(n\log n)$ & \texttt{cmp} must be strict: use \texttt{<}, never \texttt{<=} \\
+\texttt{priority\_queue} push/pop & $O(\log n)$ & max-heap by default; \texttt{greater<T>} gives a min-heap \\
+\texttt{queue}/\texttt{stack} push/pop & $O(1)$ & \texttt{pop()} returns \texttt{void}, so read \texttt{front()}/\texttt{top()} first \\
+\texttt{vector::push\_back} & amortized $O(1)$ & invalidates iterators, so loop by index \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\textbf{Line limits.} Assume every line counts, including helper functions and lone closing braces. To save lines:
+\begin{itemize}
+  \item use range-for loops and structured bindings;
+  \item use \texttt{insert(\ldots).second} instead of a separate find-then-insert;
+  \item use a ternary to pick left or right;
+  \item use a dummy head node to avoid special cases;
+  \item return early instead of setting flags.
+\end{itemize}
+Don't cram several statements onto one line, because unreadable code can lose points.
+
+\textbf{What graders look for:}
+\begin{enumerate}
+  \item The stated time \textbf{and} space, with the recursion stack counted as space.
+  \item The required mechanism: probing, \texttt{partition()}, no \texttt{new}/\texttt{delete}.
+  \item Edge cases: \texttt{nullptr}, empty input, an absent key (return 0 or false \emph{without} inserting it), negative numbers with \texttt{\%}, and overflow.
+  \item Input contracts: don't modify the tree when told not to, restore the input list, and match the output format exactly.
+  \item Correct syntax. A correct slower solution earns partial credit; a broken optimal one may not.
+\end{enumerate}
+
+\subsection{E. Multi-part code reading (Section C style)}
+\textbf{Format:} one short program (about 20 lines) followed by four multiple-choice parts about it. The questions test \textbf{STL semantics}, not complexity.
+\begin{enumerate}
+  \item \textbf{Find the exact type of every expression.} A range-for element of a \texttt{map<K,V>} is \texttt{pair<const K,V>}, while \texttt{m[k]} is \texttt{V\&}. Plain \texttt{auto} \emph{copies}; use \texttt{const auto\&} to avoid the copy.
+  \item \textbf{Is the container ordered?} \texttt{std::map} iterates by sorted key, so ``first'' means the smallest key. \texttt{unordered\_map} order is ``impossible to determine''.
+  \item \textbf{Does it compile?} Look for \texttt{<<} on a \texttt{pair} or \texttt{vector}, \texttt{.first} or \texttt{.second} applied to an \texttt{int}, and a missing \texttt{pair} in \texttt{insert}.
+  \item \textbf{Side effects:} \texttt{operator[]} inserts the key.
+\end{enumerate}
+\textbf{\color{trap}Bank key error:} in PB2.37 Part IV the correct answer is (b) \texttt{foods["cabbage"].second}, not (c). See card M3.
+
+% =====================================================================
+\newpage
+\section*{Appendix --- Every bank question, its pattern, and its keyed answer}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{8.0cm}}
+\toprule
+\textbf{ID} & \textbf{Title} & \textbf{Pattern} & \textbf{Keyed answer (FRQ: required complexity)} \\
+\midrule
+\endhead
+2.1 & Minimum Deletions & H1 & (b) $\Theta$(n) \\
+2.2 & Symmetric Pairs & H1 & (e) $\Theta$(n) \\
+2.3 & Collision Resolution & H4 & (b) [X, 4, X, 10, X, X, 2, 12, 7, X] \\
+2.4 & Compression by Modulo & H3 & (e) student IDs \\
+2.5 & Finding Sums & H1 & (a) $\Theta$(n) \\
+2.6 & Grocery Shopping & H5 & (e) 11 \\
+2.7 & Hash Table Applications & H2 & (a) find students by 10-digit ID \\
+2.8 & Hash Table with String Keys & H3 & (c) 7$\cdot$total + c, then \% 28183 \\
+2.9 & Hash to the Rescue & H2 & (c) first word appearing twice \\
+2.10 & Hashing Complexities (T/F) & T/F & (b) False \\
+2.11 & Hashing FUN-ctions & H6 & (b) i, ii and iii \\
+2.12 & Horrible Hashing & H3 & (b) keep similar keys close \\
+2.13 & Linear Probing & H4 & (a) 4 \\
+2.14 & Load Factor & H6 & (e) 0.35 \\
+2.15 & Maintaining the Load & H6 & (d) linear better than double hashing (FALSE) \\
+2.16 & Name That Probe! & H5 & (e) None of the above \\
+2.17 & Open Addressing & H6 & (a) Separate Chaining \\
+2.18 & Problematic Quadratics & H6 & (c) lands far from home \\
+2.19 & Properties of Maps & M1 & (b) hash search always $\Theta$(1) (FALSE) \\
+2.20 & Quadratic Probing & H4 & (c) 2 \\
+2.21 & Random Hashing (T/F) & T/F & (b) False \\
+2.22 & To Hash or Not to Hash (T/F) & T/F & (a) False (options reversed) \\
+2.23 & Tracking the Hash & H5 & (a) 76, 24, 62, 43, 82, 53 \\
+2.24 & When Planets Collide & H4 & (a) 5 \\
+2.25 & Who's Teaching Class? & H5 & (c) 9 \\
+2.26 & Choosing the Best Quicksort Pivot & S3 & (c) 43 \\
+2.27 & Combining Sorted Arrays & S3 & (c) $\Theta$(n$^2$ log n) \\
+2.28 & Identify the Sort: Bubble & S1 & (e) bubble sort \\
+2.29 & Identify the Sort: Insertion & S1 & (d) insertion sort \\
+2.30 & Identifying an Adaptive Sort & S2 & (a) insertion sort \\
+2.31 & Mid-Run Snapshot & S1 & (c) selection sort \\
+2.32 & Mid-Run Snapshot (Merge Sort) & S1 & (a) mergesort \\
+2.33 & Mid-Run Snapshot (Quicksort) & S1 & (a) quicksort \\
+2.34 & Inferring an Unstable Sort & S2 & (d) selection sort \\
+2.35 & Sorting a Small-Range Integer Array & S3 & (e) $\Theta$(n) \\
+2.36 & Stable Sort for Waitlist Ordering & S2 & (c) selection sort \\
+2.37 & Categorizing Food (MP) & M2 / M3 & I (d), II (b), III (c), IV: key says (c), correct is \textbf{(b)} \\
+2.38 & High Score, Part I & M2 & (e) None of the above (883) \\
+2.39 & High Score, Part II & M2 & (a) map<double,int>, (--end())->second \\
+2.40 & Keeping Track of Professors I & M3 & (a) Darden \\
+2.41 & Keeping Track of Professors II & M3 & (c) Paoletti \\
+2.42 & Keeping Track of Professors III & M3 & (c) 2 \\
+2.43 & Mapping Piazza, Part II & M3 & (d) posts["memes"].push\_back(4753); \\
+2.44 & Mapping Piazza, Part III (T/F) & T/F & (a) True \\
+2.45 & Setting Things Up & M1 & (a) std::sort on unordered\_map iterators (FALSE) \\
+2.46 & Brute-Force String Search & S4 & (c) $\Theta$(h), $\Theta$(nh) \\
+2.47 & Worst-Case Sorting n Strings of Length m & S4 & (d) $\Theta$(mn log n) \\
+2.48 & A Reverse Traversal & T2 & (b) rightward-facing stick \\
+2.49 & Always be PRE-pared & T1 & (d) 29, 45, 7, 2, 12, 16, 5, 21, 36, 100 \\
+2.50 & AVL Deletion, Part I & T5 & (d) 32, 19, 61, 10, 47, 83, 45, 54 \\
+2.51 & AVL Deletion, Part II & T5 & (c) 10, 19, 45, 47, 32, 61, 83, 54 \\
+2.52 & AVL Insertion & T4 & (a) 24, 13, 26, 9, 17, 25, 29, 8, 11, 16, 23 \\
+2.53 & AVL Insertion with RL Rotation & T4 & (e) 31(29(24(22,28),30), 34(32(--,33),40(--,45))) \\
+2.54 & AVL Search & T8 & (c) $\Theta$(n) \\
+2.55 & AVL Sort & T8 & (e) $\Theta$(n log n) \\
+2.56 & AVL Tree Sorting & T8 & (d) $\Theta$(n log n) in all cases \\
+2.57 & AVL Trees & T6 & (e) rebalancing after deletion can exceed O(1) \\
+2.58 & Balancing a Stick, Part I & T7 & (c) D \\
+2.59 & Balancing a Stick, Part II & T7 & (b) -1 \\
+2.60 & Barking Up the Wrong Tree & T11 & bank (e); course/book quiz \textbf{(d)} \\
+2.61 & *baugh Tree & T11 & (c) $\Theta$(n), $\Theta(7^n)$ \\
+2.62 & Binary Search Sticks & T9 & (a) 2,048 $= 2^{11}$ \\
+2.63 & BST Complexity & T10 & (d) $\Theta$(h) \\
+2.64 & BST vs. Binary Tree & T10 & (b) inorder is always sorted \\
+2.65 & Binary Tree Arrays & T11 & (c) $\Theta(2^n)$ \\
+2.66 & Branching Out & T6 & (c) 6 \\
+2.67 & BST Construction Zone & T10 & (b) randomizing "guarantees" depth < n (FALSE stmt) \\
+2.68 & Build and Balance & T4 & (a) 26, 14, 9, 8, 11, 21, 34, 29, 28, 30, 37, 35 \\
+2.69 & Find the Successor & T4 & (e) 19 \\
+2.70 & I'm Balanced or Imbalanced? (T/F) & T/F & (b) False \\
+2.71 & Inorder Pred/Succ in a Binary Tree & T3 & (a) F; H \\
+2.72 & Inorder Successor & T3 & (d) $\Theta$(log n) \\
+2.73 & Insanitree, Part II & T3 & (d) 62 \\
+2.74 & Insanitree, Part III & T2 & (a) 203 \\
+2.75 & Insertion/Deletion & T5 & (e) 9, 26 \\
+2.76 & Maximum Inserting & T8 & (e) $\infty$ \\
+2.77 & Min and Max & T8 & (e) 19 \\
+2.78 & Mystery Sum & T14 & (d) 191 \\
+2.79 & Mystery Tree Function & T13 & (c) valid BST check \\
+2.80 & Not Enough Information? (T/F) & T/F & (a) True \\
+2.81 & Post Your Order (T/F) & T/F & (a) False (options reversed) \\
+2.82 & Postorder from Inorder and Preorder & T1 & (c) 31, 19, 10, 7, 11 \\
+2.83 & Take a Breadth & T2 & (b) level-order \\
+2.84 & The Tree Family, Part II & T12 & (c) B is a sibling of I (FALSE stmt) \\
+2.85 & The Tree Family, Part III & T12 & (d) height(I) = height(B) \\
+2.86 & The Tree Family, Part IV & T2 & (a) A, D, C, B, F, E, K, L, J, I, H, G \\
+2.87 & Tree ADT & T13 & (b) leaves + root \\
+2.88 & Tree Recursion & T13 & (e) number of internal nodes \\
+2.89 & Tree Terminology & T12 & (e) all are internal \\
+2.90 & Tree Treeversal, Part I & T1 & (d) 18, 9, 6, 13, 11, 15, 12 \\
+2.91 & Tree Treeversal, Part II & T1 & (b) 16, 23, 22, 14, 18, 43, 27, 12, 35 \\
+2.92 & Tricky Rotations & T6 & (e) none of the above \\
+2.93 & Triple Rotations & T6 & (e) none of the above \\
+2.94 & Wasted Space & T11 & (b) 31 \\
+2.95 & Worst-Case Trees & T9 & (c) 53, 8, 51, 13, 22, 49, 47, 38, 41, 46 \\
+2.96 & Clone List with Random Pointers & F9 & O(n) time, O(n) aux ($\Theta$(1) possible) \\
+2.97 & Range Queries & F2 & O(N$^2$+Q) avg time, O(N$^2$) space \\
+2.98 & Searching in a Hash Table (c1=1, c2=2) & F6 & O(n) time, O(1) aux \\
+2.99 & Range Queries (dup of 97) & F2 & O(N$^2$+Q) avg, O(N$^2$) space \\
+2.100 & Searching in a Hash Table (no constants) & F6 & O(n) time, O(1) aux \\
+2.101 & Zero-Sum Contiguous Subarray & F1 & O(n) avg time, O(n) space \\
+2.102 & Median Finding & F7 & avg O(n), no STL, minimal work \\
+2.103 & Counting Rectangles & F5 & O(n$^2$ log n) time, O(n$^2$) aux \\
+2.104 & Largest Distance Between Repeats & F3 & avg O(n) time, O(n) aux \\
+2.105 & Adding Parentheses to Balance & F8 & O(n) time, O(1) aux \\
+2.106 & Rotated Strings Subset & F4 & O(MN) time, O(MN) aux \\
+2.107 & Binary Tree Right Side View & F10 & O(n) time, O(n) aux \\
+2.108 & Descendant Averages & F11 & O(n+q) time, O(n) aux \\
+2.109 & Equal Tree Sum Partition & F12 & O(n) time, O(n) aux \\
+2.110 & Heap Flattening & F10 & O(n) time, O(n) aux, no new/delete \\
+2.111 & Minimum Nodes in an AVL Tree & F15 & O(h) time, O(h) aux \\
+2.112 & Searching in a Tree (= exam Q13) & F13 & O(log n) avg time, O(log n) aux \\
+2.113 & Searching in a Tree (dup of 112) & F13 & O(log n) avg time, O(log n) aux \\
+2.114 & Trim BST to Fit Element Range & F14 & O(n) time, O(n) aux \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\textbf{Issues the cross-checks found in the bank:}
+\begin{itemize}
+  \item \textbf{PB2.37 Part IV is wrong.} The answer is (b): \texttt{foods["cabbage"]} is already the \texttt{pair}, so the keyed \texttt{.second.second} does not compile.
+  \item \textbf{PB2.60 conflicts with the course.} The book's practice quiz answers the same question with (d), because insert is $\Theta(n)$ in the worst case for both tree representations.
+  \item PB2.97 = PB2.99, PB2.98 $\approx$ PB2.100, and PB2.112 = PB2.113 are duplicates. PB2.112/113 and PB2.98 are the official practice exam's Q13 and Q14.
+  \item Every other key reproduced under the course's conventions: every trace was re-run in code and every reference solution was compiled and tested.
+\end{itemize}
+
+\end{document}

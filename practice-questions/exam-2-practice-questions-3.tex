@@ -1,0 +1,591 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{upquote}
+\usepackage{array}
+\usepackage{booktabs}
+
+\definecolor{codebg}{HTML}{F6F6F6}
+\definecolor{srcc}{HTML}{1F5FA8}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, backgroundcolor=\color{codebg}, frame=single,
+  rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em, breaklines=true, upquote=true}
+
+\tikzset{bst/.style={level distance=1.1cm, every node/.style={circle,draw,minimum size=7mm,inner sep=0pt}}}
+
+\newcounter{qnum}
+% \question{title}{right-side tag (may be empty)}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\refstepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \src{where it came from}  -- small blue source tag
+\newcommand{\src}[1]{{\footnotesize\textcolor{srcc}{(#1)}}}
+% \answer{label}{short answer}  -- used in answer keys
+\newcommand{\answer}[2]{\par\medskip\noindent\textbf{#1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Exam 2 Practice Questions (Set 3)}}\\[3pt]
+Quicksort $\cdot$ Mergesort $\cdot$ Sorting $\cdot$ Hashing $\cdot$ Trees $\cdot$ AVL $\cdot$ Strings \& Sequences
+\end{center}
+
+\noindent All questions are new and written to follow the patterns of past EECS 281 Exam 2 questions.
+Part I is multiple choice; Part II is written programming, like the real exam. Answers start on the page after the last question.
+
+\section*{Part I --- Multiple Choice}
+\noindent Select only ONE answer per question. When asked about memory complexity, consider all possible sources (stack and heap).
+
+% ---------------- MC 1: quicksort, two partition calls ----------------
+\question{Quicksort}{}\label{q:mc1}
+The lecture's quicksort and \texttt{partition()} are shown below.
+\begin{lstlisting}
+int32_t partition(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  int32_t pivot = --right;
+  while (true) {
+    while (vec[left] < vec[pivot]) ++left;
+    while (left < right && vec[right - 1] >= vec[pivot]) --right;
+    if (left >= right) break;
+    std::swap(vec[left], vec[right - 1]);
+  } // while
+  std::swap(vec[left], vec[pivot]);
+  return left;
+} // partition()
+
+void quicksort(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  if (left + 1 >= right) return;
+  int32_t pivot = partition(vec, left, right);
+  quicksort(vec, left, pivot);
+  quicksort(vec, pivot + 1, right);
+} // quicksort()
+\end{lstlisting}
+Suppose \texttt{quicksort(vec, 0, 12)} is called on $[\,13, 4, 17, 9, 2, 15, 6, 11, 1, 19, 7, 10\,]$. What does
+\texttt{vec} look like immediately after the \textbf{second} call to \texttt{partition()} returns?
+\begin{choices}
+  \item $[\,7, 4, 1, 9, 2, 6, 10, 11, 17, 19, 13, 15\,]$
+  \item $[\,4, 2, 6, 1, 7, 9, 10, 11, 17, 19, 15, 13\,]$
+  \item $[\,2, 4, 1, 6, 7, 9, 10, 11, 17, 19, 13, 15\,]$
+  \item $[\,7, 4, 1, 9, 2, 6, 10, 11, 13, 15, 17, 19\,]$
+  \item $[\,1, 2, 4, 6, 7, 9, 10, 11, 17, 19, 13, 15\,]$
+\end{choices}
+
+% ---------------- MC 2: bottom-up mergesort ----------------
+\question{Bottom-Up Mergesort}{}\label{q:mc2}
+The lecture's bottom-up (iterative) mergesort is shown below. \texttt{merge()} is the lecture's stable merge of the
+sorted ranges \texttt{[left, mid)} and \texttt{[mid, right)}.
+\begin{lstlisting}
+void mergesort(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  for (int32_t size = 1; size <= right - left; size *= 2) {
+    for (int32_t i = left; i <= right - size; i += 2 * size) {
+      merge(vec, i, i + size, std::min(i + 2 * size, right));
+    } // for i
+  } // for size
+} // mergesort()
+\end{lstlisting}
+Suppose \texttt{mergesort(vec, 0, 11)} is called on $[\,12, 5, 16, 9, 3, 14, 7, 1, 10, 18, 4\,]$. What does \texttt{vec}
+look like immediately after the iteration of the outer loop with \texttt{size == 2} finishes?
+\begin{choices}
+  \item $[\,5, 12, 9, 16, 3, 14, 1, 7, 10, 18, 4\,]$
+  \item $[\,5, 9, 12, 16, 1, 3, 7, 14, 10, 18, 4\,]$
+  \item $[\,1, 3, 5, 7, 9, 12, 14, 16, 4, 10, 18\,]$
+  \item $[\,3, 5, 9, 12, 16, 14, 7, 1, 10, 18, 4\,]$
+  \item $[\,5, 9, 12, 16, 1, 3, 7, 14, 4, 10, 18\,]$
+\end{choices}
+
+% ---------------- MC 3: identify the sort ----------------
+\question{Identify the Sort}{}\label{q:mc3}
+Suppose you had the following unsorted array:
+\[ \{31,\ 8,\ 45,\ 19,\ 62,\ 3,\ 27,\ 54,\ 12,\ 70,\ 38,\ 5\} \]
+A snapshot is taken during the execution of a sorting algorithm (each algorithm is the version from lecture). If the
+snapshot of the array is
+\[ \{8,\ 19,\ 3,\ 27,\ 31,\ 12,\ 45,\ 38,\ 5,\ 54,\ 62,\ 70\} \]
+which of the following sorts is currently being run on this array?
+\begin{choices}
+  \item Bubble sort
+  \item Insertion sort
+  \item Heapsort
+  \item Quicksort
+  \item Selection sort
+\end{choices}
+
+% ---------------- MC 4: linear probing with a tombstone ----------------
+\question{Linear Probing}{}\label{q:mc4}
+A hash table has size $M = 11$ and hash function $H(k) = (4k + 1) \bmod M$. Collisions are resolved using linear
+probing (wrapping from index 10 back to 0), and deleted slots are handled as described in lecture (erasing a key leaves a deleted marker, DEL).
+Duplicates are not allowed. Starting from an empty table, perform these operations in order:
+\[ \text{insert } 16,\ 27,\ 39,\ 17,\ 38,\ 25,\ 28; \quad \text{erase } 27 \]
+Now \texttt{insert(49)} is called. Counting \emph{every} slot it examines (including DEL slots and the slot where probing
+stops), how many slots does this insertion examine, and at which index is 49 stored?
+\begin{choices}
+  \item 2 slots; 49 is stored at index 0
+  \item 8 slots; 49 is stored at index 6
+  \item 7 slots; 49 is stored at index 0
+  \item 8 slots; 49 is stored at index 0
+\end{choices}
+
+% ---------------- MC 5: hashing facts ----------------
+\question{Hashing Concepts}{}\label{q:mc5}
+Which of the following statements about hash tables is \textbf{TRUE}?
+\begin{choices}
+  \item An open-addressing table with $M = 16$ slots that holds 6 keys and 3 deleted markers has load factor
+        $\alpha = 9/16$.
+  \item With quadratic probing, $\big(h(k) + i^2\big) \bmod M$, an insertion can fail to find a free slot even though
+        the table still contains empty slots.
+  \item When a table using $k \bmod M$ grows from $M = 8$ to $M = 16$, the old array can be copied slot-for-slot into the
+        new one, because $k \bmod 8 = k \bmod 16$ for every key $k \ge 0$.
+  \item If every key is a multiple of 3, the compression function $k \bmod 12$ can still place keys in all 12 slots,
+        so $M = 12$ is a good table size for these keys.
+  \item \texttt{std::unordered\_map::find()} runs in $\Theta(1)$ time in the worst case, which is why it is
+        preferred over \texttt{std::map::find()}.
+\end{choices}
+
+% ---------------- MC 6: iterative traversal ----------------
+\question{Tree Traversal}{}\label{q:mc6}
+Nodes are defined as \texttt{struct Node \{ int val; Node *left; Node *right; \};}. What does
+\texttt{mystery(root)} print for the tree below?
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3.4cm}, level 2/.style={sibling distance=1.7cm},
+  level 3/.style={sibling distance=1.1cm}]
+\node {5}
+  child {node {9}
+    child {node {4}}
+    child {node {7} child {node {1}} child {node {3}}}}
+  child {node {2}
+    child[missing]
+    child {node {8} child {node {6}} child[missing]}};
+\end{tikzpicture}
+\end{center}
+\begin{lstlisting}[showstringspaces=false]
+void mystery(Node *root) {
+  std::stack<Node*> s;
+  if (root) s.push(root);
+  while (!s.empty()) {
+    Node *n = s.top();
+    s.pop();
+    std::cout << n->val << ' ';
+    if (n->left) s.push(n->left);
+    if (n->right) s.push(n->right);
+  } // while
+} // mystery()
+\end{lstlisting}
+\begin{choices}
+  \item \texttt{5 9 4 7 1 3 2 8 6}
+  \item \texttt{4 1 3 7 9 6 8 2 5}
+  \item \texttt{5 2 8 6 9 7 3 1 4}
+  \item \texttt{5 9 2 4 7 8 1 3 6}
+  \item \texttt{5 2 9 8 7 4 6 3 1}
+\end{choices}
+
+% ---------------- MC 7: BST insertion order ----------------
+\question{BST Insertion Order}{}\label{q:mc7}
+Keys are inserted one at a time into an initially empty binary search tree, with \textbf{no} rebalancing. Which
+insertion order produces the tree below?
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=4cm}, level 2/.style={sibling distance=2cm},
+  level 3/.style={sibling distance=1.1cm}]
+\node {40}
+  child {node {22}
+    child {node {15}}
+    child {node {31} child {node {27}} child[missing]}}
+  child {node {61}
+    child {node {50} child[missing] child {node {55}}}
+    child {node {73} child[missing] child {node {80}}}};
+\end{tikzpicture}
+\end{center}
+\begin{choices}
+  \item 40, 22, 61, 15, 27, 31, 50, 73, 55, 80
+  \item 40, 22, 15, 31, 27, 61, 73, 80, 55, 50
+  \item 40, 61, 80, 22, 73, 50, 15, 31, 27, 55
+  \item 40, 61, 22, 50, 31, 73, 15, 55, 27, 80
+  \item 40, 50, 22, 61, 31, 73, 15, 55, 27, 80
+\end{choices}
+
+% ---------------- MC 8: AVL deletion ----------------
+\question{AVL Deletion}{}\label{q:mc8}
+Given the following AVL tree:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=6.4cm}, level 2/.style={sibling distance=3.2cm},
+  level 3/.style={sibling distance=1.6cm}, level 4/.style={sibling distance=0.9cm}]
+\node {63}
+  child {node {33}
+    child {node {23}
+      child {node {11}}
+      child {node {32} child {node {25}} child[missing]}}
+    child {node {38}
+      child {node {35} child[missing] child {node {36}}}
+      child {node {54}}}}
+  child {node {78}
+    child {node {75}}
+    child {node {85} child {node {83}} child[missing]}};
+\end{tikzpicture}
+\end{center}
+Delete 63. A node with two children is replaced by its \textbf{inorder successor}. After the deletion, walk up from the
+parent of the node that was physically removed and rebalance at \emph{every} node whose balance factor
+$\text{BF} = h(\text{left}) - h(\text{right})$ is $\pm 2$, as in lecture: if the taller child's BF is 0 or has the same
+sign as the node's BF, do a single rotation; otherwise do a double rotation. What is the level-order traversal of the
+resulting tree?
+\begin{choices}
+  \item 33, 23, 75, 11, 32, 38, 83, 25, 35, 54, 78, 85, 36
+  \item 38, 33, 75, 23, 35, 54, 83, 11, 32, 36, 78, 85, 25
+  \item 75, 33, 83, 23, 38, 78, 85, 11, 32, 35, 54, 25, 36
+  \item 54, 33, 78, 23, 36, 75, 85, 11, 32, 35, 38, 83, 25
+  \item 75, 33, 85, 23, 38, 78, 11, 32, 35, 54, 83, 25, 36
+\end{choices}
+
+% ---------------- MC 9: AVL height bounds ----------------
+\question{AVL Tree Height}{}\label{q:mc9}
+An AVL tree contains exactly 25 nodes. Using the convention from lecture that a leaf has height 1 (and an empty tree
+has height 0), which of the following lists \textbf{every} possible height of this tree?
+\begin{choices}
+  \item 4 or 5
+  \item 5 only
+  \item 5, 6, or 7
+  \item 4, 5, or 6
+  \item 5 or 6
+\end{choices}
+
+% ---------------- MC 10: strings ----------------
+\question{Strings}{}\label{q:mc10}
+What does the following code print?
+\begin{lstlisting}[showstringspaces=false]
+std::string s = "data281structures";
+size_t a = s.find_first_of("0123456789");
+size_t b = s.find_first_not_of("0123456789", a);
+std::string num = s.substr(a, b - a);
+s.erase(a, b - a);
+s.insert(0, num + "-");
+size_t v = s.find_last_of("aeiou", 8);
+std::cout << s << ' ' << num << ' ' << v << '\n';
+\end{lstlisting}
+\begin{choices}
+  \item \texttt{281-datastructures 281 16}
+  \item \texttt{281-datastructures 281 7}
+  \item \texttt{281stru-datactures 281stru 6}
+  \item \texttt{281-datastructures 281 11}
+  \item \texttt{281-datastructures 281 18446744073709551615}
+\end{choices}
+
+\newpage
+\section*{Part II --- Written (Programming)}
+
+\noindent\textbf{Instructions.} There are three questions in this section, worth 28 points. Write your solution legibly
+in the space provided; solutions that are difficult to read may receive fewer points. Each problem states which
+C/C++/STL functions you may use and a line limit; solutions that exceed the line limit lose one (1) point per line
+over. Partial credit is awarded for partial solutions, so comment your code briefly to show your intent. Errors in
+program logic or syntax may reduce your score. Consider all sources of memory (stack \emph{and} heap) and of time
+when you check your solution against the stated complexity requirements.
+
+% ---------------- Written 1 ----------------
+\needspace{25\baselineskip}
+\question{Programming: Counting Good Nodes [8 Points]}{}\label{q:wr1}
+Using the following definition of a binary tree node:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+};
+\end{lstlisting}
+A node $x$ in a binary tree (\textbf{not} necessarily a BST) is \emph{good} if $x$'s value is \textbf{greater than or
+equal to} every value on the path from the root down to $x$. In particular, the root is always good, and a node whose
+value \emph{ties} the largest value above it is good. Implement \texttt{countGood()}, which returns the number of good
+nodes in the subtree rooted at \texttt{node}, where \texttt{maxSoFar} is the largest value on the path from the root
+of the whole tree down to \texttt{node}'s \emph{parent}. The tree may be empty. The answer for the whole tree is computed
+by the call \texttt{countGood(root, INT\_MIN)}. You may assume every value lies in $[-10^9, 10^9]$.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3.0cm}, level 2/.style={sibling distance=1.5cm},
+                    level 3/.style={sibling distance=1.0cm}]
+\node {5}
+  child {node {3}
+    child {node {6} child {node {4}} child[missing]}
+    child {node {5}}}
+  child {node {8}
+    child {node {7} child[missing] child {node {8}}}
+    child {node {9}}};
+\end{tikzpicture}
+\hspace{1.5cm}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.0cm}, level 2/.style={sibling distance=1.2cm},
+                    every node/.append style={minimum size=8mm}]
+\node {$-3$}
+  child {node {$-7$} child[missing] child {node {$-4$}}}
+  child {node {$-3$}};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}[nosep]
+  \item For the left tree, \texttt{countGood(root, INT\_MIN)} returns \texttt{6}: the good nodes are the root 5, the 6
+        (path 5, 3, 6), the 5 that is the right child of 3 (path 5, 3, 5; it ties 5), both 8s (the deeper one ties
+        the 8 above it), and the 9. The 3, 4, and 7 are not good.
+  \item For the right tree, \texttt{countGood(root, INT\_MIN)} returns \texttt{2}: the root $-3$ and its right child $-3$.
+        The $-4$ is \emph{not} good: it is larger than its parent $-7$, but smaller than the root $-3$.
+  \item For a tree with a single node, the call returns \texttt{1}; for an empty tree (\texttt{nullptr}) it returns \texttt{0}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ time, where $n$ is the number of nodes, and
+may use up to $O(h)$ auxiliary space, where $h$ is the height of the tree. You may not create any new nodes or other
+containers (no vectors, stacks, or maps of ancestors).
+
+\smallskip\noindent\textbf{Implementation:} Limit: 10 lines of code (points deducted if longer). You may use any C,
+C++, or STL function/algorithm that you wish.
+\needspace{7\baselineskip}
+\begin{lstlisting}
+int countGood(Node *node, int maxSoFar) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 2 ----------------
+\needspace{25\baselineskip}
+\question{Programming: Following a Pattern [12 Points]}{}\label{q:wr2}
+You are given a string \texttt{pattern} of lowercase letters and a vector of strings \texttt{words}. We say
+\texttt{words} \emph{follows} \texttt{pattern} if there is a \textbf{one-to-one} correspondence between letters and
+words such that replacing each letter of \texttt{pattern} by its word gives exactly \texttt{words}. That is,
+\texttt{pattern} and \texttt{words} have the same length, and for every pair of positions $i$ and $j$,
+\[ \texttt{pattern[i] == pattern[j]} \iff \texttt{words[i] == words[j]}. \]
+So the same letter must always stand for the same word, \textbf{and} two different letters may not stand for the same
+word. Implement \texttt{followsPattern()}, which returns \texttt{true} if \texttt{words} follows \texttt{pattern} and
+\texttt{false} otherwise. Every word is a non-empty string of at most 20 lowercase letters, so you may treat hashing or
+comparing one word as $O(1)$. Both inputs may be empty (an empty \texttt{words} follows an empty \texttt{pattern}).
+
+\smallskip\noindent\textbf{Examples.}
+\begin{itemize}[nosep]
+  \item \texttt{pattern = "abba"}, \texttt{words = [dog, cat, cat, dog]} returns \texttt{true} ($a \to$ dog, $b \to$ cat).
+  \item \texttt{pattern = "abba"}, \texttt{words = [dog, cat, cat, fish]} returns \texttt{false} ($a$ would have to
+        stand for both dog and fish).
+  \item \texttt{pattern = "abc"}, \texttt{words = [red, blue, red]} returns \texttt{false} (the different letters $a$
+        and $c$ would both stand for red).
+  \item \texttt{pattern = "aaa"}, \texttt{words = [go, go, go]} returns \texttt{true}; \texttt{pattern = "ab"},
+        \texttt{words = [x]} returns \texttt{false} (the lengths differ).
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ time in the \textbf{average} case and may
+use $O(n)$ auxiliary space, where $n$ = \texttt{words.size()}. Because of the time bound, you may \textbf{not} compare
+every pair of positions, sort either input (or a copy of it), or use an ordered container such as \texttt{std::map} or
+\texttt{std::set}.
+
+\smallskip\noindent\textbf{Implementation:} Limit: 16 lines of code (points deducted if longer). Other than the
+restrictions above, you may use any C, C++, or STL function/algorithm that you wish (\texttt{std::unordered\_map} and
+\texttt{std::unordered\_set} are allowed).
+\needspace{7\baselineskip}
+\begin{lstlisting}
+bool followsPattern(const string &pattern, const vector<string> &words) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 3 ----------------
+\needspace{25\baselineskip}
+\question{Programming: Emergency Room Triage [8 Points]}{}\label{q:wr3}
+An emergency room keeps its waiting patients in a vector of records:
+\begin{lstlisting}
+struct Patient {
+  int priority;   // 0 = critical, 1 = urgent, 2 = routine
+  int id;
+};
+\end{lstlisting}
+Every \texttt{priority} is exactly 0, 1, or 2. Implement \texttt{triage()}, which rearranges \texttt{v}
+\textbf{in place} so that all priority-0 patients come first, then all priority-1 patients, then all priority-2
+patients. The result must contain exactly the same records (each \texttt{id} stays with its own \texttt{priority}).
+The order of patients \emph{within} a priority group does \textbf{not} matter, so any grouped result is accepted.
+\texttt{v} may be empty, and any of the three groups may be empty.
+
+\smallskip\noindent\textbf{Examples.} Records are written as (\texttt{priority}, \texttt{id}).
+\begin{itemize}[nosep]
+  \item \texttt{v = [(2,11), (0,12), (1,13), (2,14), (0,15), (1,16), (0,17)]} could become\\
+        \texttt{[(0,17), (0,12), (0,15), (1,16), (1,13), (2,14), (2,11)]}.
+  \item \texttt{v = [(1,21), (1,22), (0,23)]} could become \texttt{[(0,23), (1,22), (1,21)]}.
+  \item \texttt{v = [(2,31), (2,32), (2,33)]} stays all priority 2 (any order of the three records is accepted).
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ time, where $n$ = \texttt{v.size()}, and
+use $O(1)$ auxiliary space, so you may not copy the records into another vector (or into three separate vectors). You
+may \textbf{not} call \texttt{std::sort}, \texttt{std::stable\_sort}, \texttt{std::partition}, or any other STL
+algorithm except \texttt{std::swap()}. (Hint: think about quicksort's partition step, but with \textbf{three} regions
+instead of two.)
+
+\smallskip\noindent\textbf{Implementation:} Limit: 12 lines of code (points deducted if longer).
+\needspace{7\baselineskip}
+\begin{lstlisting}
+void triage(vector<Patient> &v) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key}
+\subsection*{Part I --- Multiple Choice}
+
+\answer{Q\ref{q:mc1}}{C}
+\textbf{Call 1}, \texttt{partition(vec, 0, 12)}, pivot 10: swap $13 \leftrightarrow 7$, then $17 \leftrightarrow 1$, then $15 \leftrightarrow 6$;
+\texttt{left} stops on 15 (index 6) and \texttt{right} meets it, so 15 is swapped with the pivot:
+$[7,4,1,9,2,6,\mathbf{10},11,17,19,13,15]$, returning 6.
+\textbf{Call 2} is the \emph{left} recursive call, \texttt{partition(vec, 0, 6)} on $[7,4,1,9,2,6]$ with pivot 6: swap $7 \leftrightarrow 2$;
+\texttt{left} stops on 9 (index 3), so 9 is swapped with the pivot: $[2,4,1,\mathbf{6},7,9]$.
+A stops after one partition. B uses Lomuto partitioning. D partitions the right side second (the left call comes first).
+E shows the state after the whole left recursion has finished.
+
+\answer{Q\ref{q:mc2}}{E}
+Pass \texttt{size == 1} merges adjacent pairs: $[5,12 \mid 9,16 \mid 3,14 \mid 1,7 \mid 10,18 \mid 4]$.
+Pass \texttt{size == 2} calls \texttt{merge(0,2,4)}, \texttt{merge(4,6,8)}, and also \texttt{merge(8,10,11)}, because
+$i = 8 \le 11 - 2$: the leftover 4 is merged into the last block. Result: $[5,9,12,16 \mid 1,3,7,14 \mid 4,10,18]$.
+A is the state after \texttt{size == 1}, and C after \texttt{size == 4}. B forgets the partial last group. D is a \emph{top-down}
+mergesort state (the left half $[0,5)$ sorted first).
+
+\answer{Q\ref{q:mc3}}{A}
+The three largest values, $54, 62, 70$, sit in their final places at the end, and the front is the original order nudged by
+adjacent swaps (3 moved left by exactly one slot per pass). This is three passes of bubble sort.
+Not insertion: the suffix would still match the original ($\ldots,70,38,5$). Not selection: the front would be $3,5,8,\ldots$.
+Not heapsort: the unsorted prefix is not a max-heap (the root 8 is smaller than its child 19).
+Not quicksort: the first pivot, 5, stays at the last index until the first partition ends and then moves to index 1. The
+snapshot has it at neither place.
+
+\answer{Q\ref{q:mc4}}{D}
+Home slots: $16,27,38,49 \to 10$; $39,17,28 \to 3$; $25 \to 2$. Inserting gives 16@10, 27@0 (wraps around), 39@3, 17@4, 38@1,
+25@2, 28@5. Erasing 27 makes slot 0 DEL.
+\texttt{insert(49)} probes 10, 0 (DEL: remember it, keep going), 1, 2, 3, 4, 5, and stops at 6 (empty), which proves 49 is absent.
+That is \textbf{8 slots}. 49 then goes into the \emph{first} DEL/empty slot seen, \textbf{index 0}.
+A stops at the DEL slot. B never reuses the tombstone. C does not count the empty slot that ends the search.
+
+\answer{Q\ref{q:mc5}}{B}
+$i^2 \bmod M$ reaches only about half of the slots. For example, with $M = 5$ the probes from home slot 0 are
+$0, 1, 4, 4, 1, 0, \ldots$, so if slots 0, 1, 4 are full, the insertion cycles forever while slots 2 and 3 are empty.
+(A) Tombstones do not count: $\alpha = 6/16$. (C) Indices depend on $M$ (e.g.\ $13 \bmod 8 = 5$ but $13 \bmod 16 = 13$), so
+every key must be rehashed. (D) Multiples of 3 land only in slots $0, 3, 6, 9$, which is why $M$ should be prime.
+(E) Hash lookup is $\Theta(1)$ \emph{average} but $\Theta(n)$ worst case.
+
+\answer{Q\ref{q:mc6}}{C}
+The stack is LIFO, and the \emph{right} child is pushed last, so it is popped first: each node is printed, then its right
+subtree, then its left subtree. That is the mirror image of preorder, which equals the \emph{reverse of postorder}
+($4,1,3,7,9,6,8,2,5$ reversed).
+A is preorder (it would need the right child pushed \emph{first}). B is postorder. D is level order, and E is level order
+going right to left (both need a queue).
+
+\answer{Q\ref{q:mc7}}{D}
+An order works if and only if every key comes after all of its ancestors. In D: 40; 61 and 22 (children of 40); 50 after 61;
+31 after 22; 73 after 61; 15 after 22; 55 after 50; 27 after 31; 80 after 73.
+A inserts 27 before its parent 31, so 31 becomes 27's right child. B inserts 55 before 50. C inserts 80 before 73.
+E inserts 50 before 61, so 50 becomes 40's right child.
+
+\answer{Q\ref{q:mc8}}{A}
+The successor of 63 is 75 (right to 78, then left), a leaf. Copy 75 into the root and remove the leaf.
+Walk up from 78: its BF is $0 - 2 = -2$, and its taller child 85 has BF $+1$ (RL): rotate right at 85, then left at 78, giving
+$83(78, 85)$. This subtree shrinks from height 3 to 2.
+Continue to the root 75: its BF is $4 - 2 = +2$, and its left child 33 has BF $3 - 3 = 0$, so a \textbf{single} right rotation:
+$33\big(23(11, 32(25,\varnothing)),\ 75(38(35(\varnothing,36), 54),\ 83(78, 85))\big)$.
+B uses a double rotation when the child's BF is 0. C stops after the first fix (the root is still $+2$). D uses the
+predecessor. E uses a single rotation at 78 in the zig-zag case.
+
+\answer{Q\ref{q:mc9}}{E}
+A tree of height $h$ has at most $2^h - 1$ nodes, and an AVL tree of height $h$ has at least
+$N(h) = N(h-1) + N(h-2) + 1$ nodes: $1, 2, 4, 7, 12, 20, 33, \ldots$
+Height 4 holds at most 15 nodes (too few). Height 5 allows 12--31 nodes, and height 6 allows 20--63. Height 7 needs at
+least 33. So the heights are \textbf{5 or 6}.
+A counts height in edges. B assumes AVL trees are always as short as possible. C uses the rough $1.44\log_2 n \approx 6.7$
+bound instead of the exact minimum counts.
+
+\answer{Q\ref{q:mc10}}{B}
+$a = 4$ (the \texttt{'2'}) and $b = 7$ (the \texttt{'s'}), so \texttt{num = s.substr(4, 3)} is \texttt{"281"}, and
+\texttt{erase(4, 3)} leaves \texttt{"datastructures"}. After the insert, \texttt{s} is \texttt{"281-datastructures"}.
+\texttt{find\_last\_of("aeiou", 8)} only looks at indices $0$--$8$ (\texttt{"281-datas"}), so the last vowel is the
+\texttt{'a'} at index 7.
+A ignores the \texttt{pos} argument (finds the \texttt{'e'} at 16). C treats the second argument of \texttt{substr}/\texttt{erase}
+as an end index instead of a length. D searches forward from index 8. E searches for the substring \texttt{"aeiou"} and prints \texttt{npos}.
+
+\subsection*{Part II --- Written}
+
+% ---------------- Written 1 ----------------
+\answer{Q\ref{q:wr1}}{see code}
+Pass information \emph{down} the tree: \texttt{maxSoFar} carries the largest value on the path above \texttt{node}.
+A node is good exactly when \texttt{node->val >= maxSoFar}; then both children are called with the updated maximum
+\texttt{max(maxSoFar, node->val)}, and the counts of the two subtrees are added. Since \texttt{INT\_MIN} is at most every
+value, the root is always counted. Each node is visited exactly once with $O(1)$ work, so the time is $\Theta(n)$, and
+the only extra memory is the recursion stack, one frame per level of the current path, so $O(h)$ auxiliary space.
+\begin{lstlisting}
+int countGood(Node *node, int maxSoFar) {
+    if (!node) return 0;                                  // empty subtree
+    int self = (node->val >= maxSoFar) ? 1 : 0;           // >= every ancestor?
+    int m = max(maxSoFar, node->val);                     // max on path so far
+    return self + countGood(node->left, m) + countGood(node->right, m);
+}
+\end{lstlisting}
+\noindent\textbf{Common mistakes:} (1) using \texttt{>} instead of \texttt{>=}: ties are good, so the left example would
+give 4 instead of 6 (the 5 under 3 and the deeper 8 are lost); (2) comparing only with the \emph{parent} instead of the
+maximum over the whole path, which wrongly counts the $-4$ in the right example (3 instead of 2); (3) passing
+\texttt{node->val} instead of \texttt{max(maxSoFar, node->val)} to the children, which is the same bug as (2);
+(4) storing the whole path in a vector and scanning it at every node, which is $O(nh)$ time (up to $O(n^2)$).
+
+% ---------------- Written 2 ----------------
+\answer{Q\ref{q:wr2}}{see code}
+A one-to-one correspondence has to be checked in \textbf{both} directions, so keep two hash maps: letter $\to$ word and
+word $\to$ letter. Walk the two inputs together. The first time a letter appears, its word must not already belong to
+another letter; after that, the letter must always meet the same word. If the lengths differ, return \texttt{false} at
+once. Each position does $O(1)$ average-case map operations (words have at most 20 letters), so the time is $O(n)$
+average, and the maps hold at most $n$ entries each, so the auxiliary space is $O(n)$.
+\begin{lstlisting}
+bool followsPattern(const string &pattern, const vector<string> &words) {
+    if (pattern.size() != words.size()) return false;
+    unordered_map<char, string> letterToWord;
+    unordered_map<string, char> wordToLetter;
+    for (size_t i = 0; i < words.size(); ++i) {
+        char c = pattern[i];
+        const string &w = words[i];
+        auto it = letterToWord.find(c);
+        if (it == letterToWord.end()) {                    // first time seeing c
+            if (wordToLetter.count(w)) return false;       // w already taken
+            letterToWord[c] = w;
+            wordToLetter[w] = c;
+        } else if (it->second != w) return false;          // c means another word
+    }
+    return true;
+}
+\end{lstlisting}
+\noindent\textbf{Common mistakes:} (1) checking only letter $\to$ word: that accepts \texttt{"abc"} with
+\texttt{[red, blue, red]}, which must be \texttt{false}; (2) forgetting the length check, which reads past the end of
+the shorter input; (3) comparing every pair $(i, j)$ is correct but $\Theta(n^2)$; (4) using \texttt{std::map} gives
+$O(n\log n)$ time; (5) using \texttt{letterToWord[c]} to \emph{test} whether \texttt{c} was seen inserts an empty string,
+so use \texttt{find()} or \texttt{count()} for lookups.
+
+% ---------------- Written 3 ----------------
+\answer{Q\ref{q:wr3}}{see code}
+This is the Dutch national flag problem (three-way partition, as in 3-way quicksort). Keep four regions:
+\texttt{[0, lo)} holds 0s, \texttt{[lo, mid)} holds 1s, \texttt{[mid, hi)} is not yet examined, and \texttt{[hi, n)}
+holds 2s. Look at \texttt{v[mid]}: a 0 is swapped to the end of the 0 region (the record that comes back is a 1, or
+\texttt{v[mid]} itself, so \texttt{mid} can advance); a 1 is already in place; a 2 is swapped to the front of the 2 region, but the record
+that comes back has not been examined, so \texttt{mid} stays. Every step either advances \texttt{mid} or shrinks
+\texttt{hi}, so there are at most $n$ steps: $\Theta(n)$ time and $O(1)$ auxiliary space (three indices).
+\begin{lstlisting}
+void triage(vector<Patient> &v) {
+    // [0, lo) = 0s, [lo, mid) = 1s, [mid, hi) = unseen, [hi, n) = 2s
+    size_t lo = 0, mid = 0, hi = v.size();
+    while (mid < hi) {
+        if (v[mid].priority == 0)
+            swap(v[lo++], v[mid++]);      // grow the 0 region
+        else if (v[mid].priority == 1)
+            ++mid;                        // already in the right region
+        else
+            swap(v[mid], v[--hi]);        // 2 to the back; recheck v[mid]
+    }
+}
+\end{lstlisting}
+\noindent An equally good answer makes two passes: one partition pass moves all 0s to the front, and a second pass over
+the rest moves all 1s in front of the 2s. That is still $O(n)$ time and $O(1)$ space.
+
+\noindent\textbf{Common mistakes:} (1) advancing \texttt{mid} after swapping in a 2 (\texttt{swap(v[mid++], v[-{}-hi])}):
+the record that comes back is never examined, and on the first example the result is \texttt{0 0 1 1 0 2 2}, which is
+not grouped; (2) counting the 0s, 1s, and 2s and then overwriting the \texttt{priority} fields, which separates
+every \texttt{id} from its own \texttt{priority}; (3) copying into three separate vectors, which is $O(n)$ auxiliary space;
+(4) with \texttt{size\_t} indices, an inclusive bound such as \texttt{hi = v.size() - 1} underflows when \texttt{v} is empty; the half-open ranges above avoid this.
+
+\end{document}

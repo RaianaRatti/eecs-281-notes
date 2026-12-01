@@ -1,0 +1,657 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{upquote}
+\usepackage{array}
+\usepackage{booktabs}
+
+\definecolor{codebg}{HTML}{F6F6F6}
+\definecolor{srcc}{HTML}{1F5FA8}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, backgroundcolor=\color{codebg}, frame=single,
+  rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em, breaklines=true, upquote=true, showstringspaces=false}
+
+\tikzset{bst/.style={level distance=1.1cm, every node/.style={circle,draw,minimum size=7mm,inner sep=0pt}}}
+
+\newcounter{qnum}
+% \question{title}{right-side tag (may be empty)}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\refstepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \src{where it came from}  -- small blue source tag
+\newcommand{\src}[1]{{\footnotesize\textcolor{srcc}{(#1)}}}
+% \answer{label}{short answer}  -- used in answer keys
+\newcommand{\answer}[2]{\par\needspace{6\baselineskip}\medskip\noindent\textbf{#1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Exam 2 Practice Questions (Set 4)}}\\[3pt]
+Quicksort $\cdot$ Mergesort $\cdot$ Sorting $\cdot$ Hashing $\cdot$ Trees $\cdot$ AVL $\cdot$ Strings \& Sequences
+\end{center}
+
+\noindent All questions are new and written to follow the patterns of past EECS 281 Exam 2 questions.
+Part I is multiple choice; Part II is written programming, like the real exam. Answers start on the page after the last question.
+
+\section*{Part I --- Multiple Choice}
+\noindent Select only ONE answer per question. When asked about memory complexity, consider all possible sources (stack and heap).
+
+% ---------------- MC 1: quicksort, median-of-three ----------------
+\question{Quicksort}{}\label{q:mc1}
+A quicksort uses \textbf{median-of-three} pivot selection. Before each call to \texttt{partition(vec, left, right)}, it
+looks at \texttt{vec[left]}, \texttt{vec[mid]}, and \texttt{vec[right - 1]}, where \texttt{mid = left + (right - left) / 2},
+and swaps the one holding the median of those three values into index \texttt{right - 1}. Then the lecture's
+\texttt{partition()} (below) runs, using that last element as the pivot.
+\begin{lstlisting}
+int32_t partition(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  int32_t pivot = --right;
+  while (true) {
+    while (vec[left] < vec[pivot]) ++left;
+    while (left < right && vec[right - 1] >= vec[pivot]) --right;
+    if (left >= right) break;
+    std::swap(vec[left], vec[right - 1]);
+  } // while
+  std::swap(vec[left], vec[pivot]);
+  return left;
+} // partition()
+\end{lstlisting}
+The sort is called on the range \texttt{[0, 11)} of $[\,18, 7, 25, 3, 14, 30, 9, 21, 5, 27, 12\,]$. For the
+\textbf{first} partition, which option gives the pivot value, the index returned by \texttt{partition()}, and the number
+of \texttt{std::swap} calls made \emph{inside} \texttt{partition()} (counting the final swap, but not the median-of-three
+swap made before the call)?
+\begin{choices}
+  \item Pivot 14; returns 5; 3 swaps
+  \item Pivot 12; returns 4; 3 swaps
+  \item Pivot 18; returns 6; 3 swaps
+  \item Pivot 18; returns 6; 2 swaps
+  \item Pivot 30; returns 10; 1 swap
+\end{choices}
+
+% ---------------- MC 2: mergesort, order of merge calls ----------------
+\question{Mergesort}{}\label{q:mc2}
+The lecture's top-down mergesort is shown below. \texttt{merge()} is the lecture's stable merge of the sorted ranges
+\texttt{[left, mid)} and \texttt{[mid, right)}.
+\begin{lstlisting}
+void mergesort(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  if (right - left < 2) return;
+  int32_t mid = left + (right - left) / 2;
+  mergesort(vec, left, mid);
+  mergesort(vec, mid, right);
+  merge(vec, left, mid, right);
+} // mergesort()
+\end{lstlisting}
+Suppose \texttt{mergesort(vec, 0, 10)} is called on $[\,16, 4, 11, 7, 2, 19, 8, 14, 1, 10\,]$. Which option describes
+the \textbf{fourth} call to \texttt{merge()}: its arguments, and the two runs it merges (the contents of
+\texttt{[left, mid)} and \texttt{[mid, right)} when that call begins)?
+\begin{choices}
+  \item \texttt{merge(vec, 0, 3, 5)}, merging $[\,4, 11, 16\,]$ with $[\,2, 7\,]$
+  \item \texttt{merge(vec, 6, 7, 8)}, merging $[\,8\,]$ with $[\,14\,]$
+  \item \texttt{merge(vec, 2, 3, 5)}, merging $[\,11\,]$ with $[\,2, 7\,]$
+  \item \texttt{merge(vec, 0, 2, 5)}, merging $[\,4, 16\,]$ with $[\,11, 2, 7\,]$
+  \item \texttt{merge(vec, 0, 2, 5)}, merging $[\,4, 16\,]$ with $[\,2, 7, 11\,]$
+\end{choices}
+
+% ---------------- MC 3: insertion sort shifts = inversions ----------------
+\question{Insertion Sort}{}\label{q:mc3}
+The lecture's insertion sort is shown below.
+\begin{lstlisting}
+void insertion_sort(std::vector<int32_t>& vec) {
+  for (size_t i = 1; i < vec.size(); ++i) {
+    int32_t current = vec[i];
+    int32_t j = i - 1;
+    while (j >= 0 && vec[j] > current) {
+      vec[j + 1] = vec[j];    // shift right
+      --j;
+    } // while
+    vec[j + 1] = current;     // insert
+  } // for i
+} // insertion_sort()
+\end{lstlisting}
+When \texttt{insertion\_sort()} is run on $[\,6, 2, 9, 4, 1, 8, 5, 3\,]$, how many times does line 6
+(\texttt{vec[j + 1] = vec[j];}) execute?
+\begin{choices}
+  \item 7
+  \item 16
+  \item 21
+  \item 28
+  \item 12
+\end{choices}
+
+% ---------------- MC 4: double hashing ----------------
+\question{Double Hashing}{}\label{q:mc4}
+A hash table has size $M = 13$. Collisions are resolved with \textbf{double hashing}: probe $j$ ($j = 0, 1, 2, \ldots$)
+for key $k$ examines index
+\[ \big(h_1(k) + j \cdot h_2(k)\big) \bmod 13, \qquad h_1(k) = k \bmod 13, \qquad h_2(k) = 5 - (k \bmod 5). \]
+Both hash functions are applied to the original key $k$. Starting from an empty table, insert the following keys in
+the order given:
+\[ 27,\ 40,\ 14,\ 19,\ 53,\ 45,\ 110 \]
+What does the table look like afterward? (X denotes an empty slot.)
+\begin{choices}
+  \item \texttt{[X, 27, 14, 53, X, X, 40, 19, 110, X, X, 45, X]}
+  \item \texttt{[X, 27, 40, 14, 53, X, 19, 45, 110, X, X, X, X]}
+  \item \texttt{[53, 27, X, X, 110, 40, 19, X, X, 14, 45, X, X]}
+  \item \texttt{[110, 27, 14, 53, X, X, 40, 19, X, X, X, 45, X]}
+\end{choices}
+
+% ---------------- MC 5: unordered_map operator[] ----------------
+\question{Hash Tables in the STL}{}\label{q:mc5}
+What does the following code print?
+\begin{lstlisting}[showstringspaces=false]
+std::vector<std::string> words = {"tree", "hash", "tree", "sort", "hash", "tree"};
+std::vector<std::string> queries = {"heap", "tree", "trie", "sort"};
+std::unordered_map<std::string, int> freq;
+for (const std::string &w : words) ++freq[w];
+int hits = 0;
+for (const std::string &q : queries) {
+  if (freq[q] > 1) ++hits;
+} // for
+std::cout << freq.size() << ' ' << hits << ' ' << freq.count("heap") << '\n';
+\end{lstlisting}
+\needspace{5\baselineskip}
+\begin{choices}
+  \item \texttt{3 1 0}
+  \item \texttt{5 2 1}
+  \item \texttt{5 1 0}
+  \item \texttt{5 1 1}
+  \item \texttt{7 1 1}
+\end{choices}
+
+% ---------------- MC 6: BST from postorder ----------------
+\question{Tree Traversal}{}\label{q:mc6}
+A binary search tree with distinct keys has the following \textbf{postorder} traversal:
+\[ 17,\ 12,\ 29,\ 33,\ 24,\ 60,\ 55,\ 92,\ 79,\ 68,\ 41 \]
+What is the \textbf{level-order} traversal of this tree (each level from left to right)?
+\begin{choices}
+  \item 41, 24, 12, 17, 33, 29, 68, 55, 60, 79, 92
+  \item 41, 24, 68, 12, 33, 55, 79, 17, 29, 60, 92
+  \item 41, 68, 79, 92, 55, 60, 24, 33, 29, 12, 17
+  \item 41, 68, 24, 79, 55, 33, 12, 92, 60, 29, 17
+  \item 17, 12, 29, 24, 33, 60, 55, 92, 41, 79, 68
+\end{choices}
+
+% ---------------- MC 7: BST deletion with successor ----------------
+\question{BST Deletion}{}\label{q:mc7}
+Consider the following binary search tree. It is a plain BST, so \textbf{no} rebalancing is done.
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=7.2cm}, level 2/.style={sibling distance=3.6cm},
+  level 3/.style={sibling distance=1.8cm}, level 4/.style={sibling distance=0.9cm}]
+\node {45}
+  child {node {22}
+    child {node {11} child[missing] child {node {17}}}
+    child {node {34} child {node {29}} child {node {40}}}}
+  child {node {67}
+    child {node {52}
+      child {node {49} child[missing] child {node {50}}}
+      child {node {60} child {node {56}} child[missing]}}
+    child {node {81}
+      child {node {74} child[missing] child {node {77}}}
+      child {node {90}}}};
+\end{tikzpicture}
+\end{center}
+\needspace{12\baselineskip}
+When a node with two children is deleted, it is replaced by its \textbf{inorder successor}. Perform the following
+operations in order:
+\begin{enumerate}[nosep]
+  \item Delete 45
+  \item Delete 67
+  \item Delete 11
+\end{enumerate}
+What is the preorder traversal of the resulting tree?
+\begin{choices}
+  \item 40, 22, 17, 34, 29, 60, 52, 49, 50, 56, 81, 74, 77, 90
+  \item 49, 22, 17, 34, 29, 40, 74, 52, 60, 56, 81, 90
+  \item 50, 22, 17, 34, 29, 40, 77, 52, 49, 60, 56, 81, 74, 90
+  \item 81, 74, 52, 49, 22, 17, 34, 29, 40, 50, 60, 56, 77, 90
+  \item 49, 22, 17, 34, 29, 40, 74, 52, 50, 60, 56, 81, 77, 90
+\end{choices}
+
+% ---------------- MC 8: AVL insertion ----------------
+\question{AVL Insertion}{}\label{q:mc8}
+Insert the following values, in order, into an initially empty AVL tree. After each insertion, walk up from the new
+node and rebalance at the first node whose balance factor $\text{BF} = h(\text{left}) - h(\text{right})$ is $\pm 2$,
+using the lecture's single or double rotations.
+\[ 44,\ 29,\ 63,\ 18,\ 7,\ 25,\ 81,\ 72 \]
+After all the values are inserted, what is the level-order traversal of the resulting tree?
+\begin{choices}
+  \item 29, 18, 63, 7, 25, 44, 81, 72
+  \item 44, 29, 63, 18, 81, 7, 25, 72
+  \item 44, 18, 81, 7, 29, 63, 25, 72
+  \item 29, 18, 7, 25, 63, 44, 81, 72
+  \item 44, 18, 72, 7, 29, 63, 81, 25
+\end{choices}
+
+% ---------------- MC 9: binary tree facts ----------------
+\question{Binary Tree Properties}{}\label{q:mc9}
+Use these definitions. A binary tree is \emph{full} if every node has 0 or 2 children. It is \emph{complete} if every
+level is full except possibly the bottom one, which is filled from left to right. It is \emph{perfect} if every internal
+node has 2 children and all leaves are at the same depth. A leaf has height 1. Which of the following statements is
+\textbf{TRUE}?
+\begin{choices}
+  \item Every full binary tree is also a complete binary tree.
+  \item A perfect binary tree of height 5 has 16 internal nodes and 15 leaves.
+  \item If a binary tree is stored in an array with the root at index 0 and the children of index $i$ at $2i + 1$ and
+        $2i + 2$, then the parent of the node at index 18 is at index 9.
+  \item A full binary tree with 12 leaves has exactly 23 nodes.
+  \item A complete binary tree with 20 nodes has exactly 11 leaves.
+\end{choices}
+
+% ---------------- MC 10: strings and sequences ----------------
+\question{Strings and Sequences}{}\label{q:mc10}
+What does the following code print? (A \texttt{bool} prints as \texttt{1} or \texttt{0}.)
+\begin{lstlisting}[showstringspaces=false]
+std::string s = "banana", t = "band";
+bool less = s < t;
+size_t r = s.rfind("an");
+size_t f = s.find_last_of("an");
+std::rotate(t.begin(), t.begin() + 1, t.end());
+std::cout << less << ' ' << r << ' ' << f << ' ' << t << '\n';
+\end{lstlisting}
+\begin{choices}
+  \item \texttt{0 3 5 andb}
+  \item \texttt{1 3 3 andb}
+  \item \texttt{1 3 5 andb}
+  \item \texttt{1 3 5 dban}
+  \item \texttt{1 1 5 andb}
+\end{choices}
+
+\newpage
+\section*{Part II --- Written (Programming)}
+
+\noindent\textbf{Instructions.} There are three questions in this section, worth 28 points. Write your solution legibly
+in the space provided; solutions that are difficult to read may receive fewer points. Each problem states which
+C/C++/STL functions you may use and a line limit; solutions that exceed the line limit lose one (1) point per line
+over. Partial credit is awarded for partial solutions, so comment your code briefly to show your intent. Errors in
+program logic or syntax may reduce your score. Consider all sources of memory (stack \emph{and} heap) and of time
+when you check your solution against the stated complexity requirements.
+
+% ---------------- Written 1 ----------------
+\needspace{25\baselineskip}
+\question{Programming: Second Largest in a BST [8 Points]}{}\label{q:wr1}
+Using the following definition of a binary tree node:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+};
+\end{lstlisting}
+\texttt{root} is the root of a binary search tree whose values are all \textbf{distinct}, and the tree has
+\textbf{at least two} nodes. Implement \texttt{secondLargest()}, which returns the second-largest value in the tree.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.6cm}, level 2/.style={sibling distance=1.3cm}]
+\node {50}
+  child {node {30} child {node {20}} child {node {40}}}
+  child {node {70} child {node {60}} child {node {80}}};
+\end{tikzpicture}
+\hspace{1.5cm}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.4cm}, level 2/.style={sibling distance=1.4cm},
+                    level 3/.style={sibling distance=1.1cm}]
+\node {20}
+  child {node {10}}
+  child {node {40}
+    child {node {30} child {node {25}} child {node {35}}}
+    child[missing]};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}[nosep]
+  \item For the left tree, \texttt{secondLargest(root)} returns \texttt{70}.
+  \item For the right tree, \texttt{secondLargest(root)} returns \texttt{35}. The largest value, 40, has a left subtree,
+        and 35 is the largest value in that subtree.
+  \item For the two-node tree with root 5 and left child 3, the call returns \texttt{3}; for the two-node tree with
+        root 5 and right child 9, it returns \texttt{5}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(h)$ time, where $h$ is the height of the tree,
+and use $O(1)$ auxiliary space. Note that recursion uses stack space, so a recursive solution uses $\Theta(h)$
+auxiliary space. You may not create any new nodes or containers, and you may not modify the tree.
+
+\smallskip\noindent\textbf{Implementation:} Limit: 10 lines of code (points deducted if longer). You may use any C,
+C++, or STL function/algorithm that you wish.
+\needspace{7\baselineskip}
+\begin{lstlisting}
+int secondLargest(Node *root) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 2 ----------------
+\newpage
+\question{Programming: Longest Repeat-Free Window [12 Points]}{}\label{q:wr2}
+You are given an \textbf{unsorted} vector of integers \texttt{nums}, which may contain duplicates and negative values.
+A \emph{window} is a contiguous subarray \texttt{nums[i..j]}. Implement \texttt{longestDistinct()}, which returns the
+length of the longest window in which \textbf{no value appears more than once}. Return \texttt{0} if \texttt{nums}
+is empty. You may assume $-10^9 \le \texttt{nums[i]} \le 10^9$ and that \texttt{nums} has at most $10^6$ elements.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{itemize}[nosep]
+  \item \texttt{nums = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5]} returns \texttt{6} (the window \texttt{[4, 1, 5, 9, 2, 6]}).
+  \item \texttt{nums = [2, 5, 5, 2, 7]} returns \texttt{3} (the window \texttt{[5, 2, 7]}; the window
+        \texttt{[5, 5, 2, 7]} is not allowed because 5 repeats).
+  \item \texttt{nums = [-4, -4, -4]} returns \texttt{1}, and \texttt{nums = []} returns \texttt{0}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ \textbf{average} time, where $n$ is the
+size of \texttt{nums}, and may use $O(n)$ auxiliary space. You may not sort \texttt{nums} or a copy of it. (Checking
+every window, or rescanning a window each time it grows, is $\Omega(n^2)$ and will not receive full credit.)
+
+\smallskip\noindent\textbf{Implementation:} Limit: 15 lines of code (points deducted if longer). You may use any C,
+C++, or STL function/algorithm that you wish, including \texttt{std::unordered\_map} and \texttt{std::unordered\_set}.
+\needspace{7\baselineskip}
+\begin{lstlisting}
+int longestDistinct(const vector<int> &nums) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 3 ----------------
+\needspace{25\baselineskip}
+\question{Programming: Reversing the Words in a String [8 Points]}{}\label{q:wr3}
+You are given a string \texttt{s} that contains only lowercase letters and spaces. The words in \texttt{s} are
+separated by \textbf{exactly one} space, and there are no leading or trailing spaces; \texttt{s} may be empty.
+Implement \texttt{reverseWords()}, which reverses the \textbf{order of the words} in \texttt{s}, \textbf{in place}.
+The letters inside each word must stay in their original order.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{itemize}[nosep]
+  \item \texttt{"the quick brown fox"} becomes \texttt{"fox brown quick the"}.
+  \item \texttt{"a bb ccc"} becomes \texttt{"ccc bb a"}.
+  \item \texttt{"eecs"} (a single word) and \texttt{""} (the empty string) are unchanged.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ time, where $n$ is the length of
+\texttt{s}, and use $O(1)$ auxiliary space. You may not create any other string, vector, or stream (so no
+\texttt{std::stringstream}, \texttt{substr()}, or copy of \texttt{s}).
+
+\smallskip\noindent\textbf{Implementation:} Limit: 10 lines of code (points deducted if longer). You may use
+\texttt{std::reverse()}, \texttt{std::swap()}, and the string members \texttt{size()}, \texttt{begin()},
+\texttt{end()}, and \texttt{operator[]}, but no other C, C++, or STL function/algorithm.
+\needspace{7\baselineskip}
+\begin{lstlisting}
+void reverseWords(string &s) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key}
+\subsection*{Part I --- Multiple Choice}
+
+% ---------------- MC 1 ----------------
+\answer{Q\ref{q:mc1}}{C}
+\texttt{mid} $= 0 + 11/2 = 5$, so the three candidates are \texttt{vec[0]} $= 18$, \texttt{vec[5]} $= 30$, and
+\texttt{vec[10]} $= 12$. Their median is \textbf{18}, which is swapped to the end:
+$[12, 7, 25, 3, 14, 30, 9, 21, 5, 27 \mid 18]$.
+\begin{itemize}[nosep]
+  \item \texttt{left} stops at 25 (index 2), and \texttt{right - 1} moves past 27 and stops at 5 (index 8).
+        Swap 1 gives $[12, 7, 5, 3, 14, 30, 9, 21, 25, 27 \mid 18]$.
+  \item \texttt{left} stops at 30 (index 5), and \texttt{right - 1} moves past 25 and 21 and stops at 9 (index 6).
+        Swap 2 gives $[12, 7, 5, 3, 14, 9, 30, 21, 25, 27 \mid 18]$.
+  \item \texttt{left} stops at 30 (index 6), and \texttt{right} moves down to 6, meeting \texttt{left}. The loop breaks,
+        and the final swap (swap 3) puts the pivot at index 6: $[12, 7, 5, 3, 14, 9, \mathbf{18}, 21, 25, 27, 30]$.
+\end{itemize}
+The returned index is always the number of values smaller than the pivot (six of them here). B skips median-of-three
+and uses the last element, 12. A uses the true median of the whole array (14), and E uses the middle element (30)
+instead of the median of the three candidates. D forgets to count the final swap with the pivot.
+
+% ---------------- MC 2 ----------------
+\answer{Q\ref{q:mc2}}{E}
+Top-down mergesort finishes the \emph{entire} left half before it touches the right half. The calls happen in this order:
+\begin{itemize}[nosep]
+  \item \texttt{ms(0,10)} calls \texttt{ms(0,5)}, which calls \texttt{ms(0,2)}. That gives merge \#1,
+        \texttt{merge(0,1,2)}: $[16]+[4] \to [4, 16]$.
+  \item \texttt{ms(2,5)} splits into \texttt{ms(2,3)} (one element, so no merge) and \texttt{ms(3,5)}. That gives
+        merge \#2, \texttt{merge(3,4,5)}: $[7]+[2] \to [2, 7]$.
+  \item Merge \#3 finishes \texttt{ms(2,5)}: \texttt{merge(2,3,5)}: $[11]+[2,7] \to [2, 7, 11]$.
+  \item Merge \#4 finishes \texttt{ms(0,5)}: \texttt{merge(0,2,5)} merges $[4, 16]$ with $[2, 7, 11]$.
+\end{itemize}
+A rounds \texttt{mid} up (splitting $[0,5)$ as $[0,3)$ and $[3,5)$). B is the 4th merge of \emph{bottom-up} mergesort,
+which merges all pairs across the array first. C is the 3rd call (an off-by-one count). D forgets that merge \#3 has
+already sorted $[2,5)$, but both runs are always sorted when \texttt{merge()} is called.
+
+% ---------------- MC 3 ----------------
+\answer{Q\ref{q:mc3}}{B}
+Each run of line 6 moves one larger element one slot to the right, past the value being inserted. So the count equals
+the number of \textbf{inversions}: pairs (earlier, later) whose earlier value is larger. Count, for each value, how many
+\emph{earlier} values are larger:
+\[ 2\!:\!1\ (6),\quad 9\!:\!0,\quad 4\!:\!2\ (6, 9),\quad 1\!:\!4\ (6, 2, 9, 4),\quad 8\!:\!1\ (9),\quad
+   5\!:\!3\ (6, 9, 8),\quad 3\!:\!5\ (6, 9, 4, 8, 5). \]
+The total is $1 + 0 + 2 + 4 + 1 + 3 + 5 = \mathbf{16}$.
+A is $n - 1$, the number of iterations of the outer loop. C counts every evaluation of \texttt{vec[j] > current}
+(16 true checks plus 5 checks that stop the loop; the loop stops on \texttt{j >= 0} instead when 2 and 1 are inserted).
+D is $\binom{8}{2} = 28$, the worst case (reverse-sorted input). E is $28 - 16$, the number of pairs already in order.
+
+% ---------------- MC 4 ----------------
+\answer{Q\ref{q:mc4}}{A}
+First compute each key's home slot $h_1$ and step size $h_2$:
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$k$ & 27 & 40 & 14 & 19 & 53 & 45 & 110 \\
+\midrule
+$h_1 = k \bmod 13$ & 1 & 1 & 1 & 6 & 1 & 6 & 6 \\
+$h_2 = 5 - (k \bmod 5)$ & 3 & 5 & 1 & 1 & 2 & 5 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+27 goes to 1. 40: 1 is full, so try $1 + 5 = 6$. 14: 1 is full, so try 2. 19: 6 is full, so try 7.
+53: 1 is full, so try 3. 45: 6 is full, so try 11. 110: probes 6 (full), 11 (full), $16 \bmod 13 = 3$ (full), and
+$21 \bmod 13 = 8$, which is empty, so it goes to 8.
+B uses linear probing (step 1 for every key). C computes $h_2$ from the compressed value $k \bmod 13$ instead of from
+$k$ (e.g.\ 40 would get step $5 - 1 = 4$). D multiplies the step by $j^2$ instead of $j$, so 110's third probe is
+$(6 + 4 \cdot 5) \bmod 13 = 0$.
+
+% ---------------- MC 5 ----------------
+\answer{Q\ref{q:mc5}}{D}
+After the first loop, \texttt{freq} holds tree$\to$3, hash$\to$2, sort$\to$1 (3 keys).
+In the second loop, \texttt{freq[q]} \textbf{inserts} any missing key with the value \texttt{0} before returning it:
+\begin{itemize}[nosep]
+  \item ``heap'' is inserted with value 0 (not $> 1$).
+  \item ``tree'' has value 3, so \texttt{hits} becomes 1.
+  \item ``trie'' is inserted with value 0.
+  \item ``sort'' has value 1 (not $> 1$).
+\end{itemize}
+So \texttt{size()} is 5. \texttt{count("heap")} returns how many keys equal ``heap'' (0 or 1). The key now exists, so
+it returns 1, even though its value is 0.
+A assumes that reading with \texttt{[]} never inserts. B also counts ``sort'' (as if the test were \texttt{>= 1}).
+C thinks \texttt{count()} returns the stored value. E thinks every \texttt{[]} call adds a new entry, even for keys that
+are already there ($3 + 4 = 7$).
+
+% ---------------- MC 6 ----------------
+\answer{Q\ref{q:mc6}}{B}
+In postorder the root comes \emph{last}, so the root is 41. Because this is a BST, the keys smaller than 41
+($17, 12, 29, 33, 24$, in the same order) are the left subtree's postorder, and the larger keys
+($60, 55, 92, 79, 68$) are the right subtree's postorder. Repeat on each part:
+\begin{itemize}[nosep]
+  \item Left: root 24. $[17, 12]$ gives root 12 with right child 17, and $[29, 33]$ gives root 33 with left child 29.
+  \item Right: root 68. $[60, 55]$ gives root 55 with right child 60, and $[92, 79]$ gives root 79 with right child 92.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[bst, level distance=0.9cm, level 1/.style={sibling distance=3.6cm},
+  level 2/.style={sibling distance=1.8cm}, level 3/.style={sibling distance=0.9cm}]
+\node {41}
+  child {node {24} child {node {12} child[missing] child {node {17}}} child {node {33} child {node {29}} child[missing]}}
+  child {node {68} child {node {55} child[missing] child {node {60}}} child {node {79} child[missing] child {node {92}}}};
+\end{tikzpicture}
+\end{center}
+Reading it level by level gives 41; 24, 68; 12, 33, 55, 79; 17, 29, 60, 92.
+A is the preorder. C is the postorder reversed (root, right, left). D reads each level from right to left. E treats
+the postorder as an insertion order, but the first key inserted always becomes the root, and in postorder that key is a
+leaf.
+
+% ---------------- MC 7 ----------------
+\answer{Q\ref{q:mc7}}{E}
+\begin{itemize}[nosep]
+  \item \textbf{Delete 45} (two children). The successor is the leftmost node of the right subtree:
+        $67 \to 52 \to 49$, and 49 has no left child. Copy 49 into the root, then remove the old 49 node. It has a
+        \emph{right child}, 50, which moves up into its place as 52's left child.
+  \item \textbf{Delete 67} (two children). The successor is $81 \to 74$. Copy 74 in, and 74's right child, 77, moves
+        up to become 81's left child.
+  \item \textbf{Delete 11} (one child). Its only child, 17, takes its place as 22's left child.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[bst, level distance=0.9cm, level 1/.style={sibling distance=4.4cm},
+  level 2/.style={sibling distance=2.2cm}, level 3/.style={sibling distance=1.1cm}]
+\node {49}
+  child {node {22} child {node {17}} child {node {34} child {node {29}} child {node {40}}}}
+  child {node {74} child {node {52} child {node {50}} child {node {60} child {node {56}} child[missing]}}
+                   child {node {81} child {node {77}} child {node {90}}}};
+\end{tikzpicture}
+\end{center}
+The preorder is 49, 22, 17, 34, 29, 40, 74, 52, 50, 60, 56, 81, 77, 90.
+A uses the inorder \emph{predecessor} (40, then 60). B removes the successor together with its right child, so 50 and
+77 are lost (only 12 keys remain). C assumes the successor is always a leaf and takes 50 and 77. That breaks the BST
+property, because 49 ends up in the right subtree of the root 50. D promotes the right child and hangs the left subtree
+below the minimum. That is a valid BST, but it is not the successor rule, and it makes the tree taller.
+
+% ---------------- MC 8 ----------------
+\answer{Q\ref{q:mc8}}{A}
+\begin{itemize}[nosep]
+  \item 44, 29, 63, 18: no imbalance. The tree is $44(29(18, \cdot), 63)$.
+  \item \textbf{Insert 7}: going up from 7, the first node at $\pm 2$ is 29 (BF $= 2 - 0 = +2$), and its left child 18
+        has BF $+1$, so this is LL. Do a \textbf{single right rotation at 29} (not at the root), giving
+        $44(18(7, 29), 63)$.
+  \item \textbf{Insert 25} (it becomes 29's left child): 29 has BF $+1$, 18 has BF $1 - 2 = -1$, and 44 has BF
+        $3 - 1 = +2$. The left child of 44 has BF $-1$, so this is LR: rotate left at 18, then right at 44. 29 becomes the
+        root: $29(18(7, 25), 44(\cdot, 63))$.
+  \item \textbf{Insert 81}: 63 has BF $-1$, and 44 has BF $0 - 2 = -2$ with right child BF $-1$, so this is RR.
+        Do a \textbf{single left rotation at 44}: $29(18(7, 25), 63(44, 81))$.
+  \item \textbf{Insert 72} (it becomes 81's left child): the BFs are 81: $+1$, 63: $-1$, 29: $-1$. No rotation is needed.
+\end{itemize}
+The final tree is $29(18(7, 25), 63(44, 81(72, \cdot)))$, with level order 29, 18, 63, 7, 25, 44, 81, 72 (four
+rotations in total). B never rebalances. C uses a single rotation in both zig-zag cases, and its result is not even an
+AVL tree (81 has BF $+2$). D is the \emph{preorder} of the correct tree. E uses a single right rotation at 44 in the LR
+case, which leaves 18 at BF $-2$; the later rebalancing then produces the wrong tree.
+
+% ---------------- MC 9 ----------------
+\answer{Q\ref{q:mc9}}{D}
+In a full binary tree, $L = I + 1$, where $L$ is the number of leaves and $I$ is the number of internal nodes.
+(Every internal node has exactly 2 child edges, so the number of edges is $n - 1 = 2I$. Since $n = I + L$, we get
+$L = I + 1$.) With 12 leaves, there are 11 internal nodes, so $n = 23$.
+\begin{itemize}[nosep]
+  \item A: a root with a leaf as its left child and a right child that has two leaf children is full, but its bottom
+        level has a gap on the left, so it is not complete.
+  \item B: the counts are swapped. A perfect tree of height 5 has $2^4 = 16$ leaves and $2^4 - 1 = 15$ internal nodes
+        (31 nodes in total).
+  \item C: with root at index 0, the parent of $i$ is $\lfloor (i-1)/2 \rfloor = 8$. Index 9 comes from the 1-indexed
+        formula $\lfloor i/2 \rfloor$.
+  \item E: number the nodes $1, \ldots, 20$ level by level. Node $i$ has a child exactly when $2i \le 20$, so nodes
+        $1$--$10$ are internal and nodes $11$--$20$ are leaves. That is \textbf{10} leaves, not 11.
+\end{itemize}
+
+% ---------------- MC 10 ----------------
+\answer{Q\ref{q:mc10}}{C}
+\begin{itemize}[nosep]
+  \item \texttt{s < t} compares character by character: \texttt{b}, \texttt{a}, \texttt{n} match, and then
+        \texttt{\textquotesingle a\textquotesingle{} < \textquotesingle d\textquotesingle}. So \texttt{"banana" < "band"} is true (\texttt{1}). Length only matters when one string
+        is a prefix of the other.
+  \item \texttt{rfind("an")} finds the \emph{last} place where the whole substring \texttt{"an"} starts. It occurs at
+        indices 1 and 3, so the result is \texttt{3}.
+  \item \texttt{find\_last\_of("an")} finds the last \emph{character} that is either \texttt{\textquotesingle a\textquotesingle} or \texttt{\textquotesingle n\textquotesingle}.
+        That is the final \texttt{\textquotesingle a\textquotesingle}, at index \texttt{5}.
+  \item \texttt{std::rotate(first, middle, last)} makes \texttt{*middle} the new first element. This rotates left by
+        one, so \texttt{"band"} becomes \texttt{"andb"}.
+\end{itemize}
+A treats the shorter string as smaller. B treats \texttt{find\_last\_of} like \texttt{rfind} (searching for the substring).
+D rotates to the right. E returns the \emph{first} occurrence, as \texttt{find} would.
+
+\subsection*{Part II --- Written}
+
+% ---------------- Written 1 ----------------
+\answer{Q\ref{q:wr1}}{see code}
+Walk right from the root to reach the largest node, remembering its parent. The largest node has no right child.
+If it has a \textbf{left subtree}, every value in that subtree is smaller than the largest but larger than everything
+else in the tree, so the answer is the largest value in that subtree (walk right from its left child). Otherwise the
+answer is the largest node's parent, which exists because the tree has at least two nodes. Both walks follow a single
+downward path, so the time is $O(h)$, and the loops keep only two pointers, so the auxiliary space is $O(1)$.
+\begin{lstlisting}
+int secondLargest(Node *root) {
+    Node *parent = nullptr, *cur = root;
+    while (cur->right) { parent = cur; cur = cur->right; } // cur = largest
+    if (cur->left) {                    // 2nd largest = max of left subtree
+        cur = cur->left;
+        while (cur->right) cur = cur->right;
+        return cur->val;
+    }
+    return parent->val;                 // no left subtree: it is the parent
+}
+\end{lstlisting}
+\noindent\textbf{Common mistakes:} (1) always returning the parent of the largest node: on the right example this
+returns 20 instead of 35; (2) returning the largest node's left child instead of the \emph{largest value} in its
+left subtree, which returns 30 on the right example; (3) a recursive solution, or a reverse-inorder walk with a
+counter, is correct but uses $\Theta(h)$ stack space, not $O(1)$; (4) a full inorder traversal into a vector is
+$\Theta(n)$ time and space.
+
+% ---------------- Written 2 ----------------
+\answer{Q\ref{q:wr2}}{see code}
+Use a sliding window \texttt{[start, i]} that never contains a repeat, and an \texttt{unordered\_map} from each value
+to the \textbf{latest} index where it appeared. When \texttt{nums[i]} was last seen at an index inside the window,
+move \texttt{start} just past that index; an earlier copy that is already \emph{left} of \texttt{start} must be
+ignored, so \texttt{start} never moves backwards. Then record \texttt{i} as the latest index and update the best length.
+Each element does $O(1)$ average-case map work, so the time is $O(n)$ average; the map holds at most $n$ entries, so
+the auxiliary space is $O(n)$.
+\needspace{14\baselineskip}
+\begin{lstlisting}
+int longestDistinct(const vector<int> &nums) {
+    unordered_map<int, size_t> last;            // value -> latest index
+    size_t start = 0, best = 0;                 // window is [start, i]
+    for (size_t i = 0; i < nums.size(); ++i) {
+        auto it = last.find(nums[i]);
+        if (it != last.end() && it->second >= start)
+            start = it->second + 1;             // skip past the old copy
+        last[nums[i]] = i;
+        best = max(best, i - start + 1);
+    }
+    return static_cast<int>(best);
+}
+\end{lstlisting}
+\noindent An equally good answer keeps the window's values in an \texttt{unordered\_set}. When \texttt{nums[i]} is
+already in the set, it erases \texttt{nums[start]} from the set and advances \texttt{start} until the old copy is gone. Each element is inserted and erased at most once, so this is also
+$O(n)$ average time.
+
+\noindent\textbf{Common mistakes:} (1) moving \texttt{start} to \texttt{last[nums[i]] + 1} even when that copy is already
+outside the window, which moves \texttt{start} backwards: the second example returns 4 instead of 3, and the first
+returns 9 instead of 6; (2) clearing the whole set and restarting the window at \texttt{i} on a repeat, which
+throws away the values after the old copy: the first example returns 5 instead of 6; (3) using \texttt{std::map},
+which is $O(n\log n)$; (4) checking each window with a fresh set, which is $\Omega(n^2)$.
+
+% ---------------- Written 3 ----------------
+\answer{Q\ref{q:wr3}}{see code}
+Reverse the whole string. The words are now in the correct order, but each word is spelled backwards, so reverse each
+word again in place. A word ends at a space or at the end of the string, so the loop runs \texttt{i} up to and
+\emph{including} \texttt{s.size()} and treats that position as the end of the last word. Every character is moved by
+the first reversal and by exactly one word reversal, so the time is $\Theta(n)$, and only two indices are used, so the
+auxiliary space is $O(1)$.
+\begin{lstlisting}
+void reverseWords(string &s) {
+    reverse(s.begin(), s.end());                    // words now backwards
+    size_t start = 0;                               // first char of a word
+    for (size_t i = 0; i <= s.size(); ++i) {
+        if (i == s.size() || s[i] == ' ') {         // word is [start, i)
+            reverse(s.begin() + start, s.begin() + i);
+            start = i + 1;
+        }
+    }
+}
+\end{lstlisting}
+\noindent Reversing each word first and then the whole string is equally correct.
+
+\noindent\textbf{Common mistakes:} (1) stopping the loop at \texttt{i < s.size()}, so the last word is never
+reversed back: the first example gives \texttt{"fox brown quick eht"}; (2) building the answer with
+\texttt{substr()}, a \texttt{stringstream}, or a vector of words, which is $\Theta(n)$ auxiliary space;
+(3) repeatedly erasing the last word and inserting it at the front, which is $\Theta(n^2)$ time;
+(4) writing \texttt{s.size() - 1} as a bound with \texttt{size\_t}, which underflows when \texttt{s} is empty.
+
+\end{document}

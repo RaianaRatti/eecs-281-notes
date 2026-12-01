@@ -1,0 +1,509 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{booktabs}
+
+\definecolor{codebg}{HTML}{F6F6F6}
+\definecolor{srcc}{HTML}{1F5FA8}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, backgroundcolor=\color{codebg}, frame=single,
+  rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em, breaklines=true}
+
+\tikzset{bst/.style={level distance=1.1cm, every node/.style={circle,draw,minimum size=7mm,inner sep=0pt}}}
+
+\newcounter{qnum}
+% \question{title}{right-side tag (may be empty)}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\refstepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \src{where it came from}  -- small blue source tag
+\newcommand{\src}[1]{{\footnotesize\textcolor{srcc}{(#1)}}}
+% \answer{label}{short answer}  -- used in answer keys
+\newcommand{\answer}[2]{\par\medskip\noindent\textbf{#1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Exam 2 Practice Questions (Set 2)}}\\[3pt]
+Quicksort $\cdot$ Mergesort $\cdot$ Sorting $\cdot$ Hashing $\cdot$ Trees $\cdot$ AVL $\cdot$ Strings \& Sequences
+\end{center}
+
+\noindent All questions are new and written to follow the patterns of past EECS 281 Exam 2 questions.
+Part I is multiple choice; Part II is written programming, like the real exam. Answers start on the page after the last question.
+
+\section*{Part I --- Multiple Choice}
+\noindent Select only ONE answer per question. When asked about memory complexity, consider all possible sources (stack and heap).
+
+% ---------------- MC 1: quicksort partition ----------------
+\question{Quicksort}{}\label{q:mc1}
+Suppose we run quicksort on the array $[\,10, 3, 14, 8, 1, 12, 8, 5, 11, 2, 8\,]$, choosing the last element, $8$, as the
+pivot. Note that the value $8$ appears three times. After one call to \texttt{partition(vec, 0, 11)} as described in
+lecture (code below), but \textbf{before} the recursive calls, what is the resulting array?
+\begin{lstlisting}
+int32_t partition(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  int32_t pivot = --right;
+  while (true) {
+    while (vec[left] < vec[pivot]) ++left;
+    while (left < right && vec[right - 1] >= vec[pivot]) --right;
+    if (left >= right) break;
+    std::swap(vec[left], vec[right - 1]);
+  } // while
+  std::swap(vec[left], vec[pivot]);
+  return left;
+} // partition()
+\end{lstlisting}
+\begin{choices}
+  \item $[\,3, 1, 5, 2, 8, 12, 8, 14, 11, 8, 10\,]$
+  \item $[\,2, 3, 5, 8, 1, 8, 8, 14, 11, 10, 12\,]$
+  \item $[\,2, 3, 5, 1, 8, 12, 8, 14, 11, 10, 8\,]$
+  \item $[\,3, 1, 5, 2, 8, 10, 14, 8, 12, 8, 11\,]$
+\end{choices}
+
+% ---------------- MC 2: mergesort ----------------
+\question{Mergesort}{}\label{q:mc2}
+The lecture's top-down mergesort is shown below. \texttt{merge()} is the lecture's stable merge of the sorted ranges
+\texttt{[left, mid)} and \texttt{[mid, right)}.
+\begin{lstlisting}
+void mergesort(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  if (right - left < 2) return;
+  int32_t mid = left + (right - left) / 2;
+  mergesort(vec, left, mid);
+  mergesort(vec, mid, right);
+  merge(vec, left, mid, right);
+} // mergesort()
+\end{lstlisting}
+Suppose \texttt{mergesort(vec, 0, 11)} is called on $[\,9, 4, 15, 2, 11, 7, 13, 1, 6, 12, 3\,]$. What does \texttt{vec}
+look like immediately \textbf{before} the \emph{last} call to \texttt{merge()} begins?
+\begin{choices}
+  \item $[\,2, 4, 7, 9, 11, 15, 1, 3, 6, 12, 13\,]$
+  \item $[\,1, 2, 4, 7, 9, 11, 13, 15, 3, 6, 12\,]$
+  \item $[\,2, 4, 9, 11, 15, 7, 13, 1, 6, 12, 3\,]$
+  \item $[\,2, 4, 9, 11, 15, 1, 3, 6, 7, 12, 13\,]$
+  \item $[\,2, 4, 9, 15, 1, 7, 11, 13, 3, 6, 12\,]$
+\end{choices}
+
+% ---------------- MC 3: sort properties ----------------
+\question{Sorting Algorithm Properties}{}\label{q:mc3}
+Each option lists four properties of one sorting algorithm, as implemented in lecture: whether it is stable, whether it
+is adaptive (asymptotically faster on input that is already sorted), whether it is in-place (needs no auxiliary array
+whose size grows with $n$), and its worst-case time complexity. Which option is correct in \textbf{all four} properties?
+\begin{choices}
+  \item Selection sort: stable, not adaptive, in-place, worst case $\Theta(n^2)$
+  \item Heapsort: not stable, not adaptive, in-place, worst case $\Theta(n\log n)$
+  \item Mergesort: stable, adaptive, not in-place, worst case $\Theta(n\log n)$
+  \item Insertion sort: stable, adaptive, in-place, worst case $\Theta(n\log n)$
+  \item Quicksort: not stable, not adaptive, in-place, worst case $\Theta(n\log n)$
+\end{choices}
+
+% ---------------- MC 4: open addressing with deletion ----------------
+\question{Collision Resolution with Deletion}{}\label{q:mc4}
+You are given a hash table with size $M = 11$ and hash function $H(k) = (3k + 2) \bmod M$. Collisions are resolved using
+quadratic probing with $c_1 = 0$ and $c_2 = 1$, so probe $i$ examines slot \mbox{$\big(H(k) + i^2\big) \bmod M$}.
+Deleted slots are handled as described in lecture: erasing a key leaves a deleted marker (DEL). Starting from an empty table, perform these
+operations in order:
+\[ \text{insert } 23,\ 32,\ 19,\ 25,\ 20,\ 8; \quad \text{erase } 23; \quad \text{erase } 8; \quad \text{insert } 2 \]
+What does the table look like afterward? (X denotes an empty slot.)
+\begin{choices}
+  \item \texttt{[25, X, X, X, 19, DEL, X, 20, 2, X, 32]}
+  \item \texttt{[25, X, X, X, 19, DEL, X, 20, 8, 2, 32]}
+  \item \texttt{[25, X, X, X, 19, DEL, DEL, 20, 2, X, 32]}
+  \item \texttt{[25, X, X, X, 19, DEL, X, 20, DEL, 2, 32]}
+\end{choices}
+
+% ---------------- MC 5: separate chaining / load factor ----------------
+\question{Separate Chaining}{}\label{q:mc5}
+A hash table resolves collisions with separate chaining. It has $M = 8$ buckets and hash function $h(k) = k \bmod 8$.
+It stores a \emph{set}, so inserting a key that is already present does nothing. Starting from an empty table, insert
+\[ 17,\ 4,\ 25,\ 12,\ 9,\ 30,\ 33,\ 20,\ 4,\ 41,\ 6,\ 28 \]
+in that order, and then erase 25. What is the load factor $\alpha$ of the table now, and how many stored keys are
+compared against 49 during an \emph{unsuccessful} search for 49?
+\begin{choices}
+  \item $\alpha = 1.5$;\ \ 5 keys
+  \item $\alpha = 1.375$;\ \ 5 keys
+  \item $\alpha = 0.8$;\ \ 4 keys
+  \item $\alpha = 1.25$;\ \ 5 keys
+  \item $\alpha = 1.25$;\ \ 4 keys
+\end{choices}
+
+% ---------------- MC 6: tree traversal ----------------
+\question{Tree Traversal}{}\label{q:mc6}
+Given the following preorder and inorder traversals of a binary tree, what is the postorder traversal of this
+same binary tree?
+\begin{itemize}[nosep]
+  \item Preorder: 16, 8, 27, 5, 12, 3, 21, 9, 30, 14
+  \item Inorder: 27, 5, 8, 3, 12, 16, 9, 30, 21, 14
+\end{itemize}
+\begin{choices}
+  \item 5, 27, 3, 12, 8, 30, 9, 14, 21, 16
+  \item 14, 30, 9, 21, 3, 12, 5, 27, 8, 16
+  \item 27, 5, 12, 3, 8, 9, 30, 21, 14, 16
+  \item 5, 3, 27, 12, 8, 30, 14, 9, 21, 16
+  \item 27, 5, 8, 3, 12, 9, 30, 21, 14, 16
+\end{choices}
+
+% ---------------- MC 7: BST deletion with predecessor ----------------
+\question{BST Insertion/Deletion}{}\label{q:mc7}
+Consider the following binary search tree. It is a plain BST, so \textbf{no} rebalancing is done.
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=4.6cm}, level 2/.style={sibling distance=2.3cm},
+  level 3/.style={sibling distance=1.2cm}, level 4/.style={sibling distance=0.9cm}]
+\node {50}
+  child {node {30}
+    child {node {20} child {node {10}} child[missing]}
+    child {node {40} child {node {35}} child {node {45} child {node {42}} child[missing]}}}
+  child {node {70}
+    child {node {60} child[missing] child {node {65}}}
+    child {node {85} child {node {80}} child[missing]}};
+\end{tikzpicture}
+\end{center}
+When a node with two children is deleted, it is replaced by its \textbf{inorder predecessor}.
+Perform the following operations in order:
+\begin{enumerate}[nosep]
+  \item Delete 50
+  \item Delete 30
+  \item Insert 44
+\end{enumerate}
+What is the preorder traversal of the resulting tree?
+\begin{choices}
+  \item 60, 35, 20, 10, 40, 45, 42, 44, 70, 65, 85, 80
+  \item 20, 10, 40, 35, 45, 42, 44, 70, 60, 65, 85, 80
+  \item 45, 20, 40, 35, 44, 70, 60, 65, 85, 80
+  \item 60, 35, 20, 10, 40, 45, 42, 44, 70, 85, 80
+  \item 45, 20, 10, 40, 35, 42, 44, 70, 60, 65, 85, 80
+\end{choices}
+
+% ---------------- MC 8: AVL insertion ----------------
+\question{AVL Insertion}{}\label{q:mc8}
+Insert the following values, in order, into an initially empty AVL tree, rebalancing whenever an insertion violates
+the AVL balance condition:
+\[ 47,\ 63,\ 30,\ 17,\ 28,\ 91,\ 12,\ 66 \]
+After all the values are inserted, what is the level-order traversal of the resulting tree?
+\begin{choices}
+  \item 47, 30, 63, 17, 91, 12, 28, 66
+  \item 47, 28, 66, 17, 30, 63, 91, 12
+  \item 30, 17, 63, 12, 28, 47, 91, 66
+  \item 47, 17, 91, 12, 30, 63, 28, 66
+  \item 47, 28, 91, 17, 30, 63, 12, 66
+\end{choices}
+
+% ---------------- MC 9: BST facts ----------------
+\question{Binary Search Trees}{}\label{q:mc9}
+Which of the following statements about binary search trees with distinct keys is \textbf{TRUE}?
+\begin{choices}
+  \item The inorder predecessor of a node with two children may have a right child.
+  \item The node holding the minimum key is always a leaf.
+  \item Deleting the node holding the maximum key never requires replacing it with its inorder predecessor or successor.
+  \item If $n$ keys are inserted in a uniformly random order, the height of the resulting BST is guaranteed to be $O(\log n)$.
+  \item Inserting the same set of keys in two different orders always produces two different BSTs.
+\end{choices}
+
+% ---------------- MC 10: strings and sequences ----------------
+\question{Strings and Sequences}{}\label{q:mc10}
+What does the following code print? (A \texttt{bool} prints as \texttt{1} or \texttt{0}.)
+\begin{lstlisting}[showstringspaces=false]
+std::string s = "rrefeer";
+auto it = std::unique(s.begin(), s.end());
+std::cout << (it - s.begin()) << ' ' << s.size() << ' ';
+s.erase(it, s.end());
+bool pal = std::equal(s.begin(), s.begin() + s.size() / 2, s.rbegin());
+std::cout << s << ' ' << pal << '\n';
+\end{lstlisting}
+\begin{choices}
+  \item \texttt{5 5 refer 1}
+  \item \texttt{3 7 ref 0}
+  \item \texttt{4 7 refe 0}
+  \item \texttt{5 7 refer 1}
+  \item \texttt{3 3 ref 0}
+\end{choices}
+
+\section*{Part II --- Written (Programming)}
+
+\noindent\textbf{Instructions.} There are three questions in this section, worth 28 points. Write your solution legibly
+in the space provided; solutions that are difficult to read may receive fewer points. Each problem states which
+C/C++/STL functions you may use and a line limit; solutions that exceed the line limit lose one (1) point per line
+over. Partial credit is awarded for partial solutions, so comment your code briefly to show your intent. Errors in
+program logic or syntax may reduce your score. Consider all sources of memory (stack \emph{and} heap) and of time
+when you check your solution against the stated complexity requirements.
+
+% ---------------- Written 1 ----------------
+\question{Programming: Closest Value in a BST [8 Points]}{}\label{q:wr1}
+Using the following definition of a binary tree node:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+};
+\end{lstlisting}
+\texttt{node} is the root of a \textbf{non-empty} binary search tree with \textbf{distinct} values. Implement
+\texttt{closestValue()}, which returns the value in the tree that is closest to \texttt{target}, i.e.\ the value $v$
+that minimizes $|v - \texttt{target}|$. If two values are equally close, return the \textbf{smaller} one.
+\texttt{target} is not necessarily in the tree. You may assume every value and \texttt{target} lie in
+$[-10^6, 10^6]$, so no subtraction overflows an \texttt{int}.
+
+\smallskip\noindent\textbf{Examples.} For the tree below:
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3.2cm}, level 2/.style={sibling distance=1.6cm},
+                    level 3/.style={sibling distance=1.2cm}]
+\node {20}
+  child {node {10}
+    child {node {5}}
+    child {node {15} child {node {12}} child[missing]}}
+  child {node {30}
+    child {node {25}}
+    child {node {40}}};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}[nosep]
+  \item \texttt{closestValue(root, 13)} returns \texttt{12} ($|12-13| = 1$ beats $|15-13| = 2$).
+  \item \texttt{closestValue(root, 35)} returns \texttt{30} (30 and 40 are both 5 away; return the smaller).
+  \item \texttt{closestValue(root, 15)} returns \texttt{15}, and \texttt{closestValue(root, 100)} returns \texttt{40}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(h)$ time, where $h$ is the height of the tree
+(so $O(\log n)$ in the average case), and you may use up to $O(h)$ auxiliary space. A solution that visits every
+node, $\Theta(n)$, will not receive full credit.
+
+\smallskip\noindent\textbf{Implementation:} Limit: 15 lines of code (points deducted if longer). You may use any C,
+C++, or STL function/algorithm that you wish.
+\begin{lstlisting}
+int closestValue(Node *node, int target) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 2 ----------------
+\question{Programming: Longest Consecutive Run [12 Points]}{}\label{q:wr2}
+You are given an \textbf{unsorted} vector of integers \texttt{nums}, which may contain duplicates and negative values.
+A \emph{consecutive run} is a set of integers $\{x, x+1, x+2, \ldots, x+L-1\}$ that \textbf{all} appear in
+\texttt{nums} (in any positions and in any order); its length is $L$. Implement \texttt{longestRun()}, which returns
+the length of the longest consecutive run. Duplicate values count only once. Return \texttt{0} if \texttt{nums} is
+empty. You may assume $-10^9 \le \texttt{nums[i]} \le 10^9$.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{itemize}[nosep]
+  \item \texttt{nums = [100, 4, 200, 1, 3, 2]} returns \texttt{4} (the run $\{1,2,3,4\}$).
+  \item \texttt{nums = [9, 1, -3, 10, 4, 20, 2, 8, -2, 11, -1, 0]} returns \texttt{6}\\
+        (the run $\{-3,-2,-1,0,1,2\}$; the run $\{8,9,10,11\}$ has length only 4).
+  \item \texttt{nums = [5, 5, 6, 5, 6]} returns \texttt{2} (the run $\{5,6\}$; repeated values do not lengthen it).
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ time in the \textbf{average} case and may
+use $O(n)$ auxiliary space, where $n$ = \texttt{nums.size()}. Because of the time bound, you may \textbf{not} sort
+\texttt{nums} (or a copy of it), and you may not use an ordered container such as \texttt{std::set} or
+\texttt{std::map}.
+
+\smallskip\noindent\textbf{Implementation:} Limit: 15 lines of code (points deducted if longer). Other than the
+restriction above, you may use any C, C++, or STL function/algorithm that you wish.
+\begin{lstlisting}
+int longestRun(const vector<int> &nums) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 3 ----------------
+\needspace{25\baselineskip}
+\question{Programming: Squaring a Sorted Vector [8 Points]}{}\label{q:wr3}
+You are given a vector \texttt{a} of integers sorted in \textbf{nondecreasing} order; it may contain negative values,
+zeros, and duplicates. Implement \texttt{sortedSquares()}, which returns a new vector containing the square of every
+element of \texttt{a}, also in nondecreasing order. If \texttt{a} is empty, return an empty vector. You may assume
+$|\texttt{a[i]}| \le 40000$, so every square fits in an \texttt{int}.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{itemize}[nosep]
+  \item \texttt{a = [-7, -3, -1, 2, 4, 8]} returns \texttt{[1, 4, 9, 16, 49, 64]}.
+  \item \texttt{a = [-5, -4, -4, 0, 3]} returns \texttt{[0, 9, 16, 16, 25]}.
+  \item \texttt{a = [1, 2, 6]} returns \texttt{[1, 4, 36]}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ time, where $n$ = \texttt{a.size()}, and
+use $O(1)$ auxiliary space \textbf{not counting} the vector you return. You may \textbf{not} call
+\texttt{std::sort}, \texttt{std::stable\_sort}, any other sorting function, or a heap/priority queue.
+(Hint: think about the merge step of mergesort --- where can the largest square be?)
+
+\smallskip\noindent\textbf{Implementation:} Limit: 12 lines of code (points deducted if longer). Other than the
+restriction above, you may use any C, C++, or STL function/algorithm that you wish.
+\begin{lstlisting}
+vector<int> sortedSquares(const vector<int> &a) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key}
+\subsection*{Part I --- Multiple Choice}
+
+\answer{Q\ref{q:mc1}}{C}
+Pivot $=8$. \texttt{left} stops at any value $\ge 8$ (so it stops \emph{on} an 8); \texttt{right} skips values $\ge 8$
+(so the other 8s stay on the right).
+\begin{itemize}[nosep]
+  \item \texttt{left} stops at 10 (index 0), \texttt{right} stops at 2 (index 9) $\Rightarrow$ $[2,3,14,8,1,12,8,5,11,10,8]$
+  \item \texttt{left} stops at 14 (index 2), \texttt{right} skips 10, 11 and stops at 5 $\Rightarrow$ $[2,3,5,8,1,12,8,14,11,10,8]$
+  \item \texttt{left} stops on the 8 (index 3); \texttt{right} skips 14, 8, 12, stops at 1 $\Rightarrow$ $[2,3,5,1,8,12,8,14,11,10,8]$
+  \item \texttt{left} stops at index 4 (an 8), \texttt{right} skips it and meets \texttt{left}; swapping index 4 with the pivot (8 with 8) changes nothing.
+\end{itemize}
+A is Lomuto partitioning. B is what happens if the left scan also skips 8s (\texttt{<=}). D is a stable partition.
+
+\answer{Q\ref{q:mc2}}{D}
+The first call has $\texttt{mid} = 0 + 11/2 = 5$, so the last \texttt{merge()} combines $[0,5)$ and $[5,11)$. Before it starts,
+both recursive calls have finished, so each half is fully sorted: $\{9,4,15,2,11\} \to 2,4,9,11,15$ and
+$\{7,13,1,6,12,3\} \to 1,3,6,7,12,13$.
+A rounds \texttt{mid} up (6 elements on the left). B and E are \emph{bottom-up} states (after the size-4 and size-2 passes).
+C is the moment the left recursive call has returned, before the right half has been sorted.
+
+\answer{Q\ref{q:mc3}}{B}
+Heapsort swaps the max to the end (not stable), does $\Theta(n\log n)$ work even on sorted input (not adaptive), and
+works inside the array with $O(1)$ extra memory.
+(A) Selection sort's long-distance swap breaks stability: $[2_a, 2_b, 1] \to [1, 2_b, 2_a]$.
+(C) Mergesort is $\Theta(n\log n)$ even on sorted input, so it is not adaptive.
+(D) Insertion sort is $\Theta(n^2)$ on reverse-sorted input.
+(E) Quicksort with a last-element pivot is $\Theta(n^2)$ on sorted input.
+
+\answer{Q\ref{q:mc4}}{A}
+Home slots: $23\to5$, $32\to10$, $19\to4$, $25\to0$, $20\to7$, $8\to4$, $2\to8$.
+Inserting 8: slot 4 is taken, $4+1=5$ is taken, $4+4=8$ is free, so 8 goes to slot 8.
+Erase 23: slot 5 becomes DEL. Erase 8: probe 4 (19), then 5 (DEL, keep going), then 8 (found), so slot 8 becomes DEL.
+Insert 2: home slot 8 is DEL (remember it), $8+1=9$ is empty, so 2 is not present. Place it in the first DEL slot, slot 8.
+B stops the search at a DEL slot (so 8 is never erased). C uses linear probing. D never reuses a tombstone.
+
+\answer{Q\ref{q:mc5}}{E}
+Chains: bucket 1 holds $17, 9, 33, 41$ (25 is unlinked by the erase). Bucket 4 holds $4, 12, 20, 28$ (the second 4 is
+rejected). Bucket 6 holds $30, 6$. So $N = 10$ and $\alpha = N/M = 10/8 = 1.25$ (with chaining, $\alpha$ may exceed 1).
+$49 \bmod 8 = 1$, and an unsuccessful search must walk the whole chain: 4 keys.
+A counts all 12 insert calls. B leaves the erased 25 in the chain and counts it in $N$; D drops 25 from $N$ but still compares
+against it, as if chaining used a tombstone --- chaining really removes the node (there are no tombstones). C computes $M/N$.
+
+\answer{Q\ref{q:mc6}}{A}
+The root is 16, the first preorder value. Inorder splits the rest into left $\{27,5,8,3,12\}$ and right $\{9,30,21,14\}$.
+Left (preorder $8,27,5,12,3$): root 8; 27 is its left child, with right child 5; 12 is its right child, with left child 3.
+Right (preorder $21,9,30,14$): root 21; 9 is its left child, with right child 30; 14 is its right child.
+Postorder: $5,27,3,12,8,30,9,14,21,16$.
+B is the reversed preorder. E lists each half in inorder and then the root.
+
+\answer{Q\ref{q:mc7}}{E}
+\textbf{Delete 50:} the predecessor is 45, the largest key in the left subtree. Copy 45 into the root, then remove the old 45
+node: its left child 42 takes its place as 40's right child.
+\textbf{Delete 30:} the predecessor is 20. Copy it in, and 20's left child 10 takes 20's old place.
+\textbf{Insert 44:} $44 < 45$, $> 20$, $> 40$, $> 42$, so it becomes 42's right child.
+Result: $45\big(20(10,\ 40(35,\ 42(\varnothing,44))),\ 70(60(\varnothing,65),\ 85(80,\varnothing))\big)$, with preorder
+$45,20,10,40,35,42,44,70,60,65,85,80$.
+A uses the successor instead of the predecessor. C forgets to reattach the predecessor's left child, which loses 42 and 10.
+
+\answer{Q\ref{q:mc8}}{B}
+After inserting 47, 63, 30, 17, then 28 (right child of 17): node 30 has balance $+2$ and its child 17 has $-1$ (the LR case).
+Rotate left at 17, then right at 30, so 28 becomes the subtree root with children 17 and 30.
+Inserting 91 and 12 causes no violation.
+Insert 66 (left child of 91): node 63 has balance $-2$ and its child 91 has $+1$ (the RL case). The double rotation makes 66
+the subtree root with children 63 and 91.
+Final tree: $47\big(28(17(12,\varnothing),30),\ 66(63,91)\big)$, so the level order is $47,28,66,17,30,63,91,12$.
+A never rebalances. C rotates at the highest unbalanced node (the root) instead of the lowest. D and E use a single
+rotation in a zig-zag case.
+
+\answer{Q\ref{q:mc9}}{C}
+The maximum has no right child (that child would be larger), so it has at most one child. Deleting it is always the
+zero- or one-child case.
+(A) The predecessor is the rightmost node of the left subtree, so it has no right child.
+(B) Inserting 1 and then 2 makes the minimum, 1, the root with a right child.
+(D) A random order can still be the sorted order and produce a stick. Only the \emph{expected} height is $O(\log n)$.
+(E) The orders 2, 1, 3 and 2, 3, 1 build the same tree.
+
+\answer{Q\ref{q:mc10}}{D}
+\texttt{std::unique} keeps only the first element of each run of \emph{adjacent} equal characters: $\texttt{rr}\to\texttt{r}$ and
+$\texttt{ee}\to\texttt{e}$, so \texttt{"refer"} is moved to the front. It returns an iterator one past the last kept element,
+so \mbox{\texttt{it - s.begin()}} is 5, and it cannot shrink the string, so \texttt{s.size()} is still 7.
+After \texttt{erase}, \texttt{s} is \texttt{"refer"}. \texttt{std::equal} compares the first $5/2 = 2$ characters
+\texttt{"re"} with the last two characters read backward (\texttt{r}, then \texttt{e}), so \texttt{pal} is true.
+Output: \texttt{5 7 refer 1}. A assumes \texttt{unique} shrinks the string. B and E assume it removes non-adjacent duplicates
+too. C treats the returned iterator as pointing \emph{at} the last kept element.
+
+\subsection*{Part II --- Written}
+
+% ---------------- Written 1 ----------------
+\answer{Q\ref{q:wr1}}{walk one root-to-leaf search path}
+The closest value to \texttt{target} is either its predecessor or its successor in sorted order, and both of those
+lie on the path that a normal BST search for \texttt{target} follows. So walk that single path (go left when
+\texttt{target} is smaller, right otherwise), keeping the best candidate seen; break ties toward the smaller value
+and stop early on an exact match. This visits at most $h$ nodes (one per level), so it is $O(h)$ time ($O(\log n)$ average), and the
+iterative walk uses $O(1)$ auxiliary space (a recursive version would use $O(h)$ stack, which is also allowed).
+\begin{lstlisting}
+int closestValue(Node *node, int target) {
+    int best = node->val;                            // tree is non-empty
+    while (node) {
+        int d = abs(node->val - target), bd = abs(best - target);
+        if (d < bd || (d == bd && node->val < best))  // closer, or tie -> smaller
+            best = node->val;
+        if (target == node->val) return target;      // exact match: distance 0
+        node = target < node->val ? node->left : node->right;
+    }
+    return best;
+}
+\end{lstlisting}
+\noindent\textbf{Common mistakes:} (1) traversing the whole tree (inorder) and comparing every value is correct but
+$\Theta(n)$; (2) stopping at the first node whose value is ``close'' --- you must continue to a \texttt{nullptr}, since
+a deeper node on the path (e.g.\ 12 for target 13) can be closer; (3) forgetting the tie rule (target 35 must give 30,
+not 40).
+
+% ---------------- Written 2 ----------------
+\answer{Q\ref{q:wr2}}{hash set; only count up from the start of each run}
+Put every value in an \texttt{unordered\_set} ($O(n)$ average; this also removes duplicates). A value \texttt{x}
+starts a run exactly when \texttt{x-1} is \emph{not} in the set; only from such starts do we count upward
+\texttt{x+1, x+2, \ldots} while they are present. Every distinct value is examined once by the outer loop and at most
+once more as part of the single run that contains it, so the total work is $O(n)$ average-case $O(1)$ set lookups,
+i.e.\ $O(n)$ average time, and the set uses $O(n)$ auxiliary space.
+\begin{lstlisting}
+int longestRun(const vector<int> &nums) {
+    unordered_set<int> vals(nums.begin(), nums.end());    // O(n) average to build
+    int best = 0;
+    for (int x : vals) {
+        if (vals.count(x - 1)) continue;                  // x is not the start of a run
+        int len = 1;
+        while (vals.count(x + len)) ++len;                // walk the run x, x+1, ...
+        best = max(best, len);
+    }
+    return best;
+}
+\end{lstlisting}
+\noindent\textbf{Common mistakes:} (1) sorting first gives the right answer but is $O(n\log n)$ (not allowed);
+(2) counting upward from \emph{every} value without the \texttt{x-1} check is $O(n^2)$ on input like
+$1,2,\ldots,n$; (3) looping over \texttt{nums} instead of the set re-walks a run once for every duplicate of its start
+value, which is also $O(n^2)$ in the worst case (e.g.\ $n/2$ copies of 1 followed by $2,3,\ldots$); (4) returning 1
+instead of 0 for an empty vector.
+
+% ---------------- Written 3 ----------------
+\answer{Q\ref{q:wr3}}{two pointers from both ends; fill the output from the back}
+Because \texttt{a} is sorted, the largest remaining square is always at one of the two \emph{ends} of the unplaced
+range: the most negative value on the left or the most positive value on the right. This is a merge step run in
+reverse: compare the squares at the two ends, write the larger into the last unfilled slot of the output, and move
+that pointer inward. Each element is placed exactly once, so the loop is $\Theta(n)$ time, and apart from the returned
+vector only a few index variables are used, so the auxiliary space is $O(1)$.
+\begin{lstlisting}
+vector<int> sortedSquares(const vector<int> &a) {
+    vector<int> out(a.size());
+    size_t lo = 0, hi = a.size();                 // a[lo..hi-1] not yet placed
+    for (size_t k = a.size(); k-- > 0;) {         // fill out[] from the back
+        int L = a[lo] * a[lo], R = a[hi - 1] * a[hi - 1];
+        if (L > R) { out[k] = L; ++lo; }          // larger square goes last
+        else       { out[k] = R; --hi; }
+    }
+    return out;
+}
+\end{lstlisting}
+\noindent\textbf{Common mistakes:} (1) squaring in place and then calling \texttt{sort} is $O(n\log n)$ (not allowed);
+(2) filling the output from the \emph{front} with the two end pointers does not work, because the \emph{smallest}
+square is somewhere in the middle (near 0), not at an end; (3) with \texttt{size\_t} indices, a loop such as
+\texttt{for (size\_t k = n - 1; k >= 0; -{}-k)} never terminates (and \texttt{n - 1} underflows when $n = 0$) --- use
+\texttt{k-{}- > 0} or \texttt{int} indices.
+
+\end{document}

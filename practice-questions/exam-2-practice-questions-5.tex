@@ -1,0 +1,749 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{upquote}
+\usepackage{array}
+\usepackage{booktabs}
+
+\setlength{\emergencystretch}{3em}
+\definecolor{codebg}{HTML}{F6F6F6}
+\definecolor{srcc}{HTML}{1F5FA8}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, backgroundcolor=\color{codebg}, frame=single,
+  rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em, breaklines=true, upquote=true, showstringspaces=false}
+
+\tikzset{bst/.style={level distance=1.1cm, every node/.style={circle,draw,minimum size=7mm,inner sep=0pt}}}
+
+\newcounter{qnum}
+% \question{title}{right-side tag (may be empty)}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\refstepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \src{where it came from}  -- small blue source tag
+\newcommand{\src}[1]{{\footnotesize\textcolor{srcc}{(#1)}}}
+% \answer{label}{short answer}  -- used in answer keys
+\newcommand{\answer}[2]{\par\needspace{6\baselineskip}\medskip\noindent\textbf{#1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Exam 2 Practice Questions (Set 5)}}\\[3pt]
+Quicksort $\cdot$ Mergesort $\cdot$ Sorting $\cdot$ Hashing $\cdot$ Trees $\cdot$ AVL $\cdot$ Strings \& Sequences
+\end{center}
+
+\noindent All questions are new and written to follow the patterns of past EECS 281 Exam 2 questions.
+Part I is multiple choice; Part II is written programming, like the real exam. Answers start on the page after the last question.
+
+\section*{Part I --- Multiple Choice}
+\noindent Select only ONE answer per question. When asked about memory complexity, consider all possible sources (stack and heap).
+
+% ---------------- MC 1: quicksort, number of partition calls ----------------
+\question{Quicksort}{}\label{q:mc1}
+The lecture's quicksort and \texttt{partition()} are shown below.
+\begin{lstlisting}
+int32_t partition(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  int32_t pivot = --right;
+  while (true) {
+    while (vec[left] < vec[pivot]) ++left;
+    while (left < right && vec[right - 1] >= vec[pivot]) --right;
+    if (left >= right) break;
+    std::swap(vec[left], vec[right - 1]);
+  } // while
+  std::swap(vec[left], vec[pivot]);
+  return left;
+} // partition()
+void quicksort(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  if (left + 1 >= right) return;
+  int32_t pivot = partition(vec, left, right);
+  quicksort(vec, left, pivot);
+  quicksort(vec, pivot + 1, right);
+} // quicksort()
+\end{lstlisting}
+Suppose \texttt{quicksort(vec, 0, 10)} is called on $[\,14, 3, 22, 8, 17, 5, 26, 11, 2, 19\,]$. How many times is
+\texttt{partition()} called in total (counting the very first call)?
+\begin{choices}
+  \item 4
+  \item 9
+  \item 7
+  \item 10
+  \item 15
+\end{choices}
+
+% ---------------- MC 2: mergesort, comparisons in one merge ----------------
+\question{Mergesort}{}\label{q:mc2}
+The lecture's \texttt{merge()} is shown below. It merges the sorted ranges \texttt{[left, mid)} and
+\texttt{[mid, right)}.
+\begin{lstlisting}
+void merge(std::vector<int32_t>& vec, int32_t left, int32_t mid, int32_t right) {
+  int32_t size = right - left;
+  std::vector<int32_t> output(size);
+  for (int32_t i = left, j = mid, k = 0; k < size; ++k) {
+    if (i == mid) {
+      output[k] = vec[j++];      // first half done
+    } // if
+    else if (j == right) {
+      output[k] = vec[i++];      // second half done
+    } // else if
+    else {
+      if (vec[i] <= vec[j]) {
+        output[k] = vec[i++];
+      } // if
+      else {
+        output[k] = vec[j++];
+      } // else
+    } // else
+  } // for
+  std::copy(output.begin(), output.end(), vec.begin() + left);
+} // merge()
+\end{lstlisting}
+The lecture's top-down mergesort (with \texttt{mid = left + (right - left) / 2}) is called as
+\texttt{mergesort(vec, 0, 10)} on $[\,21, 7, 15, 4, 12, 9, 24, 3, 21, 6\,]$. Its \textbf{last} call is
+\texttt{merge(vec, 0, 5, 10)}. During that last call, how many times is the comparison on line 12
+(\texttt{vec[i] <= vec[j]}) evaluated? And over \emph{all} possible inputs of 10 values, what is the \textbf{fewest}
+times line 12 can be evaluated during that last call?
+\needspace{6\baselineskip}
+\begin{choices}
+  \item 9 times on this input; fewest possible is 5
+  \item 8 times on this input; fewest possible is 1
+  \item 23 times on this input; fewest possible is 5
+  \item 10 times on this input; fewest possible is 10
+  \item 8 times on this input; fewest possible is 5
+\end{choices}
+
+% ---------------- MC 3: selection sort ----------------
+\question{Selection Sort}{}\label{q:mc3}
+The lecture's selection sort is shown below.
+\begin{lstlisting}
+void selection_sort(std::vector<int32_t>& vec) {
+  for (size_t i = 0; i < vec.size() - 1; ++i) {
+    size_t min_index = i;
+    for (size_t j = i + 1; j < vec.size(); ++j) {
+      if (vec[j] < vec[min_index]) {
+        min_index = j;
+      } // if
+    } // for j
+    std::swap(vec[i], vec[min_index]);
+  } // for i
+} // selection_sort()
+\end{lstlisting}
+It is run on $[\,13, 6, 2, 11, 6, 4, 15, 9\,]$ (note that 6 appears twice). What does \texttt{vec} look like right
+after the \textbf{third} iteration of the outer loop (\texttt{i == 2}) finishes, and how many times is
+\texttt{std::swap} called during the \emph{entire} sort?
+\needspace{6\baselineskip}
+\begin{choices}
+  \item $[\,2, 4, 6, 11, 13, 6, 15, 9\,]$;\ \ 7 calls
+  \item $[\,2, 4, 6, 11, 13, 6, 15, 9\,]$;\ \ 6 calls
+  \item $[\,2, 4, 6, 11, 6, 13, 15, 9\,]$;\ \ 7 calls
+  \item $[\,2, 6, 4, 6, 9, 11, 13, 15\,]$;\ \ 7 calls
+  \item $[\,2, 4, 6, 6, 13, 11, 15, 9\,]$;\ \ 8 calls
+\end{choices}
+
+% ---------------- MC 4: separate chaining + rehash ----------------
+\question{Separate Chaining and Rehashing}{}\label{q:mc4}
+A hash table uses separate chaining with $M = 5$ buckets and $h(k) = k \bmod M$. A new key is always inserted at the
+\textbf{front} (head) of its bucket's chain. Starting from an empty table, insert
+\[ 54,\ 22,\ 67,\ 34,\ 29,\ 11,\ 33,\ 36 \]
+in that order. The table is then resized to $M = 11$ and rehashed with $h(k) = k \bmod 11$ as follows: the old buckets
+are visited in the order $0, 1, \ldots, 4$, each old chain is walked from front to back, and each key is inserted at the
+\textbf{front} of its new chain. Which option lists the non-empty chains of the new table (each written front $\to$
+back, with the bucket index in brackets)?
+\needspace{6\baselineskip}
+\begin{choices}
+  \item $[0]\colon 11 \to 22 \to 33$,\ \ $[1]\colon 67 \to 34$,\ \ $[3]\colon 36$,\ \ $[7]\colon 29$,\ \ $[10]\colon 54$
+  \item $[0]\colon 33 \to 11 \to 22$,\ \ $[1]\colon 34 \to 67$,\ \ $[3]\colon 36$,\ \ $[7]\colon 29$,\ \ $[10]\colon 54$
+  \item $[1]\colon 36 \to 11$,\ \ $[2]\colon 67 \to 22$,\ \ $[3]\colon 33$,\ \ $[4]\colon 29 \to 34 \to 54$
+  \item $[0]\colon 33 \to 22 \to 11$,\ \ $[1]\colon 34 \to 67$,\ \ $[3]\colon 36$,\ \ $[7]\colon 29$,\ \ $[10]\colon 54$
+  \item $[0]\colon 22 \to 11 \to 33$,\ \ $[1]\colon 67 \to 34$,\ \ $[3]\colon 36$,\ \ $[7]\colon 29$,\ \ $[10]\colon 54$
+\end{choices}
+
+% ---------------- MC 5: string hash function ----------------
+\question{Hash Functions}{}\label{q:mc5}
+A hash table stores lowercase words. Its hash function adds up the letter values ($\texttt{a} = 1$, $\texttt{b} = 2$,
+\ldots, $\texttt{z} = 26$) and then compresses with $\bmod\ M$:
+\[ h(s) = \Big(\sum_{c \in s} \text{value}(c)\Big) \bmod M. \]
+With $M = 11$, \textbf{every} pair of words below lands in the same bucket. Which pair would land in the same bucket
+for \emph{every} possible table size $M$?
+\begin{choices}
+  \item \texttt{"tree"} and \texttt{"swap"}
+  \item \texttt{"hash"} and \texttt{"child"}
+  \item \texttt{"head"} and \texttt{"held"}
+  \item \texttt{"leaf"} and \texttt{"chain"}
+  \item \texttt{"stack"} and \texttt{"edge"}
+\end{choices}
+
+% ---------------- MC 6: inorder + level order ----------------
+\question{Tree Traversal}{}\label{q:mc6}
+A binary tree (\textbf{not} a binary search tree) has distinct keys and the following traversals:
+\begin{itemize}[nosep]
+  \item Inorder: 14, 3, 1, 6, 10, 8, 12, 9, 5, 2
+  \item Level order: 8, 3, 12, 14, 6, 2, 1, 10, 9, 5
+\end{itemize}
+What is the \textbf{postorder} traversal of this tree?
+\begin{choices}
+  \item 8, 3, 14, 6, 1, 10, 12, 2, 9, 5
+  \item 5, 9, 10, 1, 2, 6, 14, 12, 3, 8
+  \item 14, 1, 10, 6, 3, 9, 5, 2, 12, 8
+  \item 5, 9, 2, 12, 10, 1, 6, 14, 3, 8
+  \item 14, 1, 10, 6, 3, 5, 9, 2, 12, 8
+\end{choices}
+
+% ---------------- MC 7: BST floor / ceiling ----------------
+\question{Binary Search Trees}{}\label{q:mc7}
+Consider the binary search tree below. The \emph{floor} of $x$ is the largest key $\le x$, and the \emph{ceiling} of
+$x$ is the smallest key $\ge x$.
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=6.4cm}, level 2/.style={sibling distance=3.2cm},
+  level 3/.style={sibling distance=1.6cm}, level 4/.style={sibling distance=1cm}]
+\node {50}
+  child {node {30}
+    child {node {18} child {node {12}} child {node {24}}}
+    child {node {41} child {node {36}} child {node {46}}}}
+  child {node {72}
+    child {node {61}
+      child {node {55} child {node {53}} child {node {58}}}
+      child {node {67}}}
+    child {node {84} child {node {79}} child {node {93}}}};
+\end{tikzpicture}
+\end{center}
+The key 52 is \textbf{not} in the tree. What are the floor and ceiling of 52, and where would 52 be attached if it
+were inserted with the ordinary BST insertion (no rebalancing)?
+\needspace{6\baselineskip}
+\begin{choices}
+  \item Floor 50, ceiling 53; 52 becomes the left child of 53
+  \item Floor 46, ceiling 53; 52 becomes the left child of 53
+  \item Floor 53, ceiling 55; 52 becomes the right child of 53
+  \item Floor 50, ceiling 72; 52 becomes the left child of 53
+  \item Floor 50, ceiling 55; 52 becomes the left child of 53
+\end{choices}
+
+% ---------------- MC 8: AVL insert, identify the case ----------------
+\question{AVL Insertion}{}\label{q:mc8}
+Consider the following AVL tree.
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=3.6cm}, level 2/.style={sibling distance=1.8cm},
+  level 3/.style={sibling distance=1.1cm}]
+\node {41}
+  child {node {20} child {node {11}} child {node {29}}}
+  child {node {65}
+    child {node {53} child {node {47}} child {node {58}}}
+    child {node {80} child[missing] child {node {87}}}};
+\end{tikzpicture}
+\end{center}
+Insert 84. Then walk up from the new node, and let $z$ be the \textbf{first} node you reach whose balance factor
+$\text{BF} = h(\text{left}) - h(\text{right})$ is $\pm 2$. Which option correctly names $z$, the rotation case at $z$
+(as in lecture: LL, RR, LR, or RL), and the key that sits in $z$'s old position after the rebalancing?
+\needspace{6\baselineskip}
+\begin{choices}
+  \item $z = 41$;\ \ RR case;\ \ 65 becomes the root of the tree
+  \item $z = 80$;\ \ RR case;\ \ 87 takes 80's place
+  \item $z = 80$;\ \ LR case;\ \ 84 takes 80's place
+  \item $z = 80$;\ \ RL case;\ \ 84 takes 80's place
+  \item $z = 65$;\ \ RR case;\ \ 80 takes 65's place
+\end{choices}
+
+% ---------------- MC 9: complexity ----------------
+\question{Tree and Container Complexity}{}\label{q:mc9}
+In each statement, $n$ is the number of keys. Which of the following statements is \textbf{TRUE}?
+\begin{choices}
+  \item Inserting $n$ keys one at a time into an initially empty \texttt{std::vector}, keeping it sorted (binary search
+        for the position, then \texttt{vec.insert()}), takes $\Theta(n\log n)$ total time in the worst case.
+  \item Finding the smallest key in an AVL tree with $n$ nodes takes $O(\log n)$ time in the worst case.
+  \item A recursive inorder traversal of any binary search tree with $n$ nodes uses only $O(\log n)$ auxiliary space,
+        because each call uses $O(1)$ space.
+  \item A level-order traversal (using a queue) of a perfect binary tree with $n$ nodes uses only $O(\log n)$
+        auxiliary space, because the tree has only $O(\log n)$ levels.
+  \item \texttt{std::map::find()} takes $\Theta(n)$ time in the worst case, the same as searching a BST that is never
+        rebalanced.
+\end{choices}
+
+% ---------------- MC 10: strings ----------------
+\question{Strings and Sequences}{}\label{q:mc10}
+What does the following code print?
+\begin{lstlisting}
+std::string s = "bookkeeper";
+size_t a = s.find_first_not_of("ok", 1);
+size_t b = s.find_last_not_of("pe", 8);
+std::string t = s.substr(b, 50);
+std::reverse(t.begin() + 1, t.end() - 1);
+std::cout << a << ' ' << b << ' ' << t << ' '
+          << std::count(t.begin(), t.end(), 'e') << '\n';
+\end{lstlisting}
+\begin{choices}
+  \item \texttt{0 4 kepeer 3}
+  \item \texttt{5 8 er 1}
+  \item \texttt{5 4 kepeer 3}
+  \item \texttt{5 4 reepek 3}
+  \item \texttt{1 4 kepeer 3}
+\end{choices}
+
+\newpage
+\section*{Part II --- Written (Programming)}
+
+\noindent\textbf{Instructions.} There are three questions in this section, worth 28 points. Write your solution legibly
+in the space provided; solutions that are difficult to read may receive fewer points. Each problem states which
+C/C++/STL functions you may use and a line limit; solutions that exceed the line limit lose one (1) point per line
+over. Partial credit is awarded for partial solutions, so comment your code briefly to show your intent. Errors in
+program logic or syntax may reduce your score. Consider all sources of memory (stack \emph{and} heap) and of time
+when you check your solution against the stated complexity requirements.
+
+% ---------------- Written 1 ----------------
+\needspace{25\baselineskip}
+\question{Programming: Building a Balanced BST [8 Points]}{}\label{q:wr1}
+Using the following definition of a binary tree node:
+\begin{lstlisting}
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+  Node(int v, Node *l, Node *r) : val{v}, left{l}, right{r} {}
+};
+\end{lstlisting}
+\texttt{nums} is sorted in \textbf{strictly increasing} order (so its values are distinct), and it may be empty.
+Implement \texttt{buildBalanced()}, which creates a binary search tree that contains exactly the values in
+\texttt{nums} and is \textbf{height-balanced}: at \emph{every} node, the heights of the left and right subtrees differ
+by at most 1. Return its root, or \texttt{nullptr} if \texttt{nums} is empty. When there is more than one valid
+tree, you may return any of them.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{center}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.6cm}, level 2/.style={sibling distance=1.3cm}]
+\node {4}
+  child {node {2} child {node {1}} child {node {3}}}
+  child {node {6} child {node {5}} child {node {7}}};
+\end{tikzpicture}
+\hspace{1.5cm}
+\begin{tikzpicture}[bst, level 1/.style={sibling distance=2.6cm}, level 2/.style={sibling distance=1.3cm}]
+\node {5}
+  child {node {-3} child {node {-8}} child {node {0}}}
+  child {node {20} child {node {12}} child[missing]};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}[nosep]
+  \item \texttt{nums = [1, 2, 3, 4, 5, 6, 7]} may produce the left tree.
+  \item \texttt{nums = [-8, -3, 0, 5, 12, 20]} may produce the right tree. Rooting the tree at 0 instead, with
+        \texttt{-8} (right child \texttt{-3}) on its left and 12 (children 5 and 20) on its right, is also correct.
+  \item \texttt{nums = [42]} produces a single node, and \texttt{nums = []} returns \texttt{nullptr}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ time, where $n$ is the size of
+\texttt{nums}, and use $O(\log n)$ auxiliary space, \textbf{not counting} the $n$ nodes of the tree you return.
+Recursion uses stack space. You may not copy \texttt{nums} or any part of it into another container.
+
+\smallskip\noindent\textbf{Implementation:} Limit: 10 lines of code (points deducted if longer). You may write one
+helper function; its lines count toward the limit. You may use any C, C++, or STL function/algorithm that you wish.
+\needspace{7\baselineskip}
+\begin{lstlisting}
+Node *buildBalanced(const vector<int> &nums) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 2 ----------------
+\newpage
+\question{Programming: Matching the Degree [12 Points]}{}\label{q:wr2}
+You are given an \textbf{unsorted} vector of integers \texttt{nums}, which may contain duplicates and negative values.
+The \emph{degree} of a sequence is the largest number of times any single value appears in it. Implement
+\texttt{shortestSameDegree()}, which returns the length of the \textbf{shortest contiguous subarray}
+\texttt{nums[i..j]} whose degree equals the degree of all of \texttt{nums}. Return \texttt{0} if \texttt{nums} is
+empty. You may assume that \texttt{nums} has at most $10^6$ elements.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{itemize}[nosep]
+  \item \texttt{nums = [1, 2, 2, 3, 1]} returns \texttt{2}. The degree is 2 (both 1 and 2 appear twice); the
+        subarray \texttt{[2, 2]} also has degree 2.
+  \item \texttt{nums = [-2, 7, -2, 3, 3, 7]} returns \texttt{2}. The values $-2$, 7, and 3 each appear twice, so the
+        degree is 2; the shortest subarray containing two copies of one value is \texttt{[3, 3]}.
+  \item \texttt{nums = [1, 2, 2, 3, 1, 4, 2]} returns \texttt{6} (the degree is 3, from the value 2, and the subarray
+        is \texttt{[2, 2, 3, 1, 4, 2]}).
+  \item \texttt{nums = [3, 1, 2]} returns \texttt{1}, and \texttt{nums = []} returns \texttt{0}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(n)$ \textbf{average} time, where $n$ is the
+size of \texttt{nums}, and may use $O(n)$ auxiliary space. You may not sort \texttt{nums} or a copy of it. (Checking
+the degree of every subarray is $\Omega(n^2)$ and will not receive full credit.)
+
+\smallskip\noindent\textbf{Implementation:} Limit: 15 lines of code (points deducted if longer). You may use any C,
+C++, or STL function/algorithm that you wish, including \texttt{std::unordered\_map} and \texttt{std::unordered\_set}.
+\needspace{7\baselineskip}
+\begin{lstlisting}
+int shortestSameDegree(const vector<int> &nums) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+% ---------------- Written 3 ----------------
+\needspace{25\baselineskip}
+\question{Programming: The $k$th Smallest of Two Sorted Vectors [8 Points]}{}\label{q:wr3}
+You are given two vectors \texttt{a} and \texttt{b}, each sorted in \textbf{nondecreasing} order. Either one may be
+empty, and they may contain negative values and duplicates (within a vector or across the two). Implement
+\texttt{kthSmallest()}, which returns the $k$th smallest value among all $|\texttt{a}| + |\texttt{b}|$ elements,
+counting duplicates separately; $k$ is \textbf{1-indexed}, so $k = 1$ asks for the smallest element. You may assume
+$1 \le k \le |\texttt{a}| + |\texttt{b}|$.
+
+\smallskip\noindent\textbf{Examples.}
+\begin{itemize}[nosep]
+  \item \texttt{a = [1, 4, 7, 9]}, \texttt{b = [2, 3, 8]}: $k = 5$ returns \texttt{7} (all seven values in order are
+        \texttt{1, 2, 3, 4, 7, 8, 9}), $k = 1$ returns \texttt{1}, and $k = 7$ returns \texttt{9}.
+  \item \texttt{a = []}, \texttt{b = [-5, 0, 5]}, $k = 3$ returns \texttt{5}.
+  \item \texttt{a = [2, 2, 6]}, \texttt{b = [2, 5]}: $k = 3$ returns \texttt{2}, and $k = 4$ returns \texttt{5}.
+\end{itemize}
+
+\smallskip\noindent\textbf{Requirements:} Your solution must run in $O(k)$ time and use $O(1)$ auxiliary space. You
+may not modify \texttt{a} or \texttt{b}, and you may not create any new container. (Merging both vectors into a new
+vector, or concatenating and sorting, uses $\Theta(|\texttt{a}| + |\texttt{b}|)$ space and will not receive full
+credit.)
+
+\smallskip\noindent\textbf{Implementation:} Limit: 10 lines of code (points deducted if longer). You may use
+\texttt{std::min()}, \texttt{std::max()}, and the vector members \texttt{size()}, \texttt{empty()}, and
+\texttt{operator[]}, but no other C, C++, or STL function/algorithm.
+\needspace{7\baselineskip}
+\begin{lstlisting}
+int kthSmallest(const vector<int> &a, const vector<int> &b, int k) {
+  // write your solution here
+
+}
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key}
+\subsection*{Part I --- Multiple Choice}
+
+% ---------------- MC 1 ----------------
+\answer{Q\ref{q:mc1}}{C}
+\texttt{quicksort()} calls \texttt{partition()} only on ranges with \textbf{at least two} elements; ranges of size 0 or 1
+return right away. Each call places its pivot, then recurses on \texttt{[left, p)} and \texttt{[p + 1, right)}:
+\begin{center}
+\small
+\begin{tabular}{clccl}
+\toprule
+\# & call & pivot & returns $p$ & array after the call \\
+\midrule
+1 & \texttt{partition(0, 10)} & 19 & 7 & $[14, 3, 2, 8, 17, 5, 11, \mathbf{19}, 22, 26]$ \\
+2 & \texttt{partition(0, 7)}  & 11 & 4 & $[5, 3, 2, 8, \mathbf{11}, 14, 17, 19, 22, 26]$ \\
+3 & \texttt{partition(0, 4)}  & 8  & 3 & $[5, 3, 2, \mathbf{8}, 11, \ldots]$ \\
+4 & \texttt{partition(0, 3)}  & 2  & 0 & $[\mathbf{2}, 3, 5, 8, 11, \ldots]$ \\
+5 & \texttt{partition(1, 3)}  & 5  & 2 & $[2, 3, \mathbf{5}, 8, 11, \ldots]$ \\
+6 & \texttt{partition(5, 7)}  & 17 & 6 & $[\ldots, 11, 14, \mathbf{17}, 19, \ldots]$ \\
+7 & \texttt{partition(8, 10)} & 26 & 9 & $[\ldots, 19, 22, \mathbf{26}]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every other range is too small: $[1,2)$ (just 3), $[5,6)$ (just 14), $[8,9)$ (just 22), and the empty ranges
+$[4,4)$, $[0,0)$, $[3,3)$, $[7,7)$, $[10,10)$. So \texttt{partition()} runs \textbf{7} times.
+B ($n - 1 = 9$) is the worst case, when every pivot is the smallest or largest value. D assumes every element is a pivot
+once, but elements left alone in a size-1 range (3, 14, 22) are never pivots. E (15) counts the calls to
+\texttt{quicksort()}: each partition makes 2 recursive calls, so there are $1 + 2 \cdot 7 = 15$ calls in total.
+A ($\lceil \log_2 10 \rceil = 4$) is the depth of a perfectly balanced recursion, not the number of calls.
+
+% ---------------- MC 2 ----------------
+\answer{Q\ref{q:mc2}}{E}
+When the last \texttt{merge()} starts, both recursive calls have finished, so each half is \emph{sorted}:
+\texttt{[0, 5)} holds $\{21, 7, 15, 4, 12\} \to [4, 7, 12, 15, 21]$ and \texttt{[5, 10)} holds
+$\{9, 24, 3, 21, 6\} \to [3, 6, 9, 21, 24]$. Line 12 runs only while \emph{both} runs still have elements:
+\begin{center}
+\small
+\begin{tabular}{ccccccccc}
+\toprule
+comparison & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+left vs.\ right & 4 vs 3 & 4 vs 6 & 7 vs 6 & 7 vs 9 & 12 vs 9 & 12 vs 21 & 15 vs 21 & 21 vs 21 \\
+copied & 3 (R) & 4 (L) & 6 (R) & 7 (L) & 9 (R) & 12 (L) & 15 (L) & 21 (L) \\
+\bottomrule
+\end{tabular}
+\end{center}
+On the tie, \texttt{<=} copies the \emph{left} 21 (this is what makes mergesort stable). Now the left run is empty, so
+the right run's 21 and 24 are copied by line 6 with no comparison: \textbf{8} comparisons.
+The fewest possible is \textbf{5}: if every left value is $\le$ every right value, each of the 5 left values takes one
+comparison, and then the right run is copied without comparisons. It can never be fewer, because one run must become
+empty before comparisons stop, and each element copied before that costs one comparison.
+A uses \texttt{<} on the tie: the right 21 goes first, and one more comparison (21 vs 24) is needed, giving 9, which is
+also the maximum $n - 1$. B thinks merge can check ``the left run's max $\le$ the right run's min'' once, but this code
+never does that. C (23) counts the comparisons of the whole sort (all nine merges). D counts every iteration of the
+\texttt{for} loop instead of the comparisons.
+
+% ---------------- MC 3 ----------------
+\answer{Q\ref{q:mc3}}{A}
+Each pass finds the \emph{first} smallest value (the test is a strict \texttt{<}) and swaps it into index \texttt{i}:
+\begin{center}
+\small
+\begin{tabular}{clll}
+\toprule
+\texttt{i} & minimum of the unsorted part & swap & array afterward \\
+\midrule
+0 & 2 (index 2) & $13 \leftrightarrow 2$ & $[2, 6, 13, 11, 6, 4, 15, 9]$ \\
+1 & 4 (index 5) & $6 \leftrightarrow 4$ & $[2, 4, 13, 11, 6, 6, 15, 9]$ \\
+2 & 6 (index 4, the \emph{first} 6) & $13 \leftrightarrow 6$ & $[2, 4, 6, 11, 13, 6, 15, 9]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The code calls \texttt{std::swap} once per outer iteration, \emph{even when \texttt{min\_index == i}} (a swap with
+itself). The outer loop runs for $i = 0, \ldots, n - 2$, so there are $n - 1 = \mathbf{7}$ calls. (Only 6 of them
+actually move data: at \texttt{i == 5}, the array is $[2, 4, 6, 6, 9, 11, 15, 13]$ and 11 is already in place.)
+B counts only the swaps that change the array. C uses \texttt{<=}, which picks the \emph{last} 6 (index 5).
+D is the state after three passes of \emph{bubble} sort. E is the state after \emph{four} passes, and it assumes the
+outer loop runs $n$ times.
+
+% ---------------- MC 4 ----------------
+\answer{Q\ref{q:mc4}}{D}
+\textbf{Old table} ($k \bmod 5$, new keys at the front): $54 \to 4$, $22 \to 2$, $67 \to 2$, $34 \to 4$, $29 \to 4$,
+$11 \to 1$, $33 \to 3$, $36 \to 1$. Each later key goes in front of the earlier ones:
+\[ [1]\colon 36 \to 11, \quad [2]\colon 67 \to 22, \quad [3]\colon 33, \quad [4]\colon 29 \to 34 \to 54. \]
+\textbf{Rehash.} Walking buckets $0, \ldots, 4$, front to back, visits the keys in the order
+$36, 11, 67, 22, 33, 29, 34, 54$. Their new buckets ($k \bmod 11$):
+\begin{center}
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+key (in visiting order) & 36 & 11 & 67 & 22 & 33 & 29 & 34 & 54 \\
+\midrule
+$k \bmod 11$ & 3 & 0 & 1 & 0 & 0 & 7 & 1 & 10 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Bucket 0 receives 11, then 22, then 33, each at the front, so it reads $33 \to 22 \to 11$. Bucket 1 receives 67, then
+34, so it reads $34 \to 67$.
+A inserts at the back during the rehash. B rehashes the keys in their \emph{original} insertion order (54, 22, \ldots) instead of walking the old
+chains. E does both. C copies the old chains into the same bucket numbers. That does not work, because a key's bucket
+depends on $M$: for example, 36 must be in bucket $36 \bmod 11 = 3$, not bucket 1.
+
+% ---------------- MC 5 ----------------
+\answer{Q\ref{q:mc5}}{B}
+Two keys land in the same bucket for \emph{every} $M$ only if their hash values before compression are \emph{equal}.
+If the sums differ by $d \ne 0$, they collide only when $M$ divides $d$.
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+pair & sums & difference & collide when \\
+\midrule
+tree / swap & 48, 59 & 11 & $M \in \{1, 11\}$ \\
+\textbf{hash / child} & \textbf{36, 36} & \textbf{0} & \textbf{every} $M$ \\
+head / held & 18, 29 & 11 & $M \in \{1, 11\}$ \\
+leaf / chain & 24, 35 & 11 & $M \in \{1, 11\}$ \\
+stack / edge & 54, 21 & 33 & $M \in \{1, 3, 11, 33\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, with $M = 13$ the other pairs separate (tree $\to 9$, swap $\to 7$), but hash and child both go to 10.
+``hash'' and ``child'' are not even anagrams: a sum ignores order \emph{and} lets different letters trade off
+($8 + 1 + 19 + 8 = 3 + 8 + 9 + 12 + 4$). No choice of $M$ (prime or not) can fix this. The fix is a better
+\emph{hash function}, such as a polynomial hash that weights each position, e.g.\
+$\big(\sum_i \text{value}(s_i) \cdot 31^{\,n-1-i}\big) \bmod M$.
+C is the trap: ``head'' and ``held'' look alike, but their sums differ by 11, so a different $M$ separates them.
+
+% ---------------- MC 6 ----------------
+\answer{Q\ref{q:mc6}}{E}
+The root of any subtree is the key from that subtree that appears \emph{first} in the level order. The inorder then
+splits the remaining keys into left and right.
+\begin{itemize}[nosep]
+  \item Root 8. Inorder gives left $\{14, 3, 1, 6, 10\}$ and right $\{12, 9, 5, 2\}$.
+  \item Left part: 3 comes first in the level order. Left of 3 is $\{14\}$, right of 3 is $\{1, 6, 10\}$. Among those,
+        6 comes first, with 1 on its left and 10 on its right.
+  \item Right part: 12 comes first. Left of 12 is empty, right of 12 is $\{9, 5, 2\}$. Among those, 2 comes first, with
+        $\{9, 5\}$ on its left. Then 9 comes before 5 in the level order, so 9 is the parent and 5 is its right child.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[bst, level distance=0.9cm, level 1/.style={sibling distance=3.2cm},
+  level 2/.style={sibling distance=1.6cm}, level 3/.style={sibling distance=0.9cm}]
+\node {8}
+  child {node {3} child {node {14}} child {node {6} child {node {1}} child {node {10}}}}
+  child {node {12} child[missing] child {node {2} child {node {9} child[missing] child {node {5}}} child[missing]}};
+\end{tikzpicture}
+\end{center}
+Postorder (left, right, root): 14, 1, 10, 6, 3, 5, 9, 2, 12, 8.
+A is the preorder. B is the level order reversed. C makes 5 the parent of 9, but 9 appears earlier in the level order,
+so 9 is higher in the tree. D visits the right subtree before the left subtree (right, left, root).
+
+% ---------------- MC 7 ----------------
+\answer{Q\ref{q:mc7}}{A}
+Search for 52 and remember where you turned:
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+node & 50 & 72 & 61 & 55 & 53 \\
+\midrule
+$52$ vs.\ node & $>$ & $<$ & $<$ & $<$ & $<$ \\
+move & right & left & left & left & left $\to$ \texttt{nullptr} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every time you go \textbf{right}, the node is a floor candidate (it is $< 52$). Every time you go \textbf{left}, it is a
+ceiling candidate (it is $> 52$). Later candidates are closer to 52, so the floor is the \emph{last} node where you went
+right, \textbf{50} (the root!), and the ceiling is the last node where you went left, \textbf{53}. Check with the
+inorder: $\ldots, 41, 46, \mathbf{50}, \mathbf{53}, 55, \ldots$. The search falls off 53's left side, so an insert
+attaches 52 as the \textbf{left child of 53}.
+B takes the largest key in the root's left subtree, but 50 itself is $\le 52$ and larger. C treats the last node visited
+as the floor, but $53 > 52$. D takes the \emph{first} node where the search went left. E takes the parent of the last
+node visited, but 53 is smaller than 55.
+
+% ---------------- MC 8 ----------------
+\answer{Q\ref{q:mc8}}{D}
+84 goes $41 \to 65 \to 80 \to 87$ and becomes 87's \textbf{left} child. The balance factors on the way up, before any
+rotation:
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+node & 84 & 87 & 80 & 65 & 41 \\
+\midrule
+$h(\text{left}) - h(\text{right})$ & $0 - 0$ & $1 - 0$ & $0 - 2$ & $2 - 3$ & $2 - 4$ \\
+BF & 0 & $+1$ & $\mathbf{-2}$ & $-1$ & $-2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The first node at $\pm 2$ is $z = \mathbf{80}$. It is right-heavy ($-2$), but its right child 87 is left-heavy
+($+1$). The signs differ, so this is the zig-zag \textbf{Right-Left} case: rotate right at 87, then left at 80. The
+middle key, 84, moves up with children 80 and 87. That subtree is back to height 2, so 65 and 41 are balanced again
+(final level order: 41, 20, 65, 11, 29, 53, 84, 47, 58, 80, 87).
+A fixes the \emph{highest} unbalanced node (the root is at $-2$ too), but you rebalance at the first one going up.
+B looks only at $z$'s BF and does a single left rotation at 80. That makes 87 the subtree root with left child 80,
+and 84 moves over to become 80's right child, so 87 would have BF $2 - 0 = +2$ and the tree is still unbalanced. C has the right fix but the wrong name: LR means $z$ is left-heavy and its left child
+is right-heavy. E: 65 has BF $-1$, so it is not unbalanced.
+
+% ---------------- MC 9 ----------------
+\answer{Q\ref{q:mc9}}{B}
+The minimum is found by going left until there is no left child. That path is at most the height of the tree, and an
+AVL tree has height $O(\log n)$, so this takes $O(\log n)$ time.
+\begin{itemize}[nosep]
+  \item A: binary search finds the spot in $O(\log n)$, but \texttt{vec.insert()} must shift every later element one
+        slot. If the keys arrive in decreasing order, every insert goes at the front:
+        $0 + 1 + \cdots + (n-1) = \Theta(n^2)$.
+  \item C: recursion depth equals the tree's height $h$, so the stack uses $\Theta(h)$ space. A BST that is never
+        rebalanced can be a stick with $h = n$, giving $\Theta(n)$.
+  \item D: the queue holds a whole level at once, and the bottom level of a perfect tree has $(n+1)/2$ nodes (for
+        example, 8 of the 15 nodes), so this uses $\Theta(n)$ space.
+  \item E: \texttt{std::map} is a self-balancing BST (usually a red-black tree), so \texttt{find()} is
+        $\Theta(\log n)$ in the worst case.
+\end{itemize}
+
+% ---------------- MC 10 ----------------
+\answer{Q\ref{q:mc10}}{C}
+The indices of \texttt{"bookkeeper"} are \texttt{b}0 \texttt{o}1 \texttt{o}2 \texttt{k}3 \texttt{k}4 \texttt{e}5 \texttt{e}6
+\texttt{p}7 \texttt{e}8 \texttt{r}9.
+\begin{itemize}[nosep]
+  \item \texttt{find\_first\_not\_of("ok", 1)} starts at index 1 and scans \emph{forward} for a character that is
+        neither \texttt{\textquotesingle o\textquotesingle} nor \texttt{\textquotesingle k\textquotesingle}. Indices
+        1--4 are \texttt{o, o, k, k}, and index 5 is \texttt{\textquotesingle e\textquotesingle}, so \texttt{a = 5}. The
+        result is an index into the whole string, not an offset from \texttt{pos}.
+  \item \texttt{find\_last\_not\_of("pe", 8)} starts at index 8 and scans \emph{backward} for a character that is
+        neither \texttt{\textquotesingle p\textquotesingle} nor \texttt{\textquotesingle e\textquotesingle}. It skips
+        \texttt{e}(8), \texttt{p}(7), \texttt{e}(6), and \texttt{e}(5), and stops at \texttt{k}(4), so \texttt{b = 4}.
+  \item \texttt{substr(4, 50)}: when the length runs past the end, \texttt{substr} just stops at the end (no
+        exception), so \texttt{t = "keeper"}.
+  \item \texttt{std::reverse(t.begin() + 1, t.end() - 1)} reverses only the middle, \texttt{"eepe"}, giving
+        \texttt{"epee"}. The first and last characters stay, so \texttt{t = "kepeer"}.
+  \item \texttt{std::count} finds three \texttt{\textquotesingle e\textquotesingle}s in \texttt{"kepeer"}.
+\end{itemize}
+A ignores the \texttt{pos} argument (from index 0, \texttt{\textquotesingle b\textquotesingle} already qualifies).
+E confuses \texttt{find\_first\_not\_of} with \texttt{find\_first\_of}, which finds the \texttt{\textquotesingle o\textquotesingle} at index 1.
+B uses \texttt{find\_last\_of} instead of \texttt{find\_last\_not\_of}, which stops right away at the \texttt{\textquotesingle e\textquotesingle} at
+index 8. D reverses the whole string.
+
+\subsection*{Part II --- Written}
+
+% ---------------- Written 1 ----------------
+\answer{Q\ref{q:wr1}}{see code}
+Make the \textbf{middle} element of the range the root. Everything to its left is smaller and becomes the left
+subtree, and everything to its right becomes the right subtree, built the same way. The two halves differ in size by
+at most one, so at every node the subtree heights differ by at most one. A helper works on the index range
+\texttt{[lo, hi)} instead of copying sub-vectors. Each element becomes exactly one node with $O(1)$ work, so the time
+is $\Theta(n)$; the range halves at each level, so the recursion depth (and the auxiliary stack space) is
+$\Theta(\log n)$.
+\needspace{14\baselineskip}
+\begin{lstlisting}
+Node *build(const vector<int> &nums, size_t lo, size_t hi) { // [lo, hi)
+    if (lo >= hi) return nullptr;                  // empty range
+    size_t mid = lo + (hi - lo) / 2;               // middle element = root
+    return new Node(nums[mid], build(nums, lo, mid), build(nums, mid + 1, hi));
+}
+
+Node *buildBalanced(const vector<int> &nums) {
+    return build(nums, 0, nums.size());
+}
+\end{lstlisting}
+\noindent Choosing the lower middle, \texttt{lo + (hi - lo - 1) / 2}, is equally correct; on the second example it
+builds the alternative tree rooted at 0.
+
+\noindent\textbf{Common mistakes:} (1) inserting the values one at a time into an ordinary BST: sorted input
+produces a stick (height 7 on the first example) and takes $\Theta(n^2)$ time; (2) recursing on copied sub-vectors
+such as \texttt{vector<int>(nums.begin(), nums.begin() + mid)}, which builds the right tree but costs
+$\Theta(n\log n)$ time and $\Theta(n)$ auxiliary space; (3) a helper that takes \texttt{nums} \textbf{by value},
+which copies the whole vector on every one of the $\Theta(n)$ calls, for $\Theta(n^2)$ time; (4) mixing up inclusive
+and exclusive bounds, e.g.\ an inclusive range \texttt{[lo, hi]} that recurses on \texttt{[lo, mid]}, which never
+shrinks once \texttt{lo == hi} and recurses forever.
+
+% ---------------- Written 2 ----------------
+\answer{Q\ref{q:wr2}}{see code}
+A shortest subarray with the full degree $d$ must contain all $d$ copies of some value that appears $d$ times, so
+the answer is the smallest span (first index to last index) among the values whose count equals the degree. One pass
+keeps two \texttt{unordered\_map}s: the \textbf{first} index of each value and its count so far. When a value's count
+reaches $c$ at index \texttt{i}, its span so far is \texttt{i - first + 1}. A larger count resets the answer, and an
+equal count keeps the shorter span. Each element does $O(1)$ average-case map work, so the time is $O(n)$ average;
+the maps hold at most $n$ entries each, so the auxiliary space is $O(n)$.
+\needspace{17\baselineskip}
+\begin{lstlisting}
+int shortestSameDegree(const vector<int> &nums) {
+    unordered_map<int, int> first, count;   // value -> first index, count
+    int degree = 0, best = 0;
+    for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
+        first.emplace(nums[i], i);          // no effect if already present
+        int c = ++count[nums[i]];
+        int len = i - first[nums[i]] + 1;   // span of this value so far
+        if (c > degree || (c == degree && len < best)) {
+            degree = c;
+            best = len;
+        }
+    }
+    return best;
+}
+\end{lstlisting}
+\noindent A two-pass answer is equally good: first fill the count, first-index, and last-index maps, then find the
+degree and take the smallest \texttt{last - first + 1} among the values whose count equals it.
+
+\noindent\textbf{Common mistakes:} (1) writing \texttt{first[nums[i]] = i} unconditionally, which overwrites the first
+index, so every span is 1 and the function returns 1 on every nonempty input (2 is expected for the first example and 6 for the
+third); (2) updating only when \texttt{c > degree} and ignoring ties, so the first value to reach the degree wins
+even when a later one is shorter: the second example returns 3 instead of 2; (3) returning the degree itself instead
+of a length; (4) using \texttt{std::map}, which is $O(n\log n)$, or recomputing the degree of every subarray, which
+is $\Omega(n^2)$.
+
+% ---------------- Written 3 ----------------
+\answer{Q\ref{q:wr3}}{see code}
+Run the merge step of mergesort, but only for $k$ steps and without writing the output anywhere. Two indices mark the
+next unused element of each vector; each step takes the smaller front element. The step takes from \texttt{a} when
+\texttt{b} is used up, or when \texttt{a} still has elements and its front is no larger than \texttt{b}'s.
+The $k$th element taken is the answer. The loop runs exactly $k$ times with $O(1)$ work each, so the time is
+$\Theta(k)$, and it uses only two indices and one value, so the auxiliary space is $O(1)$.
+\needspace{14\baselineskip}
+\begin{lstlisting}
+int kthSmallest(const vector<int> &a, const vector<int> &b, int k) {
+    size_t i = 0, j = 0;                     // next unused index in a, b
+    int val = 0;
+    while (k-- > 0) {                        // take k elements in order
+        if (j == b.size() || (i < a.size() && a[i] <= b[j])) val = a[i++];
+        else val = b[j++];
+    }
+    return val;
+}
+\end{lstlisting}
+\noindent On a tie it does not matter which vector the element is taken from, because the two copies are equal.
+(A binary-search solution runs in $O(\log k)$ time and also meets the requirement.)
+
+\noindent\textbf{Common mistakes:} (1) checking only whether \texttt{b} has run out and then reading \texttt{a[i]}
+without checking \texttt{i < a.size()}: on the second example this reads \texttt{a[0]} of an empty vector, which is
+undefined behavior; (2) treating $k$ as 0-indexed and taking $k+1$ elements: the first example with $k = 5$
+returns 8 instead of 7; (3) merging into a new vector, or concatenating and sorting, which uses
+$\Theta(|\texttt{a}|+|\texttt{b}|)$ auxiliary space (and sorting also costs $\Theta(N\log N)$ time).
+
+\end{document}

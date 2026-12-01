@@ -1,0 +1,375 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+
+\definecolor{pastc}{HTML}{1F5FA8}
+\definecolor{newc}{HTML}{B5521B}
+\definecolor{codebg}{HTML}{F6F6F6}
+
+\lstset{language=C++, basicstyle=\ttfamily\small, numbers=left, numberstyle=\tiny\color{gray},
+  columns=fullflexible, keepspaces=true, showstringspaces=false, backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{gray!40}, xleftmargin=1.5em, framexleftmargin=1.5em}
+
+\setlength{\emergencystretch}{3em}
+\newcounter{qnum}
+\newcounter{anum}
+\newcommand{\pasttag}{\colorbox{pastc}{\textcolor{white}{\footnotesize\textbf{PAST EXAM}}}}
+\newcommand{\newtag}{\colorbox{newc}{\textcolor{white}{\footnotesize\textbf{NEW}}}}
+% \question{title}{tag}
+\newcommand{\question}[2]{\par\needspace{8\baselineskip}\medskip\stepcounter{qnum}%
+  \noindent\textbf{\theqnum.\ #1}\hfill #2\par\nobreak\smallskip}
+% \answer{title}{letter}
+\newcommand{\answer}[2]{\par\needspace{5\baselineskip}\medskip\stepcounter{anum}%
+  \noindent\textbf{\theanum.\ #1}\quad Answer: \textbf{#2}\par\nobreak\smallskip}
+\newenvironment{choices}{\begin{enumerate}[label=\textbf{\Alph*)}, nosep, leftmargin=2.5em]}{\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{EECS 281 --- Mergesort Practice Midterm}}\\[3pt]
+Chapter 14: Sorting Algorithms (Mergesort only)
+\end{center}
+
+\noindent Select only ONE answer per multiple-choice question. When asked about memory complexity, consider all
+possible sources (stack and heap). ``Mergesort as described in lecture'' means the chapter's top-down
+\texttt{mergesort(vec, left, right)} on the half-open range \texttt{[left, right)} with
+\texttt{mid = left + (right - left) / 2}: sort \texttt{[left, mid)}, then sort \texttt{[mid, right)}, then call
+\texttt{merge(vec, left, mid, right)}, which takes \texttt{vec[i]} on ties (\texttt{vec[i] <= vec[j]}).
+Questions tagged \pasttag\ are copied word for word from the Fall 2026 Exam 2 practice exam; questions tagged \newtag\
+follow the same patterns. Answers begin on the page after the last question.
+
+\section*{Part I --- Past Midterm Questions}
+
+\question{Sorting}{\pasttag}
+On a nearly-sorted singly linked list, which of the following sorting algorithms is asymptotically fastest
+on large input?
+\begin{choices}
+  \item Heap sort
+  \item Insertion sort
+  \item Merge sort
+  \item All of these would be linear
+\end{choices}
+
+\question{Sorting Linked Lists}{\pasttag}
+If you modified a sorting algorithm to sort a linked list, which one of the following sorts would have its
+average-case complexity get worse?
+\begin{choices}
+  \item Insertion sort
+  \item Mergesort
+  \item Quicksort
+  \item Bubble sort
+  \item All of them would keep their same average-case complexity
+\end{choices}
+
+\section*{Part II --- New Questions}
+
+% ---------------- Mergesort Tracing Q1: top-down, k-th merge, odd n ----------------
+\question{Top-Down Mergesort Trace}{\newtag}
+Suppose we call \texttt{mergesort(vec, 0, 9)} (top-down, as written in lecture) on
+$[\,8, 3, 6, 1, 9, 5, 7, 4, 2\,]$. What does \texttt{vec} look like right after the
+\emph{fifth} call to \texttt{merge()} returns?
+\begin{choices}
+  \item $[\,1, 3, 6, 8, 5, 9, 7, 4, 2\,]$
+  \item $[\,3, 8, 1, 6, 5, 9, 2, 4, 7\,]$
+  \item $[\,1, 3, 6, 8, 9, 5, 7, 4, 2\,]$
+  \item $[\,1, 3, 6, 8, 5, 9, 7, 2, 4\,]$
+  \item $[\,1, 3, 6, 8, 5, 9, 2, 4, 7\,]$
+\end{choices}
+
+% ---------------- Mergesort Tracing Q2: bottom-up, n = 11 ----------------
+\question{Bottom-Up Mergesort Trace}{\newtag}
+Suppose we run the bottom-up (iterative) mergesort from lecture on
+$[\,10, 4, 7, 1, 11, 3, 5, 8, 9, 6, 2\,]$. What does the array look like right after the
+pass with \texttt{size = 2} finishes (and before \texttt{size} becomes 4)?
+\begin{choices}
+  \item $[\,4, 10, 1, 7, 3, 11, 5, 8, 6, 9, 2\,]$
+  \item $[\,1, 4, 7, 10, 3, 5, 8, 11, 2, 6, 9\,]$
+  \item $[\,1, 4, 7, 10, 3, 5, 8, 11, 6, 9, 2\,]$
+  \item $[\,1, 3, 4, 5, 7, 8, 10, 11, 2, 6, 9\,]$
+\end{choices}
+
+% ---------------- Mergesort Tracing Q3: comparisons in the final merge ----------------
+\question{Comparisons in the Final Merge}{\newtag}
+Suppose we call \texttt{mergesort(vec, 0, 9)} (top-down, as written in lecture) on
+\[ [\,7, 6, 4, 6, 10, 1, 12, 6, 9\,]. \]
+During the \emph{last} call to \texttt{merge()}, how many times is the expression
+\texttt{vec[i] <= vec[j]} evaluated?
+\begin{choices}
+  \item 4
+  \item 5
+  \item 6
+  \item 8
+  \item 9
+\end{choices}
+
+% ---------------- Mergesort Tracing Q4: stability with < ----------------
+\question{Mergesort Stability}{\newtag}
+Suppose the comparison in the lecture's \texttt{merge()} is changed from \texttt{<=} to \texttt{<}:
+\begin{lstlisting}
+else if (vec[i].key < vec[j].key) output[k] = vec[i++];   // was <=
+else                              output[k] = vec[j++];
+\end{lstlisting}
+Top-down mergesort (otherwise as in lecture) then sorts these records by key, where the subscripts
+only label the four records with key 4:
+$[\,4_a, 2, 4_b, 1, 4_c, 3, 4_d\,]$. In what order do the four 4's appear in the output?
+\begin{choices}
+  \item $4_d, 4_c, 4_b, 4_a$
+  \item $4_a, 4_b, 4_c, 4_d$
+  \item $4_c, 4_d, 4_a, 4_b$
+  \item $4_b, 4_a, 4_d, 4_c$
+\end{choices}
+
+% ---------------- Mergesort Tracing Q5: buggy midpoint ----------------
+\question{Buggy Mergesort}{\newtag}
+A student forgets the \texttt{left +} when computing the midpoint:
+\begin{lstlisting}
+void mergesort(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  if (right - left < 2) return;
+  int32_t mid = (right - left) / 2;      // BUG: should be left + (right - left) / 2
+  mergesort(vec, left, mid);
+  mergesort(vec, mid, right);
+  merge(vec, left, mid, right);          // merge() is the lecture version
+}
+\end{lstlisting}
+What happens when \texttt{mergesort(vec, 0, 8)} is called on $[\,6, 2, 8, 5, 1, 7, 4, 3\,]$?
+\begin{choices}
+  \item It sorts \texttt{vec} correctly, because \texttt{left} is 0 in the first call, so \texttt{mid} is right there.
+  \item It never returns: the recursion repeats until the stack overflows.
+  \item It returns with only the first half sorted: $[\,2, 5, 6, 8, 1, 7, 4, 3\,]$.
+  \item It returns after \texttt{merge()} is called with \texttt{mid < left} and reads outside the range.
+\end{choices}
+
+
+
+\question{Mergesort Auxiliary Space}{\newtag}
+Consider the following three ways of running mergesort on $n$ elements:
+\begin{itemize}[nosep]
+  \item[I.] The lecture's top-down (recursive) mergesort on a \texttt{std::vector<int32\_t>}.
+  \item[II.] Top-down (recursive) mergesort on a singly linked list, which splits the list at its middle node and merges by relinking the existing nodes.
+  \item[III.] Bottom-up (iterative) mergesort on a singly linked list, which merges by relinking the existing nodes.
+\end{itemize}
+Considering all sources of memory (stack and heap), what is the auxiliary space of I, II, and III, respectively?
+\begin{choices}
+  \item $\Theta(n)$, $\Theta(n)$, $\Theta(1)$
+  \item $\Theta(n)$, $\Theta(\log n)$, $\Theta(1)$
+  \item $\Theta(\log n)$, $\Theta(\log n)$, $\Theta(1)$
+  \item $\Theta(n)$, $\Theta(1)$, $\Theta(1)$
+  \item $\Theta(n \log n)$, $\Theta(\log n)$, $\Theta(\log n)$
+\end{choices}
+
+\question{Mergesort Properties}{\newtag}
+Which of the following statements about mergesort (as implemented in lecture) is TRUE?
+\begin{choices}
+  \item On an already-sorted array, mergesort runs in $\Theta(n)$ time, because each call to \texttt{merge()} finishes as soon as one half runs out.
+  \item Mergesort relies on random access to find the midpoint, so it cannot sort a linked list in $\Theta(n \log n)$ time.
+  \item The worst-case time complexity of mergesort is $\Theta(n^2)$, which happens when the input is in reverse order.
+  \item If the comparison \texttt{vec[i] <= vec[j]} in \texttt{merge()} is changed to \texttt{vec[i] < vec[j]}, mergesort still sorts correctly but is no longer stable.
+  \item On an array, top-down mergesort uses only $\Theta(\log n)$ auxiliary space, since the only extra memory it needs is the recursion stack.
+\end{choices}
+
+\question{Mergesort with an Insertion Sort Merge}{\newtag}
+A student replaces the call to \texttt{merge()} in the lecture's top-down mergesort with a call to the lecture's (basic) insertion sort, run on the half-open range \texttt{[left, right)}:
+\begin{lstlisting}
+void mergesort(std::vector<int32_t>& vec, int32_t left, int32_t right) {
+  if (right - left < 2) return;
+  int32_t mid = left + (right - left) / 2;
+  mergesort(vec, left, mid);
+  mergesort(vec, mid, right);
+  insertionSort(vec, left, right);   // replaces merge(vec, left, mid, right)
+}
+\end{lstlisting}
+The array is still sorted correctly. Assume $n$ is a power of 2. What are the best-case and worst-case time complexities of this modified sort, respectively?
+\begin{choices}
+  \item $\Theta(n \log n)$ and $\Theta(n^2 \log n)$
+  \item $\Theta(n \log n)$ and $\Theta(n \log n)$
+  \item $\Theta(n)$ and $\Theta(n^2)$
+  \item $\Theta(n^2)$ and $\Theta(n^2)$
+  \item $\Theta(n \log n)$ and $\Theta(n^2)$
+\end{choices}
+
+\question{Choosing a Sort}{\newtag}
+A payment processor keeps an array of $n = 10^8$ transactions that is already sorted by timestamp. It must re-sort the array by account number so that each account's transactions remain in timestamp order. Its service agreement also says that no input may make the sort take more than $O(n \log n)$ time. Memory is not a concern. Which sort from lecture should it use?
+\begin{choices}
+  \item Heapsort
+  \item Quicksort
+  \item Mergesort
+  \item Insertion sort
+  \item None of the sorts from lecture meets both requirements
+\end{choices}
+
+\question{Programming: Merging Linked Lists [10 Points]}{\newtag}
+The merge step of mergesort can be done on linked lists by relinking nodes instead of copying values. Using the following definition of a singly linked list node:
+\begin{lstlisting}[numbers=none]
+struct Node {
+  int val;
+  Node *next;
+};
+\end{lstlisting}
+Implement the \texttt{mergeLists()} function. It takes the heads of two singly linked lists \texttt{a} and \texttt{b}, each sorted in ascending order (\texttt{nullptr} represents an empty list). It returns the head of a single sorted list that contains every node from both lists. The merge must be stable: if a node from \texttt{a} and a node from \texttt{b} have equal values, the node from \texttt{a} comes first. For example, merging \texttt{a} $= 1 \to 4 \to 4$ with \texttt{b} $= 2 \to 4 \to 9$ gives $1 \to 2 \to 4 \to 4 \to 4 \to 9$, where the first two 4s are the nodes from \texttt{a}.
+
+\textit{Requirements:} Your solution must be $\Theta(n + m)$ time, where $n$ and $m$ are the lengths of \texttt{a} and \texttt{b}. You may use $\Theta(1)$ auxiliary space. You must relink the existing nodes. Do not call \texttt{new}, copy values into a container, or use recursion.
+
+\textit{Implementation:} Use the back of this page as a working area, then rewrite neatly on the front. \textit{Limit:} 15 lines of code (points deducted if longer). You may use any C, C++, or STL function/algorithm that you wish.
+\begin{lstlisting}[numbers=none]
+Node *mergeLists(Node *a, Node *b) {
+\end{lstlisting}
+
+
+\newpage
+\section*{Answer Key}
+
+\answer{Sorting (past)}{C}
+Mergesort is $\Theta(n\log n)$ on any input, and it does not need random access, so it works on a singly linked list.
+\begin{itemize}[nosep]
+  \item Insertion sort (B) is adaptive in lecture only because its inner loop walks \emph{backward} from the current
+        element and stops right away when the list is nearly sorted. A singly linked list cannot walk backward, so each
+        element has to be placed by scanning forward from the head. On a nearly-sorted list, the element belongs near
+        the \emph{end} of the sorted part, so step $i$ costs $\Theta(i)$ and the total is $\Theta(n^2)$.
+  \item Heap sort (A) depends on random access to index parents and children ($i/2$, $2i$). Without it, each sift
+        costs $\Theta(n)$ on a list, so the $n$ sifts take $\Theta(n^2)$ in total.
+  \item D is false: none of these sorts runs in linear time here.
+\end{itemize}
+
+\answer{Sorting Linked Lists (past)}{E}
+Insertion sort and bubble sort stay $\Theta(n^2)$ on average. Mergesort stays $\Theta(n\log n)$: it does not need
+random access, splitting a list costs $\Theta(n)$ (the same as the merge it already pays for), and the merge only
+relinks nodes. Quicksort's partition is a single linear pass, which a linked list supports (move each node into a
+``less'' list or a ``greater-or-equal'' list), so quicksort also stays $\Theta(n\log n)$ on average. None of the
+four needs random access in a way that changes its average case.
+
+
+% ---------------- Mergesort Tracing Q1 ----------------
+\answer{Top-Down Mergesort Trace}{D}
+With $n=9$, \texttt{mid} $= 0 + 9/2 = 4$, so the left half $[0,4)$ has 4 elements and the right half $[4,9)$ has 5.
+The calls run depth-first, left before right, and \texttt{merge()} runs only after both of its halves are sorted:
+\begin{itemize}[nosep]
+  \item \#1 \texttt{merge(0,1,2)}: $[\,3, 8, 6, 1, 9, 5, 7, 4, 2\,]$
+  \item \#2 \texttt{merge(2,3,4)}: $[\,3, 8, 1, 6, 9, 5, 7, 4, 2\,]$
+  \item \#3 \texttt{merge(0,2,4)}: $[\,1, 3, 6, 8, 9, 5, 7, 4, 2\,]$ (left half done)
+  \item \#4 \texttt{merge(4,5,6)}: $[\,1, 3, 6, 8, 5, 9, 7, 4, 2\,]$
+  \item \#5 \texttt{merge(7,8,9)}: $[\,1, 3, 6, 8, 5, 9, 7, 2, 4\,]$. Range $[6,9)$ splits at $7$, so $[6,7)$ is a base case and the pair $[7,9)$ is merged.
+\end{itemize}
+A is the array after merge \#4, and C is the array after merge \#3. E is after merge \#6 (\texttt{merge(6,7,9)}). B merges level by level
+(all pairs first, then larger groups), which is breadth-first order, not the order of the recursion. C splits with the
+\emph{larger} half on the left ($5+4$), which is wrong for \texttt{left + (right - left) / 2}.
+
+% ---------------- Mergesort Tracing Q2 ----------------
+\answer{Bottom-Up Mergesort Trace}{B}
+\begin{itemize}[nosep]
+  \item \texttt{size = 1}: merge pairs at $i = 0,2,4,6,8$; at $i=10$ the call \texttt{merge(10,11,11)} has an empty right
+        half, so $2$ stays put: $[\,4,10,\ 1,7,\ 3,11,\ 5,8,\ 6,9,\ 2\,]$.
+  \item \texttt{size = 2}: $i = 0, 4, 8$. The last one runs because $8 \le 11 - 2$.
+        Its right end is $\min(12, 11) = 11$, so it is \texttt{merge(8,10,11)}, which merges
+        $[6,9]$ with the leftover $[2]$, giving $[\,1,4,7,10,\ 3,5,8,11,\ 2,6,9\,]$.
+\end{itemize}
+A is the array after the \texttt{size = 1} pass (the pairs pass). C leaves the 3-element tail unmerged, as if the
+loop skipped a group without a full $2\cdot$\texttt{size} elements. D is the array after the \texttt{size = 4} pass.
+
+% ---------------- Mergesort Tracing Q3 ----------------
+\answer{Comparisons in the Final Merge}{C}
+\texttt{mid} $= 4$, so before the last merge the smaller left half $[0,4)$ and the right half $[4,9)$ are sorted:
+$[\,4, 6, 6, 7 \mid 1, 6, 9, 10, 12\,]$. A comparison happens only while both halves still have elements:
+\begin{itemize}[nosep]
+  \item $4$ vs $1$ (take 1), $4$ vs $6$ (take 4), $6$ vs $6$ (take left 6), $6$ vs $6$ (take left 6), $7$ vs $6$ (take 6), $7$ vs $9$ (take 7).
+  \item The left half is now empty (\texttt{i == mid}), so $9, 10, 12$ are copied with no comparison.
+\end{itemize}
+That is $6$ comparisons. E (9) counts one per output slot, and D (8) is the $n-1$ worst case. D is also what you get by
+splitting with the larger half on the left: $[\,4,6,6,7,10 \mid 1,6,9,12\,]$. A (4) skips the two ties, but a tie is still
+evaluated (and goes to the left element). B (5) is just the size of the right half.
+
+% ---------------- Mergesort Tracing Q4 ----------------
+\answer{Mergesort Stability}{A}
+With \texttt{<}, a tie takes the element from the \emph{right} half first. Each pair of equal records is split into
+opposite halves at exactly one merge, and that merge puts the right one first. Later merges keep the order inside each half.
+So every pair of 4's is flipped, and the 4's end up in exactly reverse order:
+\begin{itemize}[nosep]
+  \item left half $[\,4_a, 2, 4_b\,]$: \texttt{merge(1,2,3)} gives $2, 4_b$, then \texttt{merge(0,1,3)} gives $[\,2, 4_b, 4_a\,]$.
+  \item right half $[\,1, 4_c, 3, 4_d\,]$ becomes $[\,1, 3, 4_d, 4_c\,]$.
+  \item final merge: the $4_d, 4_c$ group (right) goes before the $4_b, 4_a$ group (left): $[\,1, 2, 3, 4_d, 4_c, 4_b, 4_a\,]$.
+\end{itemize}
+B is the stable output of the lecture's \texttt{<=}. C applies \texttt{<} only in the final merge. D applies it everywhere
+except the final merge.
+
+% ---------------- Mergesort Tracing Q5 ----------------
+\answer{Buggy Mergesort}{B}
+The first two levels happen to be correct because \texttt{left} is 0: \texttt{(0,8)} $\to$ \texttt{(0,4)} $\to$ \texttt{(0,2)},
+and \texttt{merge(0,1,2)} runs once. Then \texttt{mergesort(2,4)} computes \texttt{mid} $= 2/2 = 1$:
+\begin{itemize}[nosep]
+  \item \texttt{mergesort(2,1)} returns at once, because $1 - 2 < 2$.
+  \item \texttt{mergesort(1,4)} computes \texttt{mid} $= 3/2 = 1$, so it calls \texttt{mergesort(1,1)}, which returns, and then
+        \texttt{mergesort(1,4)} again, with the same arguments, forever.
+\end{itemize}
+No call returns past this point, so the program crashes with a stack overflow (a segfault when compiled and run).
+A is wrong because the bug shows up as soon as \texttt{left} $\neq 0$, which happens while the left half is still being sorted.
+C is wrong because the first half never finishes. D is wrong because no \texttt{merge()} call is ever reached with bad arguments.
+
+
+\answer{Mergesort Auxiliary Space}{B}
+\begin{itemize}[nosep]
+  \item I is $\Theta(n)$. Each \texttt{merge()} allocates an \texttt{output} vector of size \texttt{right - left} and frees it when it returns. Merges run one at a time, so at most one \texttt{output} exists at any moment. The largest one, at the top-level merge, has size $n$. The $\Theta(\log n)$ recursion stack is dominated by the vector, so the total is $\Theta(n)$.
+  \item II is $\Theta(\log n)$. A linked-list merge relinks nodes using a constant number of pointers ($\Theta(1)$), but the recursion still uses $\Theta(\log n)$ stack frames because the list is halved at each level.
+  \item III is $\Theta(1)$. The bottom-up version has no recursion, and the merge is $\Theta(1)$. This is the footnote under the textbook's mergesort table.
+  \item A gives a linked list the array's $\Theta(n)$ space. C forgets the \texttt{output} vector and counts only the stack, as for quicksort. D forgets the stack frames in II. E adds up every \texttt{output} vector ever allocated ($\Theta(n)$ per level times $\log n$ levels), but those vectors are freed and never exist at the same time. E also wrongly gives the iterative version a stack.
+\end{itemize}
+
+\answer{Mergesort Properties}{D}
+\begin{itemize}[nosep]
+  \item D is true. With \texttt{<}, a tie takes the element from the \emph{right} half first. The output is still sorted, because equal values can go in either order. However, equal elements from the right half now come before equal elements from the left half, which reverses their original order. Example: mergesort on $[\,1_a, 1_b\,]$ gives $[\,1_b, 1_a\,]$. The \texttt{<=} is exactly what makes mergesort stable.
+  \item A is false. Mergesort is not adaptive. The lecture's \texttt{merge()} always fills all \texttt{size} slots of \texttt{output}. When one half runs out it copies the rest one element at a time, and then it copies \texttt{output} back. The recurrence $T(n) = 2T(n/2) + n$ holds for every input, so even the best case is $\Theta(n \log n)$.
+  \item B is false. Mergesort does \emph{not} need random access. It reads both halves sequentially, so it suits linked lists, external-memory sorting, and parallel sorting. On a linked list, finding the middle takes a $\Theta(n)$ walk, which fits inside the $\Theta(n)$ work done at each level.
+  \item C is false. Every case is $\Theta(n \log n)$. A $\Theta(n^2)$ worst case belongs to quicksort, bubble sort, insertion sort, and selection sort.
+  \item E is false. The \texttt{output} vector makes the auxiliary space $\Theta(n)$ on an array. $\Theta(\log n)$ is quicksort's auxiliary space, or mergesort's on a linked list.
+\end{itemize}
+
+\answer{Mergesort with an Insertion Sort Merge}{E}
+\begin{itemize}[nosep]
+  \item \textbf{Worst case.} Insertion sort on $m$ elements does at most $m(m-1)/2 = O(m^2)$ comparisons and shifts. So $T(n) = 2T(n/2) + \Theta(n^2)$ in the worst case. In the Master Theorem, $a = 2$, $b = 2$, and $f(n) = n^2$. Since $\log_b a = 1 < 2$, $f$ dominates (regularity holds: $2(n/2)^2 = \tfrac{1}{2}n^2$). That gives $T(n) = O(n^2)$. Equivalently, level $k$ has $2^k$ ranges of size $n/2^k$, which cost $2^k (n/2^k)^2 = n^2/2^k$ in total. That is a geometric series, so the sum is at most $2n^2$.
+  \item \textbf{The bound is reached.} On reverse-sorted input, after the two recursive calls the left half holds the $n/2$ largest values and the right half holds the $n/2$ smallest. Insertion sort must move each of the $n/2$ right-half elements past all $n/2$ left-half elements. That is $n^2/4$ shifts in the top-level call alone, so the worst case is $\Theta(n^2)$. (Running the code on reverse input gives about $n^2/2$ comparisons, which matches $n^2/4 \cdot (1 + \tfrac12 + \tfrac14 + \cdots)$.)
+  \item \textbf{Best case.} Insertion sort on any $m$-element range makes at least $m - 1$ comparisons. So $T(n) \ge 2T(n/2) + (n-1)$, which gives $\Omega(n \log n)$ for every input. On already-sorted input each pass costs exactly $m - 1$, so $T(n) = 2T(n/2) + \Theta(n) = \Theta(n \log n)$. (For $n = 1024$, the code makes exactly $n\log_2 n - n + 1 = 9217$ comparisons.)
+  \item A multiplies the top level's $n^2$ by $\log n$ levels, but the cost per level shrinks geometrically. C uses plain insertion sort's numbers, but the $\Theta(n)$ best case does not carry over because every element is rescanned once at each of the $\log n$ levels. B assumes the change has no effect. D forgets that insertion sort is linear on sorted input.
+\end{itemize}
+
+\answer{Choosing a Sort}{C}
+\begin{itemize}[nosep]
+  \item Keeping each account's transactions in timestamp order means the sort must be \emph{stable}. The service agreement means the \emph{worst case} must be $O(n \log n)$.
+  \item In the chapter's table, the stable sorts are bubble sort, insertion sort, and mergesort. The sorts with an $O(n \log n)$ worst case are heapsort and mergesort. Only mergesort is in both groups. Its $\Theta(n)$ auxiliary space is allowed because memory is not a concern.
+  \item A: heapsort is $\Theta(n \log n)$ in every case but is not stable. B: quicksort is not stable and has a $\Theta(n^2)$ worst case. D: insertion sort is stable, but the array is sorted by timestamp, not by account, so it is not nearly sorted for this key. Its worst case is $\Theta(n^2)$. E is wrong because mergesort meets both requirements.
+\end{itemize}
+
+\answer{Programming: Merging Linked Lists}{Reference solution}
+Keep a \texttt{tail} pointer to the last node of the merged list. While both lists are nonempty, compare the two front nodes. Link the smaller one after \texttt{tail}, advance that list, and advance \texttt{tail}. A local \texttt{dummy} node in front of the real head means the first node needs no special case, and the answer is \texttt{dummy.next}. The dummy lives on the stack, so this is still $\Theta(1)$ space with no \texttt{new}. Use \texttt{<=} so that a tie takes \texttt{a}'s node first. This is the same rule that makes the array \texttt{merge()} stable. When one list runs out, the rest of the other list is already sorted and already linked together, so one assignment attaches all of it. Each node is linked exactly once, which gives $\Theta(n + m)$ time.
+\begin{lstlisting}
+Node *mergeLists(Node *a, Node *b) {
+  Node dummy{0, nullptr};                 // placeholder before the real head
+  Node *tail = &dummy;                    // last node of the merged list
+  while (a != nullptr && b != nullptr) {
+    if (a->val <= b->val) { tail->next = a; a = a->next; }  // <= : stable
+    else                  { tail->next = b; b = b->next; }
+    tail = tail->next;
+  }
+  tail->next = (a != nullptr) ? a : b;    // attach whatever is left over
+  return dummy.next;
+}
+\end{lstlisting}
+The reference solution is 11 lines, counting the signature and the closing brace. A solution without a dummy node is also fine: pick the head before the loop, then merge the same way.
+
+\textbf{Rubric (10 points):}
+\begin{itemize}[nosep]
+  \item 2 pts: Returns the correct head in every case, including when \texttt{b}'s first node is smaller. Use a dummy node, or pick the head before the loop.
+  \item 1 pt: Empty inputs. If either list, or both, is \texttt{nullptr}, the function returns the other list (or \texttt{nullptr}) and never dereferences a null pointer.
+  \item 3 pts: Main loop. While both lists are nonempty, link the smaller front node after \texttt{tail}, advance that list, and advance \texttt{tail}. Deduct 1 per distinct error, such as advancing the wrong list or never advancing \texttt{tail}.
+  \item 1 pt: Stability. A tie takes \texttt{a}'s node (\texttt{a->val <= b->val}, or equivalently take \texttt{b} only when \texttt{b->val < a->val}).
+  \item 2 pts: Leftovers. After the loop, the remaining nonempty list is linked after \texttt{tail}. No nodes are lost, and the last node's \texttt{next} is \texttt{nullptr}.
+  \item 1 pt: Complexity. $\Theta(n + m)$ time and $\Theta(1)$ auxiliary space: no \texttt{new}, no container of values or nodes, and no recursion.
+  \item Caps: a correct recursive solution earns at most 8/10, because it uses $\Theta(n + m)$ stack space. A solution that copies values into a container or allocates new nodes earns at most 4/10.
+  \item $-1$ per line over the 15-line limit.
+\end{itemize}
+\textbf{Common mistakes:} using \texttt{<}, which puts \texttt{b}'s node first on a tie and is not stable; forgetting \texttt{tail = tail->next}, which overwrites the same link every time; forgetting the leftover list, which drops nodes; returning \texttt{\&dummy} instead of \texttt{dummy.next}; writing \texttt{Node *dummy = new Node}, which allocates a node and leaks it; reading \texttt{a->val} or \texttt{b->val} to pick the head without first checking for \texttt{nullptr}.
+
+\end{document}
